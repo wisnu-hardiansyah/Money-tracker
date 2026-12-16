@@ -119,7 +119,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @keyframes heroamb{from{transform:translate3d(-7%,-4%,0) rotate(0deg) scale(1)}to{transform:translate3d(8%,6%,0) rotate(14deg) scale(1.18)}}
 .hero>*{position:relative}
 .hsp{position:relative;margin-top:24px}
-.hsp .hgrid{position:absolute;inset:-58px -22px -44px;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px),radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);opacity:.4}
+.hsp .hgrid{position:absolute;inset:-58px -22px -44px;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.46) .9px,transparent 1.35px),radial-gradient(circle,rgba(255,255,255,.46) .9px,transparent 1.35px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);opacity:.72}
 .hsp svg{position:relative}
 .hero .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero .lbl{font-size:12.5px;opacity:.72;letter-spacing:.02em}
@@ -1090,7 +1090,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='17';let updAt=0;
+const APP_V='18';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
