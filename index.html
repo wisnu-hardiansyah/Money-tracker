@@ -54,6 +54,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 .mk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
 .mk.sm{width:32px;height:32px;font-size:16px}
+.mk.logo{background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.mk.logo img{width:66%;height:66%;object-fit:contain;border-radius:5px}
+.mk.logo img.full{width:100%;height:100%;object-fit:cover;border-radius:0}
+.mk.big{width:60px;height:60px;font-size:28px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:500;font-size:14px;transition:transform .12s}
 .pill:active{transform:scale(.95)}
 .pill.solid{background:var(--ink);color:var(--bg)}
@@ -216,11 +220,15 @@ table.rec th{color:var(--mute);font-weight:600}
 
 <div class="sheet" id="sh-acc" role="dialog" aria-label="Account">
   <div class="grab"></div><h3 id="acc-title">Account</h3>
+  <div style="display:flex;align-items:center;gap:12px"><span id="acc-prev"></span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="acc-find"><i class="ph ph-globe"></i>Find icon</button><label class="pill" for="acc-pic" style="cursor:pointer"><i class="ph ph-image"></i>Photo</label><button class="pill" id="acc-icon"><i class="ph ph-shapes"></i>Symbol</button></div>
+    <input type="file" id="acc-pic" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+  <label for="acc-site">Website the icon comes from</label><input class="field" id="acc-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="wise.com">
   <label for="acc-name">Name</label><input class="field" id="acc-name" autocomplete="off">
   <div class="two"><div><label for="acc-ccy">Currency</label><input class="field" id="acc-ccy" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="IDR"></div>
     <div><label for="acc-open">Opening balance</label><input class="field" id="acc-open" inputmode="decimal" autocomplete="off"></div></div>
   <label><input type="checkbox" id="acc-nw" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Count in net worth</label>
-  <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" id="acc-icon">Icon</button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
+  <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
 </div>
 
 <div class="sheet" id="sh-pick" role="dialog" aria-label="Choose an icon">
@@ -318,6 +326,18 @@ const ICONS=['bank','wallet','credit-card','piggy-bank','coins','money','hand-co
 const okIcon=s=>typeof s==='string'&&/^[a-z0-9-]{1,30}$/.test(s);
 const ico=(n,fill)=>h('i',{class:(fill?'ph-fill':'ph')+' ph-'+(okIcon(n)?n:'tag')});
 const mark=(icon,col,sm)=>h('span',{class:'mk'+(sm?' sm':''),style:'--c:'+(PAL[col]||PAL.slate)},ico(icon,true));
+const SITES={wise:'wise.com',bca:'bca.co.id',mandiri:'bankmandiri.co.id',bni:'bni.co.id',bri:'bri.co.id',bsi:'bankbsi.co.id',cimb:'cimbniaga.co.id',permata:'permatabank.com',jago:'jago.com',jenius:'jenius.com',seabank:'seabank.co.id',gopay:'gopay.co.id',ovo:'ovo.id',dana:'dana.id',shopee:'shopee.co.id',bibit:'bibit.id',stockbit:'stockbit.com','trading 212':'trading212.com',trading212:'trading212.com',paypal:'paypal.com',revolut:'revolut.com',monzo:'monzo.com',starling:'starlingbank.com',hsbc:'hsbc.co.uk',barclays:'barclays.co.uk',lloyds:'lloydsbank.com',natwest:'natwest.com',santander:'santander.co.uk',nationwide:'nationwide.co.uk',pluang:'pluang.com',ajaib:'ajaib.co.id',flip:'flip.id',linkaja:'linkaja.id'};
+const guessSite=n=>{n=String(n||'').toLowerCase();for(const k in SITES)if(new RegExp('(^|[^a-z])'+k+'([^a-z]|$)').test(n))return SITES[k];return ''};
+const cleanSite=v=>{v=String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)?v:''};
+const okPic=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+function accMark(a,cls){const pic=okPic(a.img)?a.img:'',site=pic?'':cleanSite(a.site);
+  const plain=()=>{const m=mark(a.icon||'bank',a.col||'indigo');if(cls)m.className+=' '+cls;return m};
+  if(!pic&&!site)return plain();
+  const m=h('span',{class:'mk logo'+(cls?' '+cls:'')}),im=document.createElement('img');im.alt='';
+  if(pic){im.className='full';im.src=pic}
+  else{const srcs=['https://www.google.com/s2/favicons?sz=128&domain='+encodeURIComponent(site),'https://icons.duckduckgo.com/ip3/'+encodeURIComponent(site)+'.ico'];let i=0;
+    im.onerror=()=>{i++;if(i<srcs.length)im.src=srcs[i];else if(m.parentNode)m.replaceWith(plain());else{m.className=plain().className;m.style.cssText='--c:'+(PAL[a.col]||PAL.indigo);clear(m).append(ico(a.icon||'bank',true))}};im.src=srcs[0]}
+  m.append(im);return m}
 const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermarket|pasar|sembako/i,'shopping-cart','moss'],[/food|makan|restaura|dining|eat|meal|jajan/i,'fork-knife','vermilion'],[/fuel|bensin|petrol|bbm/i,'gas-pump','slate'],[/flight|pesawat|airline/i,'airplane','sky'],[/taxi|ojek|gojek|grab|uber/i,'taxi','marigold'],[/transport|commut|bus|train|kereta|travel|perjalanan|tube/i,'train','sky'],[/car|mobil|motor|vehicle|kendaraan|parkir|parking/i,'car','slate'],[/rent|sewa|kos|housing|home|rumah|mortgage|kpr/i,'house','indigo'],[/electric|listrik|energy|utilit/i,'lightning','marigold'],[/water|pdam/i,'drop','sky'],[/internet|wifi|broadband/i,'wifi-high','indigo'],[/phone|pulsa|mobile|telkom|seluler/i,'device-mobile','indigo'],[/health|kesehatan|doctor|dokter|medic|hospital|dental/i,'first-aid-kit','vermilion'],[/pharm|obat|apotek/i,'pill','vermilion'],[/educat|pendidikan|school|sekolah|tuition|course|kuliah/i,'graduation-cap','plum'],[/book|buku/i,'book-open','plum'],[/cloth|baju|fashion|pakaian/i,'t-shirt','plum'],[/shop/i,'shopping-bag','plum'],[/movie|film|cinema|netflix|stream|entertain|hiburan/i,'film-slate','indigo'],[/game/i,'game-controller','indigo'],[/music|spotify/i,'music-notes','plum'],[/subscri|langganan/i,'calendar','slate'],[/donat|sedekah|zakat|charity|infaq|infak/i,'hand-heart','pine'],[/gift|hadiah|kado/i,'gift','vermilion'],[/salary|gaji|wage|honor|payroll|stipend/i,'briefcase','pine'],[/invest|saham|stock|dividen|reksa|interest|bunga/i,'chart-line-up','pine'],[/saving|tabungan/i,'piggy-bank','pine'],[/tax|pajak/i,'percent','slate'],[/insur|asuransi/i,'umbrella','sky'],[/kid|anak|baby|bayi/i,'baby','marigold'],[/pet|kucing|anjing/i,'paw-print','moss'],[/sport|gym|olahraga|fitness/i,'barbell','moss'],[/family|keluarga|parent|orang tua/i,'users','plum'],[/fee|admin|charge|biaya/i,'bank','slate'],[/income|pendapatan|pemasukan/i,'hand-coins','pine']];
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
@@ -476,9 +496,11 @@ function renderHome(){
   for(const [ccy,list] of groups){const tot=list.reduce((t,a)=>t+bal.get(a.id),0);
     body.append(h('div',{class:'sec'},h('h2',{text:ccy+' accounts'}),h('span',{class:'sub num',text:fmt(tot,ccy)})));
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row',onclick:()=>{S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
-      mark(a.icon||'bank',a.col||'indigo'),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
+      accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(bal.get(a.id)<0?' neg':''),text:fmt(bal.get(a.id),a.ccy)})))))}
-  body.append(h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account')));
+  const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
+  body.append(h('div',{class:'pad',style:'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account'),
+    lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null));
   const recent=[];for(const ym of [...S.months.keys()].sort().reverse()){for(const r of S.months.get(ym).rows)recent.push(r);if(recent.length>=40)break}
   recent.sort((a,b)=>(b.d+(b.t||'')).localeCompare(a.d+(a.t||'')));
   if(recent.length){body.append(h('div',{class:'sec'},h('h2',{text:'Recent'}),h('button',{class:'sub',text:'See all',onclick:()=>{S.facc='';S.fcat='';location.hash='ledger'}})));
@@ -668,18 +690,28 @@ $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
     for(const ym of yms)await mutateMonth(ym,rows=>rows.filter(r=>!ids.has(r.id)));
     closeSheet();toast('Deleted');render()})});
 
-let AC={acc:null,icon:'bank',col:'indigo'};
-function openAcc(a){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';
+let AC={acc:null,icon:'bank',col:'indigo',img:''};
+function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
+function openAcc(a){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';AC.img=a&&okPic(a.img)?a.img:'';
   $('acc-title').textContent=a?'Edit account':'New account';$('acc-name').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;
-  $('acc-del').style.display=a?'':'none';openSheet('sh-acc')}
-$('acc-icon').addEventListener('click',()=>openPick($('acc-name').value||'Account',{i:AC.icon,c:AC.col},(i,c)=>{AC.icon=i;AC.col=c}));
+  $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';
+  $('acc-del').style.display=a?'':'none';accPrev();openSheet('sh-acc')}
+let siteT;$('acc-site').addEventListener('input',()=>{clearTimeout(siteT);siteT=setTimeout(()=>{AC.img='';accPrev()},450)});
+$('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').value),g=cur||guessSite($('acc-name').value);
+  if(!g){toast('Type the website first, for example wise.com');try{$('acc-site').focus()}catch(e){}return}
+  $('acc-site').value=g;AC.img='';tick();accPrev()});
+$('acc-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=144;const k=Math.min(im.width,im.height),x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,144,144);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,144,144);AC.img=c.toDataURL('image/jpeg',.86);$('acc-site').value='';tick();accPrev()}catch(e){toast('That picture could not be used.')}};
+    im.onerror=()=>toast('That file is not a picture.');im.src=String(rd.result)};rd.readAsDataURL(f)});
+$('acc-icon').addEventListener('click',()=>openPick($('acc-name').value||'Account',{i:AC.icon,c:AC.col},(i,c)=>{AC.icon=i;AC.col=c;AC.img='';$('acc-site').value='';accPrev()}));
 $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   const name=$('acc-name').value.trim(),ccy=$('acc-ccy').value.trim().toUpperCase();
   if(!name){toast('Give the account a name');return}if(!/^[A-Z]{3}$/.test(ccy)){toast('Currency is a three-letter code such as IDR');return}
   let open=parseAmt($('acc-open').value);if(isNaN(open))open=0;
   const a=AC.acc,id=a?a.id:'a'+uid();
   if(!a&&AC.icon==='bank'&&AC.col==='indigo'){const g=guess(ACCG,name,null);if(g){AC.icon=g.i;AC.col=g.c}}
-  const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
+  const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,site:AC.img?'':cleanSite($('acc-site').value),img:AC.img||'',nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
   await tryW(()=>S.db.doc('accounts/'+id).set(doc));
   if(a)Object.assign(a,doc);else S.accounts.push(Object.assign({id},doc));
   cache={};closeSheet();toast('Saved');render()}));
@@ -706,7 +738,7 @@ async function commitImport(){const p=S.preview,btn=$('imp-go'),pr=$('imp-prog')
   btn.disabled=true;
   try{
     const ids=new Map(),accounts=p.accts.map((a,i)=>{const id='a'+i.toString(36)+uid().slice(-4);ids.set(a.name,id);const old=S.accounts.find(x=>x.name===a.name),g=old?{i:old.icon,c:old.col}:guess(ACCG,a.name,{i:'bank',c:Object.keys(PAL)[i%8]});
-      return {id,name:a.name,ccy:a.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,nw:old?old.nw!==false:true,ord:i}});
+      return {id,name:a.name,ccy:a.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,site:old?old.site||'':guessSite(a.name),img:old&&okPic(old.img)?old.img:'',nw:old?old.nw!==false:true,ord:i}});
     const byM=new Map();
     for(const t of p.tx){const r=Object.assign({},t);r.a=ids.get(t.a);if(r.x&&ids.has(r.x))r.x=ids.get(r.x);const ym=r.d.slice(0,7);if(!byM.has(ym))byM.set(ym,[]);byM.get(ym).push(r)}
     const yms=[...byM.keys()].sort();
