@@ -270,9 +270,11 @@ table.rec th{color:var(--mute);font-weight:600}
 </div>
 
 <div class="sheet" id="sh-grp" role="dialog" aria-label="Account group">
-  <div class="grab"></div><h3>Account group</h3>
-  <label for="grp-name">Name</label><input class="field" id="grp-name" autocomplete="off" maxlength="40">
-  <p class="note" style="margin:10px 2px 0">Deleting a group keeps its accounts. They move to Other until you give them a new group.</p>
+  <div class="grab"></div><h3 id="grp-title">Account group</h3>
+  <div id="grp-name-w"><label for="grp-name">Name</label><input class="field" id="grp-name" autocomplete="off" maxlength="40">
+    <p class="note" style="margin:10px 2px 0">Deleting a group keeps its accounts. They move to Other until you give them a new group.</p></div>
+  <label style="margin-top:16px"><input type="checkbox" id="grp-hide" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Hide the amounts in this group</label>
+  <p class="note" style="margin:6px 2px 0">Hidden amounts still count toward net worth.</p>
   <div class="acts"><button class="btn del" id="grp-del" aria-label="Delete group"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="grp-save">Save</button></div>
 </div>
 
@@ -410,7 +412,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={sumDays:30,db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={sumDays:30,db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -473,7 +475,7 @@ const errMsg=e=>{const n=e&&e.name;if(n==='QuotaExceededError')return 'This phon
 async function loadAll(){
   const db=S.db;
   const [as,ms,cs,fx,gs]=await Promise.all([db.collection('accounts').get(),db.collection('months').get(),db.doc('meta/cats').get(),db.doc('meta/fx').get(),db.doc('meta/groups').get()]);
-  S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];
+  S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];S.ghide=new Set(gs.exists?(gs.data().hide||[]).filter(x=>typeof x==='string'):[]);
   S.accounts=as.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));
   const parts=new Map();
   for(const d of ms.docs){const x=d.data();if(!x||!x.ym)continue;if(!parts.has(x.ym))parts.set(x.ym,[]);parts.get(x.ym).push(x)}
@@ -498,7 +500,7 @@ async function writeMonth(ym,rows,oldN){
   S.months.set(ym,{rows,n});cache={}}
 async function mutateMonth(ym,fn){const cur=await fetchMonth(ym);const rows=fn(cur.rows);await writeMonth(ym,rows,cur.n)}
 const groupNames=()=>{const out=S.groups.slice();for(const a of S.accounts)if(a.grp&&!out.includes(a.grp))out.push(a.grp);return out};
-async function saveGroups(){await tryW(()=>S.db.doc('meta/groups').set({list:S.groups}))}
+async function saveGroups(){await tryW(()=>S.db.doc('meta/groups').set({list:S.groups,hide:[...S.ghide]}))}
 const saveAcc=a=>{const d=Object.assign({},a);delete d.id;return tryW(()=>S.db.doc('accounts/'+a.id).set(d))};
 async function saveCats(){await tryW(()=>S.db.doc('meta/cats').set({list:[...S.cats].map(([n,m])=>({n,i:m.i,c:m.c}))}))}
 
@@ -570,11 +572,12 @@ function renderHome(){
   for(const a of S.accounts){const k=useG?(a.grp||'Other'):a.ccy+' accounts';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
   for(const [gname,list] of groups){if(!list.length)continue;
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
-    body.append(h('div',{class:'sec','data-grp':useG?gname:null},h('h2',{text:gname}),h('span',{class:'sub num',text:fmt(tot,one?list[0].ccy:S.disp)})));
+    const hid=S.ghide.has(gname),dots='•••••';
+    body.append(h('div',{class:'sec','data-grp':useG?gname:null,style:'cursor:pointer',onclick:()=>{if(Date.now()-dragJust<600)return;openGrp(gname,null,!useG||gname==='Other')}},h('h2',{},gname,hid?h('i',{class:'ph ph-eye-slash',style:'margin-left:6px;font-size:13px;vertical-align:-1px'}):null),h('span',{class:'sub num',text:hid?dots:fmt(tot,one?list[0].ccy:S.disp)})));
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
-      h('span',{class:'amt'+(bal.get(a.id)<0?' neg':''),text:fmt(bal.get(a.id),a.ccy)})))))}
-  if(S.accounts.length>1)body.append(h('p',{class:'note',text:useG?'Press and hold an account to move it, or hold it over another account to group them. Press and hold a group name to reorder the groups.':'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group.'}));
+      h('span',{class:'amt'+(!hid&&bal.get(a.id)<0?' neg':''),text:hid?dots:fmt(bal.get(a.id),a.ccy)})))))}
+  if(S.accounts.length>1)body.append(h('p',{class:'note',text:useG?'Press and hold an account to move it, or hold it over another account to group them. Press and hold a group name to reorder the groups, or tap it to rename it or hide its amounts.':'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group.'}));
   const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
   body.append(h('div',{class:'pad',style:'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account'),
     lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null));
@@ -810,16 +813,20 @@ $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
   if(!await ask('Delete '+a.name+'?','The account is empty and will be removed.','Delete'))return;
   busy($('acc-del'),async()=>{await tryW(()=>S.db.doc('accounts/'+a.id).delete());S.accounts=S.accounts.filter(x=>x!==a);cache={};closeSheet();render()})});
 
-let GR=null,GRM=null;
-function openGrp(g,members){GR=g;GRM=members||null;$('grp-name').value=g||'';$('grp-del').style.display=g?'':'none';openSheet('sh-grp')}
-$('grp-save').addEventListener('click',()=>busy($('grp-save'),async()=>{const n=$('grp-name').value.trim().slice(0,40);if(!n){toast('Give the group a name');return}
+let GR=null,GRM=null,GRF=false;
+function openGrp(g,members,fixed){GR=g;GRM=members||null;GRF=!!fixed;$('grp-title').textContent=fixed?g:(g?'Edit group':'New group');
+  $('grp-name-w').style.display=fixed?'none':'';$('grp-name').value=g||'';$('grp-hide').checked=!!g&&S.ghide.has(g);$('grp-del').style.display=g&&!fixed?'':'none';openSheet('sh-grp')}
+$('grp-save').addEventListener('click',()=>busy($('grp-save'),async()=>{const hide=$('grp-hide').checked;
+  if(GRF){if(hide)S.ghide.add(GR);else S.ghide.delete(GR);await saveGroups();closeSheet();render();return}
+  const n=$('grp-name').value.trim().slice(0,40);if(!n){toast('Give the group a name');return}
   S.groups=groupNames();
   if(GR&&n!==GR){if(S.groups.includes(n))S.groups=S.groups.filter(x=>x!==GR);else S.groups=S.groups.map(x=>x===GR?n:x);
-    for(const a of S.accounts)if(a.grp===GR){a.grp=n;await saveAcc(a)}}
+    for(const a of S.accounts)if(a.grp===GR){a.grp=n;await saveAcc(a)}S.ghide.delete(GR)}
   else if(!GR&&!S.groups.includes(n))S.groups.push(n);
   if(!GR&&GRM){for(const id of GRM){const a=accById(id);if(a){a.grp=n;await saveAcc(a)}}GRM=null}
+  if(hide)S.ghide.add(n);else S.ghide.delete(n);
   await saveGroups();closeSheet();toast('Saved');render()}));
-$('grp-del').addEventListener('click',()=>busy($('grp-del'),async()=>{if(!GR)return;S.groups=groupNames().filter(x=>x!==GR);
+$('grp-del').addEventListener('click',()=>busy($('grp-del'),async()=>{if(!GR)return;S.groups=groupNames().filter(x=>x!==GR);S.ghide.delete(GR);
   for(const a of S.accounts)if(a.grp===GR){a.grp='';await saveAcc(a)}
   await saveGroups();closeSheet();toast('Group removed');render()}));
 let PK={i:'tag',c:'slate',cb:null};
@@ -857,7 +864,7 @@ async function commitImport(){const p=S.preview,btn=$('imp-go'),pr=$('imp-prog')
 async function eraseAll(){if(!await ask('Erase everything?','All accounts, transactions and categories on this device will be removed. This cannot be undone.','Erase'))return;
   try{status('Erasing');for(const [ym,m] of [...S.months])for(let i=1;i<=Math.max(1,m.n);i++)await tryW(()=>S.db.doc('months/'+ym+(i>1?'.'+i:'')).delete());
     for(const a of S.accounts)await tryW(()=>S.db.doc('accounts/'+a.id).delete());await tryW(()=>S.db.doc('meta/cats').delete());await tryW(()=>S.db.doc('meta/groups').delete());
-    S.months=new Map();S.accounts=[];S.cats=new Map();S.groups=[];cache={};heroShown=null;status('');render()}catch(e){status(errMsg(e))}}
+    S.months=new Map();S.accounts=[];S.cats=new Map();S.groups=[];S.ghide=new Set();cache={};heroShown=null;status('');render()}catch(e){status(errMsg(e))}}
 
 /* ---------- summary sheet ---------- */
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
@@ -955,7 +962,7 @@ async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)retur
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='8';let updAt=0;
+const APP_V='9';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
