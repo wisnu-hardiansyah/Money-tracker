@@ -113,11 +113,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <div id="status" role="status"></div>
 
 <style>
-.hero{margin:0 0 4px;padding:calc(30px + env(safe-area-inset-top)) 22px 28px;cursor:pointer;color:var(--hero-ink);background:radial-gradient(120% 90% at 85% 0%,var(--hero2),var(--hero) 62%);border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.hero{margin:0 0 4px;padding:calc(32px + env(safe-area-inset-top)) 22px 32px;cursor:pointer;color:var(--hero-ink);background:radial-gradient(120% 90% at 85% 0%,var(--hero2),var(--hero) 62%);border-radius:0 0 30px 30px;position:relative;overflow:hidden}
 .hero::before{content:'';position:absolute;inset:-35%;pointer-events:none;background:radial-gradient(38% 34% at 28% 38%,rgba(110,225,185,.22),transparent),radial-gradient(34% 30% at 74% 66%,rgba(240,170,60,.13),transparent),radial-gradient(30% 30% at 62% 22%,rgba(90,170,235,.12),transparent);animation:heroamb 26s ease-in-out infinite alternate;will-change:transform}
 @keyframes heroamb{from{transform:translate3d(-7%,-4%,0) rotate(0deg) scale(1)}to{transform:translate3d(8%,6%,0) rotate(14deg) scale(1.18)}}
 .hero>*{position:relative}
-.hero>.hgrid{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px),radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 78% 62% at 50% 64%,#000 18%,rgba(0,0,0,.55) 55%,transparent 100%);mask-image:radial-gradient(ellipse 78% 62% at 50% 64%,#000 18%,rgba(0,0,0,.55) 55%,transparent 100%);opacity:.5}
+.hsp{position:relative;margin-top:24px}
+.hsp .hgrid{position:absolute;inset:-58px -22px -44px;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px),radial-gradient(circle,rgba(255,255,255,.3) .8px,transparent 1.25px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);opacity:.4}
+.hsp svg{position:relative}
 .hero .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero .lbl{font-size:12.5px;opacity:.72;letter-spacing:.02em}
 .hero #hero-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -127,12 +129,12 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hero .big{font:700 42px/1.08 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:16px 0 5px;white-space:nowrap}
 .hero .big .cur{font-size:.48em;font-weight:500;opacity:.68;margin-right:.3em;vertical-align:.38em;letter-spacing:0}
 .hero .eye{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:var(--hero-ink);background:rgba(255,255,255,.1)}
-.hero .flow{display:flex;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.13)}
+.hero .flow{display:flex;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.13)}
 .hero .flow div{flex:1;min-width:0}
 .hero .flow div+div{padding-left:16px;border-left:1px solid rgba(255,255,255,.13)}
 .hero .flow span{display:block;font-size:11.5px;opacity:.68;letter-spacing:.02em}
 .hero .flow b{font:600 15.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
-.hero svg{display:block;width:100%;height:58px;margin-top:18px;opacity:.9}
+.hero svg{display:block;width:100%;height:74px;margin-top:0;opacity:.9}
 .tiles{display:flex;gap:8px;margin-top:12px}
 .tiles div{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;min-width:0}
 .tiles span{display:block;font-size:12px;color:var(--mute)}
@@ -143,12 +145,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
-    <div class="hgrid" aria-hidden="true"></div>
     <div class="top"><span class="lbl" id="hero-lbl">Net worth <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:flex;gap:7px;align-items:center"><span class="seg" id="disp-seg"></span><button class="eye" id="eye" aria-label="Hide or show amounts"><i class="ph ph-eye"></i></button></span></div>
     <div class="big" id="hero-big">&nbsp;</div>
     <div class="lbl" id="hero-sub">&nbsp;</div>
-    <svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="hsp"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
     <div class="flow"><div><span id="flow-in-l">In, this month</span><b id="flow-in">&nbsp;</b></div><div><span>Out, this month</span><b id="flow-out">&nbsp;</b></div></div>
   </div>
   <div id="home-body"></div>
@@ -630,7 +631,7 @@ function renderHome(){
   let sub=S.accounts.length+' accounts';
   if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
-  chart($('hero-spark'),last12.map(p=>p.v),58,{line:'rgba(255,255,255,.95)'});
+  chart($('hero-spark'),last12.map(p=>p.v),74,{line:'rgba(255,255,255,.95)'});
   const g=agg(today().slice(0,7));$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
@@ -1088,7 +1089,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='15';let updAt=0;
+const APP_V='16';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
