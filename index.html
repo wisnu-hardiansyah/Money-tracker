@@ -22,6 +22,8 @@
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0B1311;--card:#14211E;--ink:#ECF1EC;--mute:#8C9D97;--line:#223430;--hero:#104439;--hero2:#186252;--hero-ink:#F3F6EF;--accent:#F4B04A;--pos:#4CC38A;--neg:#F0705A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
+html{background:var(--bg)}
+@media (display-mode:standalone){html,body{height:100vh}}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--fb);display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
@@ -33,7 +35,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <body ontouchstart="">
 
 <style>
-#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(104px + env(safe-area-inset-bottom))}
+#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .view{display:none;max-width:560px;margin:0 auto}
 .view.on{display:block;animation:rise .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -151,7 +153,7 @@ textarea.field{height:auto;padding:10px 12px}
 </main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:5}
+nav{position:fixed;left:0;right:0;bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));display:flex;justify-content:center;pointer-events:none;z-index:5}
 nav .dock{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:6px;border-radius:32px;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 28px rgba(10,30,25,.18),0 0 0 1px var(--line)}
 nav a{width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:23px;color:var(--mute);text-decoration:none;transition:background .25s,color .25s,transform .12s}
 nav a:active{transform:scale(.9)}
@@ -197,7 +199,7 @@ table.rec{width:100%;border-collapse:collapse;font-size:12.5px}
 table.rec th,table.rec td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 table.rec th:first-child,table.rec td:first-child{text-align:left;white-space:normal}
 table.rec th{color:var(--mute);font-weight:600}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:88%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <div id="scrim"></div>
