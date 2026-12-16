@@ -25,6 +25,9 @@ html,body{height:100%;margin:0}
 html{background:var(--bg)}
 @media (display-mode:standalone){html,body{height:100vh}}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--fb);display:flex;flex-direction:column;overflow:hidden}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
 .num{font-family:var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -121,7 +124,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .tiles b{display:block;font:600 15px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
-#sum-body svg{display:block;width:100%;height:70px;margin-top:6px}
+#sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
@@ -567,6 +570,28 @@ function sparkPath(vals,W,H,pad){if(vals.length<2)return null;let lo=Math.min(..
 const SVG=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
 function setBig(el,txt,ref){const n=(ref||txt).length;el.style.fontSize=(n<=11?42:n<=14?37:n<=17?32:n<=20?28:24)+'px';
   const m=txt.match(/^([\u2212+]?)([^\d\u2022]+)(\d.*)$/);clear(el);if(!m){el.textContent=txt;return}el.append(m[1],h('span',{class:'cur',text:m[2].trim()}),m[3])}
+function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=.17;
+  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+    d+=' C'+(b[0]+(c[0]-a[0])*t).toFixed(1)+' '+(b[1]+(c[1]-a[1])*t).toFixed(1)+' '+(c[0]-(e[0]-b[0])*t).toFixed(1)+' '+(c[1]-(e[1]-b[1])*t).toFixed(1)+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)}
+  return d}
+/* one chart style everywhere: a faint grid that fades out toward the edges, a soft fill, a smooth line and a marked last point */
+function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
+  const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
+  const pt=8,pb=6,pl=2,pr=9,X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
+  const st=(el,css)=>{el.style.cssText=css;return el},defs=SVG('defs',{});
+  const rg=SVG('radialGradient',{id:id+'r',cx:.5,cy:.45,r:.62});[[0,1],[.55,.9],[1,0]].forEach(([f,a])=>rg.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
+  const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H});mk.append(SVG('rect',{x:0,y:0,width:W,height:H,fill:'url(#'+id+'r)'}));
+  const ag=SVG('linearGradient',{id:id+'a',x1:0,x2:0,y1:0,y2:1});ag.append(st(SVG('stop',{offset:0}),'stop-color:'+o.line+';stop-opacity:.3'),st(SVG('stop',{offset:1}),'stop-color:'+o.line+';stop-opacity:0'));
+  defs.append(rg,mk,ag);svg.append(defs);
+  const grid=SVG('g',{mask:'url(#'+id+'m)'}),cols=Math.max(4,Math.min(12,vals.length-1)),rows=4;
+  for(let i=0;i<=cols;i++){const x=(pl+i*(W-pl-pr)/cols).toFixed(1);grid.append(st(SVG('line',{x1:x,x2:x,y1:0,y2:H,'stroke-width':1}),'stroke:'+o.grid))}
+  for(let j=0;j<=rows;j++){const y=(1+j*(H-2)/rows).toFixed(1);grid.append(st(SVG('line',{x1:0,x2:W,y1:y,y2:y,'stroke-width':1}),'stroke:'+o.grid))}
+  svg.append(grid);
+  const d=smoothD(pts),last=pts[pts.length-1];
+  svg.append(SVG('path',{d:d+' L'+last[0].toFixed(1)+' '+H+' L'+pts[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
+    st(SVG('path',{d,fill:'none','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}),'stroke:'+o.line),
+    st(SVG('circle',{cx:last[0],cy:last[1],r:7.5}),'fill:'+o.line+';opacity:.22'),st(SVG('circle',{cx:last[0],cy:last[1],r:3.4}),'fill:'+o.line))}
 let heroShown=null;
 function countTo(el,to,ccy){const from=heroShown==null||S.hide?to:heroShown,ref=fmt(to,ccy);heroShown=to;
   if(from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){setBig(el,ref);return}
@@ -589,8 +614,7 @@ function renderHome(){
   let sub=S.accounts.length+' accounts';
   if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
-  const sp=clear($('hero-spark')),pth=sparkPath(last12.map(p=>p.v),320,46,4);
-  if(pth){sp.append(SVG('path',{d:pth.d+' L316 46 L4 46 Z',fill:'rgba(255,255,255,.10)'}),SVG('path',{d:pth.d,fill:'none',stroke:'rgba(255,255,255,.85)','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}))}
+  chart($('hero-spark'),last12.map(p=>p.v),58,{line:'rgba(255,255,255,.95)',grid:'rgba(255,255,255,.15)'});
   const g=agg(today().slice(0,7));$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
@@ -936,11 +960,10 @@ function drawSummary(){const days=S.sumDays,o=summary(days),nw=netWorth(),st=nw-
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   const box=h('div',{class:'card in',style:'margin-top:12px'},h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',{class:'num '+(o.nw>=0?'pos':'neg'),style:'font-size:26px;font-weight:700;white-space:nowrap;letter-spacing:-.02em',text:fmt(o.nw,S.disp,{plus:true})}),h('span',{style:'font-size:13px;color:var(--mute)',text:(pct==null?'':(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'% · ')+'net worth, last '+per})));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
-  const pth=sparkPath(vals,320,70,5);
-  if(pth){const svg=SVG('svg',{viewBox:'0 0 320 70',preserveAspectRatio:'none','aria-hidden':'true'}),col=o.nw>=0?'var(--pos)':'var(--neg)';
-    svg.append(SVG('path',{d:pth.d,fill:'none',stroke:col,'stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));box.append(svg)}
+  const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
   const kept=o.inc-o.out;
   body.append(box,h('div',{class:'tiles'},h('div',{},h('span',{text:'In'}),h('b',{text:sh(o.inc)})),h('div',{},h('span',{text:'Out'}),h('b',{text:sh(o.out)})),h('div',{},h('span',{text:'Kept'}),h('b',{class:kept>=0?'pos':'neg',text:sh(kept)}))));
+  chart(sumSvg,vals,76,{line:o.nw>=0?'var(--pos)':'var(--neg)',grid:'var(--line)'});
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
   if(o.inc>0&&kept>0)good.push(['piggy-bank','pine','You kept '+Math.round(kept/o.inc*100)+'% of what came in.']);
@@ -1047,7 +1070,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='12';let updAt=0;
+const APP_V='13';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1056,6 +1079,9 @@ async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
     try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
     location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
+document.addEventListener('selectstart',e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentNode;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()});
+document.addEventListener('dragstart',e=>e.preventDefault());
 
 /* ---------- wiring ---------- */
 $('eye').addEventListener('click',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
