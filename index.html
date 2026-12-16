@@ -64,10 +64,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .row.dragging,.sec.dragging{display:none}
 .dropgap{border-radius:14px;margin:0 6px;background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
 #home-body .card{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-#home-body.arranging .card{transform:scale(.972)}
-#home-body.arranging [data-acc] .mk{animation:wig .26s ease-in-out infinite alternate}
-#home-body.arranging [data-acc]:nth-child(odd) .mk{animation-delay:-.13s;animation-direction:alternate-reverse}
-@keyframes wig{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+#home-body.arranging .card{transform:scale(.96)}
+#home-body.arranging [data-acc] .mk{animation:wig .2s ease-in-out infinite alternate}
+#home-body.arranging [data-acc] .tx,#home-body.arranging [data-acc] .amt{animation:bob .24s ease-in-out infinite alternate}
+#home-body.arranging [data-acc]:nth-child(odd) .mk,#home-body.arranging [data-acc]:nth-child(odd) .amt{animation-delay:-.1s;animation-direction:alternate-reverse}
+#home-body.arranging [data-acc]:nth-child(3n) .tx{animation-delay:-.12s}
+@keyframes wig{from{transform:rotate(-6deg) scale(1.05)}to{transform:rotate(6deg) scale(1.05)}}
+@keyframes bob{from{transform:translateY(-1.2px) rotate(-.5deg)}to{transform:translateY(1.2px) rotate(.5deg)}}
+.ghostrow .mk{transform:scale(1.12);transition:transform .2s}
 #home-body [data-acc]::after,.ghostrow::after{content:'';flex:none;width:0;height:12px;margin-left:0;opacity:0;color:var(--mute);background:linear-gradient(currentColor,currentColor) top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom/100% 2px no-repeat;border-radius:1px;transition:width .2s,opacity .2s,margin .2s}
 #home-body.arranging [data-acc]::after,.ghostrow::after{width:18px;margin-left:2px;opacity:.55}
 .ghostrow::after{opacity:.9;color:var(--ink)}
@@ -77,6 +81,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #home-body.arr-g .sec{background:var(--card);border-radius:16px;padding:17px 16px;margin:8px 12px;align-items:center}
 #home-body.arr-g .sec h2{color:var(--ink)}
 #home-body.arr-g .dropgap{margin:8px 12px;border-radius:16px}
+#home-body .sec.gh{margin:8px 0 0;padding:16px 16px 10px;min-height:48px;align-items:center;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;border-radius:14px;transition:background .12s}
+#home-body .sec.gh:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#home-body .sec.gh h2{display:flex;align-items:center;gap:7px}
+#home-body .sec.gh h2 i{font-size:14px;opacity:.7}
 #home-body .sec[data-grp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:500;font-size:14px;transition:transform .12s}
 .pill:active{transform:scale(.95)}
@@ -573,7 +581,7 @@ function renderHome(){
   for(const [gname,list] of groups){if(!list.length)continue;
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
     const hid=S.ghide.has(gname),dots='•••••';
-    body.append(h('div',{class:'sec','data-grp':useG?gname:null,style:'cursor:pointer',onclick:()=>{if(Date.now()-dragJust<600)return;openGrp(gname,null,!useG||gname==='Other')}},h('h2',{},gname,hid?h('i',{class:'ph ph-eye-slash',style:'margin-left:6px;font-size:13px;vertical-align:-1px'}):null),h('span',{class:'sub num',text:hid?dots:fmt(tot,one?list[0].ccy:S.disp)})));
+    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;openGrp(gname,null,!useG||gname==='Other')}},h('h2',{},gname,(!useG||gname==='Other')?null:h('i',{class:'ph ph-pencil-simple'}),hid?h('i',{class:'ph ph-eye-slash'}):null),h('span',{class:'sub num',text:hid?dots:fmt(tot,one?list[0].ccy:S.disp)})));
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(!hid&&bal.get(a.id)<0?' neg':''),text:hid?dots:fmt(bal.get(a.id),a.ccy)})))))}
@@ -815,7 +823,8 @@ $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
 
 let GR=null,GRM=null,GRF=false;
 function openGrp(g,members,fixed){GR=g;GRM=members||null;GRF=!!fixed;$('grp-title').textContent=fixed?g:(g?'Edit group':'New group');
-  $('grp-name-w').style.display=fixed?'none':'';$('grp-name').value=g||'';$('grp-hide').checked=!!g&&S.ghide.has(g);$('grp-del').style.display=g&&!fixed?'':'none';openSheet('sh-grp')}
+  $('grp-name-w').style.display=fixed?'none':'';$('grp-name').value=g||'';$('grp-hide').checked=!!g&&S.ghide.has(g);$('grp-del').style.display=g&&!fixed?'':'none';openSheet('sh-grp');
+  if(!fixed){try{const f=$('grp-name');f.getBoundingClientRect();f.focus();f.setSelectionRange(0,f.value.length)}catch(e){}}}
 $('grp-save').addEventListener('click',()=>busy($('grp-save'),async()=>{const hide=$('grp-hide').checked;
   if(GRF){if(hide)S.ghide.add(GR);else S.ghide.delete(GR);await saveGroups();closeSheet();render();return}
   const n=$('grp-name').value.trim().slice(0,40);if(!n){toast('Give the group a name');return}
@@ -921,7 +930,7 @@ async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)retur
     els.forEach((e,i)=>{const d=tops[i]-e.getBoundingClientRect().top;if(Math.abs(d)<1)return;e.style.transition='none';e.style.transform='translateY('+d+'px)';e.getBoundingClientRect();e.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';e.style.transform=''})}
   function unmerge(){clearTimeout(st.dw);st.merge=null;st.mkey='';host.querySelectorAll('.merge').forEach(e=>e.classList.remove('merge'))}
   function stop(commit){clearTimeout(timer);timer=null;const s0=st;if(!s0)return;st=null;if(!s0.on)return;
-    clearTimeout(s0.dw);dragJust=Date.now();
+    clearTimeout(s0.dw);clearTimeout(s0.tt);dragJust=Date.now();
     let act=null;
     if(commit&&s0.kind==='acc'){
       if(s0.merge)act=()=>applyDrop(s0.row.dataset.acc,null,undefined,s0.merge.dataset.acc);
@@ -941,6 +950,8 @@ async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)retur
     st.row.after(st.gap);st.row.classList.add('dragging');tick()}
   function put(fn){flip(fn);tick()}
   function move(x,y){st.ghost.style.top=(y-st.dy)+'px';
+    const vy=y-(st.ly==null?y:st.ly);st.ly=y;st.tilt=(st.tilt||0)*.6+Math.max(-6,Math.min(6,vy*.7))*.4;st.ghost.style.transform='scale(1.05) rotate('+st.tilt.toFixed(2)+'deg)';
+    clearTimeout(st.tt);st.tt=setTimeout(()=>{if(st&&st.ghost){st.tilt=0;st.ghost.style.transform='scale(1.05)'}},120);
     const sc=$('scroll'),sr=sc.getBoundingClientRect();if(y<sr.top+70)sc.scrollTop-=12;else if(y>sr.bottom-140)sc.scrollTop+=12;
     const t=hit(x,y),gap=st.gap;if(!t){if(st.mkey)unmerge();return}
     const r=t.getBoundingClientRect(),f=(y-r.top)/r.height;
@@ -962,7 +973,7 @@ async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)retur
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='9';let updAt=0;
+const APP_V='10';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
