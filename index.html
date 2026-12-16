@@ -132,7 +132,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hero .eye{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:var(--hero-ink);background:rgba(255,255,255,.1)}
 .hero .flow{display:flex;margin-top:34px}
 .hero .flow div{flex:1;min-width:0}
-.hero .flow div+div{padding-left:16px}
+.hero .flow div+div{padding-left:0;text-align:right}
 .hero .flow span{display:block;font-size:11.5px;opacity:.68;letter-spacing:.02em}
 .hero .flow b{font:600 15.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
 .hero svg{display:block;width:100%;height:74px;margin-top:0;opacity:.9}
@@ -1090,7 +1090,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='18';let updAt=0;
+const APP_V='19';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
