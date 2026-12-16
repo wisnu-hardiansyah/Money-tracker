@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,6 +25,7 @@ html,body{height:100%;margin:0}
 html{background:var(--bg)}
 @media (display-mode:standalone){html,body{height:100vh}}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--fb);display:flex;flex-direction:column;overflow:hidden}
+html{touch-action:manipulation}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 input,textarea{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
@@ -1087,7 +1088,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='14';let updAt=0;
+const APP_V='15';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1099,6 +1100,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 
 document.addEventListener('selectstart',e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentNode;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()});
 document.addEventListener('dragstart',e=>e.preventDefault());
+for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 
 /* ---------- wiring ---------- */
 $('eye').addEventListener('click',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
