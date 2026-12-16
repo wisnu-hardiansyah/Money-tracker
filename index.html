@@ -56,10 +56,18 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 .mk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
 .mk.sm{width:32px;height:32px;font-size:16px}
-.mk.logo{background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden}
-.mk.logo img{width:66%;height:66%;object-fit:contain;border-radius:5px}
-.mk.logo img.full{width:100%;height:100%;object-fit:cover;border-radius:0}
+.mk.sq{border-radius:30%}
+.mk.logo{background:var(--lb,#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);overflow:hidden;position:relative}
+.mk.logo img{width:64%;height:64%;object-fit:contain;display:block}
+.mk.logo img.full{width:100%;height:100%;object-fit:cover}
+.mk.logo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);pointer-events:none}
 .mk.big{width:60px;height:60px;font-size:28px}
+#home-body .row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.row.dragging{opacity:.22}
+.row.merge{background:color-mix(in srgb,var(--accent) 26%,var(--card))}
+.sec.gdrop h2{color:var(--ink)}
+.sec.gdrop::before{content:'';position:absolute}
+.dropline{height:3px;background:var(--accent);border-radius:2px;margin:-1.5px 14px;position:relative;z-index:1}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:500;font-size:14px;transition:transform .12s}
 .pill:active{transform:scale(.95)}
 .pill.solid{background:var(--ink);color:var(--bg)}
@@ -227,10 +235,18 @@ table.rec th{color:var(--mute);font-weight:600}
     <input type="file" id="acc-pic" style="position:absolute;width:1px;height:1px;opacity:0"></div>
   <label for="acc-site">Website the icon comes from</label><input class="field" id="acc-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="wise.com">
   <label for="acc-name">Name</label><input class="field" id="acc-name" autocomplete="off">
+  <label for="acc-grp">Group on the home page</label><input class="field" id="acc-grp" list="grp-list" autocomplete="off" placeholder="For example Bank accounts"><datalist id="grp-list"></datalist>
   <div class="two"><div><label for="acc-ccy">Currency</label><input class="field" id="acc-ccy" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="IDR"></div>
     <div><label for="acc-open">Opening balance</label><input class="field" id="acc-open" inputmode="decimal" autocomplete="off"></div></div>
   <label><input type="checkbox" id="acc-nw" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Count in net worth</label>
   <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
+</div>
+
+<div class="sheet" id="sh-grp" role="dialog" aria-label="Account group">
+  <div class="grab"></div><h3>Account group</h3>
+  <label for="grp-name">Name</label><input class="field" id="grp-name" autocomplete="off" maxlength="40">
+  <p class="note" style="margin:10px 2px 0">Deleting a group keeps its accounts. They move to Other until you give them a new group.</p>
+  <div class="acts"><button class="btn del" id="grp-del" aria-label="Delete group"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="grp-save">Save</button></div>
 </div>
 
 <div class="sheet" id="sh-pick" role="dialog" aria-label="Choose an icon">
@@ -311,7 +327,7 @@ function readMoneyWiz(rows){
     const tm=toTime(t.time);if(tm)o.t=tm;if(t.cat)o.c=t.cat;if(t.payee)o.p=t.payee;if(t.desc&&t.desc!==t.payee)o.n=t.desc;if(t.memo)o.m=t.memo;if(t.xfer)o.x=t.xfer;if(adj)o.j=1;
     tx.push(o)}
   for(const a of accts){let best='',bn=0;for(const k in a.ccyN)if(a.ccyN[k]>bn){bn=a.ccyN[k];best=k}
-    a.ccy=best||a.hint||'IDR';a.open=a.mw==null?0:round2(a.mw-a.sum);if(Math.abs(a.open)<0.005)a.open=0}
+    a.ccy=a.hint||best||'IDR';a.open=a.mw==null?0:round2(a.mw-a.sum);if(Math.abs(a.open)<0.005)a.open=0}
   let first='',last='';for(const t of tx){if(!first||t.d<first)first=t.d;if(!last||t.d>last)last=t.d}
   return {accts,tx,bad,order,first,last}}
 /*ENDPURE*/
@@ -328,23 +344,45 @@ const ICONS=['bank','wallet','credit-card','piggy-bank','coins','money','hand-co
 const okIcon=s=>typeof s==='string'&&/^[a-z0-9-]{1,30}$/.test(s);
 const ico=(n,fill)=>h('i',{class:(fill?'ph-fill':'ph')+' ph-'+(okIcon(n)?n:'tag')});
 const mark=(icon,col,sm)=>h('span',{class:'mk'+(sm?' sm':''),style:'--c:'+(PAL[col]||PAL.slate)},ico(icon,true));
-const SITES={wise:'wise.com',bca:'bca.co.id',mandiri:'bankmandiri.co.id',bni:'bni.co.id',bri:'bri.co.id',bsi:'bankbsi.co.id',cimb:'cimbniaga.co.id',permata:'permatabank.com',jago:'jago.com',jenius:'jenius.com',seabank:'seabank.co.id',gopay:'gopay.co.id',ovo:'ovo.id',dana:'dana.id',shopee:'shopee.co.id',bibit:'bibit.id',stockbit:'stockbit.com','trading 212':'trading212.com',trading212:'trading212.com',paypal:'paypal.com',revolut:'revolut.com',monzo:'monzo.com',starling:'starlingbank.com',hsbc:'hsbc.co.uk',barclays:'barclays.co.uk',lloyds:'lloydsbank.com',natwest:'natwest.com',santander:'santander.co.uk',nationwide:'nationwide.co.uk',pluang:'pluang.com',ajaib:'ajaib.co.id',flip:'flip.id',linkaja:'linkaja.id'};
+const SITES={wise:'wise.com',bca:'bca.co.id',mandiri:'bankmandiri.co.id',bni:'bni.co.id',bri:'bri.co.id',bsi:'bankbsi.co.id',cimb:'cimbniaga.co.id',permata:'permatabank.com',jago:'jago.com',jenius:'jenius.com',seabank:'seabank.co.id',gopay:'gopay.co.id',ovo:'ovo.id',dana:'dana.id',shopee:'shopee.co.id',bibit:'bibit.id',stockbit:'stockbit.com','trading 212':'trading212.com',trading212:'trading212.com',paypal:'paypal.com',revolut:'revolut.com',monzo:'monzo.com',starling:'starlingbank.com',hsbc:'hsbc.co.uk',barclays:'barclays.co.uk',lloyds:'lloydsbank.com',natwest:'natwest.com',santander:'santander.co.uk',nationwide:'nationwide.co.uk',pluang:'pluang.com',ibkr:'interactivebrokers.com','interactive brokers':'interactivebrokers.com',ajaib:'ajaib.co.id',flip:'flip.id',linkaja:'linkaja.id'};
 const guessSite=n=>{n=String(n||'').toLowerCase();for(const k in SITES)if(new RegExp('(^|[^a-z])'+k+'([^a-z]|$)').test(n))return SITES[k];return ''};
 const cleanSite=v=>{v=String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)?v:''};
 const okPic=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
-function accMark(a,cls){const pic=okPic(a.img)?a.img:'',site=pic?'':cleanSite(a.site);
-  const plain=()=>{const m=mark(a.icon||'bank',a.col||'indigo');if(cls)m.className+=' '+cls;return m};
-  if(!pic&&!site)return plain();
-  const m=h('span',{class:'mk logo'+(cls?' '+cls:'')}),im=document.createElement('img');im.alt='';
-  if(pic){im.className='full';im.src=pic}
-  else{const srcs=['https://www.google.com/s2/favicons?sz=128&domain='+encodeURIComponent(site),'https://icons.duckduckgo.com/ip3/'+encodeURIComponent(site)+'.ico'];let i=0;
-    im.onerror=()=>{i++;if(i<srcs.length)im.src=srcs[i];else if(m.parentNode)m.replaceWith(plain());else{m.className=plain().className;m.style.cssText='--c:'+(PAL[a.col]||PAL.indigo);clear(m).append(ico(a.icon||'bank',true))}};im.src=srcs[0]}
-  m.append(im);return m}
+/* account tiles: a logo is fetched once, measured, and stored with the account so it blends into its tile */
+const favJobs=new Map();
+function favSources(site){const e=encodeURIComponent(site);return ['https://www.google.com/s2/favicons?sz=256&domain='+e,'https://'+site+'/apple-touch-icon.png','https://icons.duckduckgo.com/ip3/'+e+'.ico','https://'+site+'/favicon.ico']}
+function loadImg(src,cors){return new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>im.naturalWidth>=24?res(im):rej(new Error('small'));im.onerror=()=>rej(new Error('load'));im.src=cors?src:src+(src.indexOf('?')>-1?'&':'?')+'v=2'})}
+function measure(im){const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);
+  const d=x.getImageData(0,0,N,N).data,px=(u,v)=>{const i=(v*N+u)*4;return [d[i],d[i+1],d[i+2],d[i+3]]};
+  const near=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])<42,solid=ps=>ps.every(p=>p[3]>235)&&ps.every(p=>near(p,ps[0]));
+  const hex=ps=>'#'+[0,1,2].map(k=>Math.round(ps.reduce((t,p)=>t+p[k],0)/ps.length).toString(16).padStart(2,'0')).join('');
+  const corners=[px(2,2),px(N-3,2),px(2,N-3),px(N-3,N-3)],edges=[px(N/2,2),px(2,N/2),px(N-3,N/2),px(N/2,N-3)];
+  let bg='',full=false;
+  if(solid(corners)&&solid(edges)&&near(corners[0],edges[0])){bg=hex(corners.concat(edges));full=true}
+  else if(solid(edges)&&corners.every(p=>p[3]<40)){bg=hex(edges);full=true}
+  return {data:c.toDataURL('image/png'),bg,full}}
+function findFav(site){if(favJobs.has(site))return favJobs.get(site);
+  const job=(async()=>{let loose=null;
+    for(const src of favSources(site)){
+      try{const r=measure(await loadImg(src,true));r.site=site;return r}catch(e){}
+      if(!loose){try{await loadImg(src,false);loose={site,url:src+(src.indexOf('?')>-1?'&':'?')+'v=2',bg:'',full:false}}catch(e){}}}
+    return loose})();
+  favJobs.set(site,job);return job}
+const okFav=(f,site)=>f&&f.site===site&&typeof f.data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f.data);
+function paintLogo(m,src,bg,full){m.className=m.className.replace(/\blogo\b/,'').trim()+' logo';m.style.cssText=/^#[0-9a-f]{6}$/.test(bg||'')?'--lb:'+bg:'';
+  const im=document.createElement('img');im.alt='';if(full)im.className='full';im.src=src;clear(m).append(im)}
+function accMark(a,cls){const m=mark(a.icon||'bank',a.col||'indigo');m.className+=' sq'+(cls?' '+cls:'');
+  if(okPic(a.img)){paintLogo(m,a.img,'',true);return m}
+  const site=cleanSite(a.site);if(!site)return m;
+  if(okFav(a.fav,site)){paintLogo(m,a.fav.data,a.fav.bg,a.fav.full);return m}
+  findFav(site).then(f=>{if(!f)return;paintLogo(m,f.data||f.url,f.bg,f.full);
+    if(f.data&&a.id&&S.db&&!okFav(a.fav,site)&&cleanSite(a.site)===site){a.fav={site,data:f.data,bg:f.bg,full:f.full};const d=Object.assign({},a);delete d.id;S.db.doc('accounts/'+a.id).set(d).catch(()=>{})}}).catch(()=>{});
+  return m}
 const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermarket|pasar|sembako/i,'shopping-cart','moss'],[/food|makan|restaura|dining|eat|meal|jajan/i,'fork-knife','vermilion'],[/fuel|bensin|petrol|bbm/i,'gas-pump','slate'],[/flight|pesawat|airline/i,'airplane','sky'],[/taxi|ojek|gojek|grab|uber/i,'taxi','marigold'],[/transport|commut|bus|train|kereta|travel|perjalanan|tube/i,'train','sky'],[/car|mobil|motor|vehicle|kendaraan|parkir|parking/i,'car','slate'],[/rent|sewa|kos|housing|home|rumah|mortgage|kpr/i,'house','indigo'],[/electric|listrik|energy|utilit/i,'lightning','marigold'],[/water|pdam/i,'drop','sky'],[/internet|wifi|broadband/i,'wifi-high','indigo'],[/phone|pulsa|mobile|telkom|seluler/i,'device-mobile','indigo'],[/health|kesehatan|doctor|dokter|medic|hospital|dental/i,'first-aid-kit','vermilion'],[/pharm|obat|apotek/i,'pill','vermilion'],[/educat|pendidikan|school|sekolah|tuition|course|kuliah/i,'graduation-cap','plum'],[/book|buku/i,'book-open','plum'],[/cloth|baju|fashion|pakaian/i,'t-shirt','plum'],[/shop/i,'shopping-bag','plum'],[/movie|film|cinema|netflix|stream|entertain|hiburan/i,'film-slate','indigo'],[/game/i,'game-controller','indigo'],[/music|spotify/i,'music-notes','plum'],[/subscri|langganan/i,'calendar','slate'],[/donat|sedekah|zakat|charity|infaq|infak/i,'hand-heart','pine'],[/gift|hadiah|kado/i,'gift','vermilion'],[/salary|gaji|wage|honor|payroll|stipend/i,'briefcase','pine'],[/invest|saham|stock|dividen|reksa|interest|bunga/i,'chart-line-up','pine'],[/saving|tabungan/i,'piggy-bank','pine'],[/tax|pajak/i,'percent','slate'],[/insur|asuransi/i,'umbrella','sky'],[/kid|anak|baby|bayi/i,'baby','marigold'],[/pet|kucing|anjing/i,'paw-print','moss'],[/sport|gym|olahraga|fitness/i,'barbell','moss'],[/family|keluarga|parent|orang tua/i,'users','plum'],[/fee|admin|charge|biaya/i,'bank','slate'],[/income|pendapatan|pemasukan/i,'hand-coins','pine']];
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -405,7 +443,8 @@ async function tryW(fn){for(let i=0;;i++){try{return await fn()}catch(e){const c
 const errMsg=e=>{const n=e&&e.name;if(n==='QuotaExceededError')return 'This phone is out of storage for the app. Free some space and try again.';return 'That could not be saved on this device. Close and reopen the app, then try again.'};
 async function loadAll(){
   const db=S.db;
-  const [as,ms,cs,fx]=await Promise.all([db.collection('accounts').get(),db.collection('months').get(),db.doc('meta/cats').get(),db.doc('meta/fx').get()]);
+  const [as,ms,cs,fx,gs]=await Promise.all([db.collection('accounts').get(),db.collection('months').get(),db.doc('meta/cats').get(),db.doc('meta/fx').get(),db.doc('meta/groups').get()]);
+  S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];
   S.accounts=as.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));
   const parts=new Map();
   for(const d of ms.docs){const x=d.data();if(!x||!x.ym)continue;if(!parts.has(x.ym))parts.set(x.ym,[]);parts.get(x.ym).push(x)}
@@ -429,6 +468,9 @@ async function writeMonth(ym,rows,oldN){
   for(let i=n+1;i<=(oldN||0);i++)await tryW(()=>S.db.doc('months/'+ym+'.'+i).delete());
   S.months.set(ym,{rows,n});cache={}}
 async function mutateMonth(ym,fn){const cur=await fetchMonth(ym);const rows=fn(cur.rows);await writeMonth(ym,rows,cur.n)}
+const groupNames=()=>{const out=S.groups.slice();for(const a of S.accounts)if(a.grp&&!out.includes(a.grp))out.push(a.grp);return out};
+async function saveGroups(){await tryW(()=>S.db.doc('meta/groups').set({list:S.groups}))}
+const saveAcc=a=>{const d=Object.assign({},a);delete d.id;return tryW(()=>S.db.doc('accounts/'+a.id).set(d))};
 async function saveCats(){await tryW(()=>S.db.doc('meta/cats').set({list:[...S.cats].map(([n,m])=>({n,i:m.i,c:m.c}))}))}
 
 /* ---------- derived ---------- */
@@ -493,13 +535,16 @@ function renderHome(){
   const sp=clear($('hero-spark')),pth=sparkPath(last12.map(p=>p.v),320,46,4);
   if(pth){sp.append(SVG('path',{d:pth.d+' L316 46 L4 46 Z',fill:'rgba(255,255,255,.10)'}),SVG('path',{d:pth.d,fill:'none',stroke:'rgba(255,255,255,.85)','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}))}
   const g=agg(today().slice(0,7));$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});
-  const bal=balances(),groups=new Map();
-  for(const a of S.accounts){if(!groups.has(a.ccy))groups.set(a.ccy,[]);groups.get(a.ccy).push(a)}
-  for(const [ccy,list] of groups){const tot=list.reduce((t,a)=>t+bal.get(a.id),0);
-    body.append(h('div',{class:'sec'},h('h2',{text:ccy+' accounts'}),h('span',{class:'sub num',text:fmt(tot,ccy)})));
-    body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row',onclick:()=>{S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
+  const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
+  if(useG)for(const g of groupNames())groups.set(g,[]);
+  for(const a of S.accounts){const k=useG?(a.grp||'Other'):a.ccy+' accounts';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
+  for(const [gname,list] of groups){if(!list.length)continue;
+    const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
+    body.append(h('div',{class:'sec','data-grp':useG?gname:null},h('h2',{text:gname}),h('span',{class:'sub num',text:fmt(tot,one?list[0].ccy:S.disp)})));
+    body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(bal.get(a.id)<0?' neg':''),text:fmt(bal.get(a.id),a.ccy)})))))}
+  if(S.accounts.length>1)body.append(h('p',{class:'note',text:'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group.'}));
   const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
   body.append(h('div',{class:'pad',style:'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account'),
     lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null));
@@ -615,6 +660,13 @@ function renderMore(){
     box.append(h('button',{class:'btn',style:'width:100%',text:'Save rates',onclick:async ev=>{const r={};for(const c of others){const v=parseAmt($('fx-'+c).value);if(v>0)r[c]=v}
       ev.target.disabled=true;try{await tryW(()=>S.db.doc('meta/fx').set({r,at:today(),src:'entered by hand'}));S.fx=Object.assign({IDR:1},r);S.fxAt=today();cache={};toast('Rates saved');render()}catch(e){toast(errMsg(e))}ev.target.disabled=false}}));
     body.append(box)}
+  /* account groups */
+  const gn=groupNames();
+  body.append(h('div',{class:'sec'},h('h2',{text:'Account groups'}),h('span',{class:'sub',text:gn.length?'Order shown on the home page':''})));
+  const mv=async(i,k)=>{S.groups=groupNames();const j=i+k;if(j<0||j>=S.groups.length)return;const t=S.groups[i];S.groups[i]=S.groups[j];S.groups[j]=t;tick();try{await saveGroups()}catch(e){toast(errMsg(e))}renderMore()};
+  body.append(h('div',{class:'card'},gn.map((g,i)=>h('div',{class:'row'},h('button',{class:'tx',style:'text-align:left',onclick:()=>openGrp(g)},h('div',{class:'t1',text:g}),h('div',{class:'t2',text:S.accounts.filter(a=>a.grp===g).length+' accounts'})),
+      h('button',{class:'mk sm',style:'--c:var(--mute)','aria-label':'Move '+g+' up',onclick:()=>mv(i,-1)},ico('caret-up')),h('button',{class:'mk sm',style:'--c:var(--mute)','aria-label':'Move '+g+' down',onclick:()=>mv(i,1)},ico('caret-down')))),
+    h('button',{class:'row',onclick:()=>openGrp(null)},mark('plus','pine',true),h('span',{class:'tx'},h('div',{class:'t1',text:'New group'}),h('div',{class:'t2',text:gn.length?'Then choose it in each account':'Until you add one, accounts are grouped by currency'})))));
   /* categories */
   const cats=allCats();
   body.append(h('div',{class:'sec'},h('h2',{text:'Categories'}),h('span',{class:'sub',text:cats.length?'Tap to change the icon':''})));
@@ -696,7 +748,8 @@ let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
 function openAcc(a){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';AC.img=a&&okPic(a.img)?a.img:'';
   $('acc-title').textContent=a?'Edit account':'New account';$('acc-name').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;
-  $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';
+  $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';$('acc-grp').value=a?a.grp||'':'';
+  const gl=clear($('grp-list'));for(const g of [...new Set(groupNames().concat(['Cash','Bank accounts','E-wallets','Savings','Investments']))])gl.append(h('option',{value:g}));
   $('acc-del').style.display=a?'':'none';accPrev();openSheet('sh-acc')}
 let siteT;$('acc-site').addEventListener('input',()=>{clearTimeout(siteT);siteT=setTimeout(()=>{AC.img='';accPrev()},450)});
 $('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').value),g=cur||guessSite($('acc-name').value);
@@ -713,9 +766,12 @@ $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   let open=parseAmt($('acc-open').value);if(isNaN(open))open=0;
   const a=AC.acc,id=a?a.id:'a'+uid();
   if(!a&&AC.icon==='bank'&&AC.col==='indigo'){const g=guess(ACCG,name,null);if(g){AC.icon=g.i;AC.col=g.c}}
-  const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,site:AC.img?'':cleanSite($('acc-site').value),img:AC.img||'',nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
+  const site=AC.img?'':cleanSite($('acc-site').value),grp=$('acc-grp').value.trim().slice(0,40);
+  const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,grp,site,img:AC.img||'',nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
+  if(a&&okFav(a.fav,site))doc.fav=a.fav;else if(a)delete a.fav;
   await tryW(()=>S.db.doc('accounts/'+id).set(doc));
   if(a)Object.assign(a,doc);else S.accounts.push(Object.assign({id},doc));
+  if(grp&&!S.groups.includes(grp)){S.groups.push(grp);await saveGroups()}
   cache={};closeSheet();toast('Saved');render()}));
 $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
   let n=0;for(const m of S.months.values())for(const r of m.rows)if(r.a===a.id)n++;
@@ -723,6 +779,18 @@ $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
   if(!await ask('Delete '+a.name+'?','The account is empty and will be removed.','Delete'))return;
   busy($('acc-del'),async()=>{await tryW(()=>S.db.doc('accounts/'+a.id).delete());S.accounts=S.accounts.filter(x=>x!==a);cache={};closeSheet();render()})});
 
+let GR=null,GRM=null;
+function openGrp(g,members){GR=g;GRM=members||null;$('grp-name').value=g||'';$('grp-del').style.display=g?'':'none';openSheet('sh-grp')}
+$('grp-save').addEventListener('click',()=>busy($('grp-save'),async()=>{const n=$('grp-name').value.trim().slice(0,40);if(!n){toast('Give the group a name');return}
+  S.groups=groupNames();
+  if(GR&&n!==GR){if(S.groups.includes(n))S.groups=S.groups.filter(x=>x!==GR);else S.groups=S.groups.map(x=>x===GR?n:x);
+    for(const a of S.accounts)if(a.grp===GR){a.grp=n;await saveAcc(a)}}
+  else if(!GR&&!S.groups.includes(n))S.groups.push(n);
+  if(!GR&&GRM){for(const id of GRM){const a=accById(id);if(a){a.grp=n;await saveAcc(a)}}GRM=null}
+  await saveGroups();closeSheet();toast('Saved');render()}));
+$('grp-del').addEventListener('click',()=>busy($('grp-del'),async()=>{if(!GR)return;S.groups=groupNames().filter(x=>x!==GR);
+  for(const a of S.accounts)if(a.grp===GR){a.grp='';await saveAcc(a)}
+  await saveGroups();closeSheet();toast('Group removed');render()}));
 let PK={i:'tag',c:'slate',cb:null};
 function drawPick(){const sw=clear($('pick-sw'));for(const k in PAL)sw.append(h('button',{class:k===PK.c?'on':'',style:'--c:'+PAL[k],'aria-label':k,onclick:()=>{PK.c=k;tick();drawPick()}}));
   const g=clear($('pick-grid'));for(const n of ICONS)g.append(h('button',{class:n===PK.i?'on':'','aria-label':n.replace(/-/g,' '),style:n===PK.i?'':'color:'+PAL[PK.c],onclick:()=>{PK.i=n;tick();drawPick()}},ico(n,true)))}
@@ -740,7 +808,7 @@ async function commitImport(){const p=S.preview,btn=$('imp-go'),pr=$('imp-prog')
   btn.disabled=true;
   try{
     const ids=new Map(),accounts=p.accts.map((a,i)=>{const id='a'+i.toString(36)+uid().slice(-4);ids.set(a.name,id);const old=S.accounts.find(x=>x.name===a.name),g=old?{i:old.icon,c:old.col}:guess(ACCG,a.name,{i:'bank',c:Object.keys(PAL)[i%8]});
-      return {id,name:a.name,ccy:a.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,site:old?old.site||'':guessSite(a.name),img:old&&okPic(old.img)?old.img:'',nw:old?old.nw!==false:true,ord:i}});
+      return {id,name:a.name,ccy:a.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,site:old?old.site||'':guessSite(a.name),img:old&&okPic(old.img)?old.img:'',fav:old&&old.fav?old.fav:null,grp:old?old.grp||'':'',nw:old?old.nw!==false:true,ord:i}});
     const byM=new Map();
     for(const t of p.tx){const r=Object.assign({},t);r.a=ids.get(t.a);if(r.x&&ids.has(r.x))r.x=ids.get(r.x);const ym=r.d.slice(0,7);if(!byM.has(ym))byM.set(ym,[]);byM.get(ym).push(r)}
     const yms=[...byM.keys()].sort();
@@ -757,8 +825,45 @@ async function commitImport(){const p=S.preview,btn=$('imp-go'),pr=$('imp-prog')
   catch(e){console.error(e);pr.textContent=errMsg(e)+' Nothing is lost: press the button to continue.';btn.disabled=false}}
 async function eraseAll(){if(!await ask('Erase everything?','All accounts, transactions and categories on this device will be removed. This cannot be undone.','Erase'))return;
   try{status('Erasing');for(const [ym,m] of [...S.months])for(let i=1;i<=Math.max(1,m.n);i++)await tryW(()=>S.db.doc('months/'+ym+(i>1?'.'+i:'')).delete());
-    for(const a of S.accounts)await tryW(()=>S.db.doc('accounts/'+a.id).delete());await tryW(()=>S.db.doc('meta/cats').delete());
-    S.months=new Map();S.accounts=[];S.cats=new Map();cache={};heroShown=null;status('');render()}catch(e){status(errMsg(e))}}
+    for(const a of S.accounts)await tryW(()=>S.db.doc('accounts/'+a.id).delete());await tryW(()=>S.db.doc('meta/cats').delete());await tryW(()=>S.db.doc('meta/groups').delete());
+    S.months=new Map();S.accounts=[];S.cats=new Map();S.groups=[];cache={};heroShown=null;status('');render()}catch(e){status(errMsg(e))}}
+
+/* ---------- press and hold to move accounts ---------- */
+let dragJust=0;
+async function applyMove(aId,mode,t,merge){const A=accById(aId);if(!A||!t)return;const useG=S.accounts.some(a=>a.grp);let ask2=null;
+  if(mode==='grp'){A.grp=t.dataset.grp==='Other'?'':t.dataset.grp;S.accounts=S.accounts.filter(a=>a!==A).concat([A])}
+  else{const T=accById(t.dataset.acc);if(!T||T===A)return;
+    if(mode==='mid'&&merge&&!T.grp)ask2=[T.id,A.id];else if(useG||T.grp)A.grp=T.grp||'';
+    const arr=S.accounts.filter(a=>a!==A);arr.splice(arr.indexOf(T)+(mode==='before'?0:1),0,A);S.accounts=arr}
+  S.accounts.forEach((a,i)=>{a.ord=i});cache={};render();
+  try{for(const a of S.accounts)await saveAcc(a)}catch(e){toast(errMsg(e))}
+  if(ask2)openGrp(null,ask2)}
+(function(){const host=$('home-body');let st=null,timer=null;
+  const hit=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('[data-acc],[data-grp]'):null};
+  function clean(){if(!st)return;clearTimeout(st.dw);if(st.ghost)st.ghost.remove();if(st.line)st.line.remove();st.row.classList.remove('dragging');host.querySelectorAll('.merge,.gdrop').forEach(e=>e.classList.remove('merge','gdrop'))}
+  function stop(commit){clearTimeout(timer);timer=null;const s0=st;if(!s0)return;const was=s0.on;clean();st=null;
+    if(was){dragJust=Date.now();if(commit&&s0.t)applyMove(s0.row.dataset.acc,s0.mode,s0.t,s0.merge)}}
+  function arm(x,y,row){stop(false);st={x,y,row,on:false,key:''};timer=setTimeout(lift,380)}
+  function lift(){if(!st)return;const r=st.row.getBoundingClientRect();st.on=true;st.dy=st.y-r.top;
+    const g=st.row.cloneNode(true);g.removeAttribute('data-acc');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;z-index:30;pointer-events:none;background:var(--card);border-radius:18px;box-shadow:0 14px 34px rgba(10,30,25,.28);transform:scale(1.03)';
+    document.body.append(g);st.ghost=g;st.row.classList.add('dragging');st.line=h('div',{class:'dropline'});tick()}
+  function show(){host.querySelectorAll('.merge,.gdrop').forEach(e=>e.classList.remove('merge','gdrop'));st.line.remove();if(!st.t)return;
+    if(st.mode==='grp')st.t.classList.add('gdrop');else if(st.mode==='before')st.t.before(st.line);else if(st.mode==='after'||!st.merge)st.t.after(st.line);else st.t.classList.add('merge')}
+  function move(x,y){st.ghost.style.top=(y-st.dy)+'px';
+    const sc=$('scroll'),sr=sc.getBoundingClientRect();if(y<sr.top+70)sc.scrollTop-=12;else if(y>sr.bottom-140)sc.scrollTop+=12;
+    const t=hit(x,y);let key='';st.t=null;st.mode='';
+    if(t&&t!==st.row){st.t=t;if(t.dataset.grp!=null){st.mode='grp';key='g:'+t.dataset.grp}else{const r=t.getBoundingClientRect(),f=(y-r.top)/r.height;st.mode=f<.28?'before':f>.72?'after':'mid';key=t.dataset.acc+':'+st.mode}}
+    if(key!==st.key){st.key=key;st.merge=false;clearTimeout(st.dw);show();
+      if(st.mode==='mid')st.dw=setTimeout(()=>{if(st&&st.on&&st.key===key){st.merge=true;show();tick()}},520)}}
+  host.addEventListener('touchstart',e=>{if(e.touches.length!==1){stop(false);return}const r=e.target.closest&&e.target.closest('[data-acc]');if(!r)return;arm(e.touches[0].clientX,e.touches[0].clientY,r)},{passive:true});
+  host.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(st.on){e.preventDefault();move(t.clientX,t.clientY)}else if(Math.hypot(t.clientX-st.x,t.clientY-st.y)>9)stop(false)},{passive:false});
+  host.addEventListener('touchend',e=>{if(st&&st.on)e.preventDefault();stop(true)},{passive:false});
+  host.addEventListener('touchcancel',()=>stop(false));
+  host.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-acc]'))e.preventDefault()});
+  host.addEventListener('mousedown',e=>{if(e.button!==0)return;const r=e.target.closest&&e.target.closest('[data-acc]');if(r)arm(e.clientX,e.clientY,r)});
+  addEventListener('mousemove',e=>{if(!st)return;if(st.on){e.preventDefault();move(e.clientX,e.clientY)}else if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>9)stop(false)});
+  addEventListener('mouseup',()=>{if(st)stop(true)});
+})();
 
 /* ---------- wiring ---------- */
 $('eye').addEventListener('click',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
