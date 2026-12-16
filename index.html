@@ -678,7 +678,8 @@ function renderMore(){
   body.append(h('div',{class:'sec'},h('h2',{text:'Backup'}),h('span',{class:'sub',text:lastB?'last saved '+lastB:'never saved'})),
     h('div',{class:'card in'},h('p',{style:'margin:0 0 12px',text:S.accounts.length+' accounts and '+nTx.toLocaleString('en-GB')+' transactions are stored on this device only. Save a backup file to iCloud Drive or Files regularly: if the app is removed from the phone, the backup is the only copy.'}),
       h('div',{class:'acts',style:'margin-top:0'},bf,h('label',{for:'bk-file',class:'btn ghost',style:'display:grid;place-items:center;cursor:pointer',text:'Restore'}),h('button',{class:'btn',text:'Save a backup',onclick:()=>exportBackup().catch(e=>toast(errMsg(e)))}))),
-    h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill warn',onclick:eraseAll},ico('trash'),'Erase everything')))}
+    h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill warn',onclick:eraseAll},ico('trash'),'Erase everything')),
+    h('p',{class:'note',style:'margin-top:16px',text:'Version '+APP_V+'. The app checks for a newer version each time you open it.'}))}
 function render(){const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:'home';
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+name);
   for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===name;a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}
@@ -865,6 +866,17 @@ async function applyMove(aId,mode,t,merge){const A=accById(aId);if(!A||!t)return
   addEventListener('mouseup',()=>{if(st)stop(true)});
 })();
 
+/* ---------- picks up new versions by itself ---------- */
+const APP_V='6';let updAt=0;
+async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
+    let done='';try{done=sessionStorage.getItem('mt-upd')||''}catch(e){}
+    if(done===String(j.v))return;try{sessionStorage.setItem('mt-upd',String(j.v))}catch(e){}
+    try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
+    location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
 /* ---------- wiring ---------- */
 $('eye').addEventListener('click',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
 $('m-prev').addEventListener('click',()=>{S.ym=ymAdd(S.ym,-1);tick();renderLedger()});
@@ -884,6 +896,7 @@ for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',tic
     render();
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     if(S.fxAt!==today())refreshRates(true).catch(()=>{});
+    checkUpdate();
   }catch(e){clearTimeout(slow);console.error(e);status(errMsg(e))}
 })();
 </script>
