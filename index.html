@@ -56,18 +56,28 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 .mk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
 .mk.sm{width:32px;height:32px;font-size:16px}
-.mk.sq{border-radius:30%}
-.mk.logo{background:var(--lb,#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);overflow:hidden;position:relative}
+.mk.logo{background:var(--lb,#fff);overflow:hidden}
 .mk.logo img{width:64%;height:64%;object-fit:contain;display:block}
 .mk.logo img.full{width:100%;height:100%;object-fit:cover}
-.mk.logo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);pointer-events:none}
 .mk.big{width:60px;height:60px;font-size:28px}
 #home-body .row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.row.dragging{opacity:.22}
-.row.merge{background:color-mix(in srgb,var(--accent) 26%,var(--card))}
-.sec.gdrop h2{color:var(--ink)}
-.sec.gdrop::before{content:'';position:absolute}
-.dropline{height:3px;background:var(--accent);border-radius:2px;margin:-1.5px 14px;position:relative;z-index:1}
+.row.dragging,.sec.dragging{display:none}
+.dropgap{border-radius:14px;margin:0 6px;background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)}
+#home-body .card{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#home-body.arranging .card{transform:scale(.972)}
+#home-body.arranging [data-acc] .mk{animation:wig .26s ease-in-out infinite alternate}
+#home-body.arranging [data-acc]:nth-child(odd) .mk{animation-delay:-.13s;animation-direction:alternate-reverse}
+@keyframes wig{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+#home-body [data-acc]::after,.ghostrow::after{content:'';flex:none;width:0;height:12px;margin-left:0;opacity:0;color:var(--mute);background:linear-gradient(currentColor,currentColor) top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom/100% 2px no-repeat;border-radius:1px;transition:width .2s,opacity .2s,margin .2s}
+#home-body.arranging [data-acc]::after,.ghostrow::after{width:18px;margin-left:2px;opacity:.55}
+.ghostrow::after{opacity:.9;color:var(--ink)}
+#home-body .row.merge{background:color-mix(in srgb,var(--accent) 26%,var(--card))}
+#home-body .row.merge .mk{animation:none;transform:scale(1.2);transition:transform .18s}
+#home-body.arr-g .card,#home-body.arr-g .note,#home-body.arr-g>.pad,#home-body.arr-g .sec:not([data-grp]){display:none}
+#home-body.arr-g .sec{background:var(--card);border-radius:16px;padding:17px 16px;margin:8px 12px;align-items:center}
+#home-body.arr-g .sec h2{color:var(--ink)}
+#home-body.arr-g .dropgap{margin:8px 12px;border-radius:16px}
+#home-body .sec[data-grp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:500;font-size:14px;transition:transform .12s}
 .pill:active{transform:scale(.95)}
 .pill.solid{background:var(--ink);color:var(--bg)}
@@ -369,31 +379,32 @@ const okPic=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z
 const favJobs=new Map();
 function favSources(site){const e=encodeURIComponent(site);return ['https://www.google.com/s2/favicons?sz=256&domain='+e,'https://'+site+'/apple-touch-icon.png','https://icons.duckduckgo.com/ip3/'+e+'.ico','https://'+site+'/favicon.ico']}
 function loadImg(src,cors){return new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>im.naturalWidth>=24?res(im):rej(new Error('small'));im.onerror=()=>rej(new Error('load'));im.src=cors?src:src+(src.indexOf('?')>-1?'&':'?')+'v=2'})}
-function measure(im){const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);
+function measure(im){const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);
   const d=x.getImageData(0,0,N,N).data,px=(u,v)=>{const i=(v*N+u)*4;return [d[i],d[i+1],d[i+2],d[i+3]]};
   const near=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])<42,solid=ps=>ps.every(p=>p[3]>235)&&ps.every(p=>near(p,ps[0]));
   const hex=ps=>'#'+[0,1,2].map(k=>Math.round(ps.reduce((t,p)=>t+p[k],0)/ps.length).toString(16).padStart(2,'0')).join('');
   const corners=[px(2,2),px(N-3,2),px(2,N-3),px(N-3,N-3)],edges=[px(N/2,2),px(2,N/2),px(N-3,N/2),px(N/2,N-3)];
-  let bg='',full=false;
-  if(solid(corners)&&solid(edges)&&near(corners[0],edges[0])){bg=hex(corners.concat(edges));full=true}
-  else if(solid(edges)&&corners.every(p=>p[3]<40)){bg=hex(edges);full=true}
-  return {data:c.toDataURL('image/png'),bg,full}}
+  const op=p=>p[3]>235;let bg='',full=false;
+  if(corners.every(op)){full=true;bg=hex(corners)}
+  else if(edges.every(op)){full=true;bg=hex(edges)}
+  return {v:2,data:c.toDataURL('image/png'),bg,full}}
 function findFav(site){if(favJobs.has(site))return favJobs.get(site);
   const job=(async()=>{let loose=null;
     for(const src of favSources(site)){
-      try{const r=measure(await loadImg(src,true));r.site=site;return r}catch(e){}
-      if(!loose){try{await loadImg(src,false);loose={site,url:src+(src.indexOf('?')>-1?'&':'?')+'v=2',bg:'',full:false}}catch(e){}}}
+      for(const u of [src,'https://wsrv.nl/?w=256&h=256&fit=contain&output=png&url='+encodeURIComponent(src)]){
+        try{const r=measure(await loadImg(u,true));r.site=site;return r}catch(e){}}
+      if(!loose){try{await loadImg(src,false);loose={site,url:src+(src.indexOf('?')>-1?'&':'?')+'v=2',bg:'',full:true}}catch(e){}}}
     return loose})();
   favJobs.set(site,job);return job}
-const okFav=(f,site)=>f&&f.site===site&&typeof f.data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f.data);
+const okFav=(f,site)=>f&&f.v===2&&f.site===site&&typeof f.data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f.data);
 function paintLogo(m,src,bg,full){m.className=m.className.replace(/\blogo\b/,'').trim()+' logo';m.style.cssText=/^#[0-9a-f]{6}$/.test(bg||'')?'--lb:'+bg:'';
   const im=document.createElement('img');im.alt='';if(full)im.className='full';im.src=src;clear(m).append(im)}
-function accMark(a,cls){const m=mark(a.icon||'bank',a.col||'indigo');m.className+=' sq'+(cls?' '+cls:'');
+function accMark(a,cls){const m=mark(a.icon||'bank',a.col||'indigo');if(cls)m.className+=' '+cls;
   if(okPic(a.img)){paintLogo(m,a.img,'',true);return m}
   const site=cleanSite(a.site);if(!site)return m;
   if(okFav(a.fav,site)){paintLogo(m,a.fav.data,a.fav.bg,a.fav.full);return m}
   findFav(site).then(f=>{if(!f)return;paintLogo(m,f.data||f.url,f.bg,f.full);
-    if(f.data&&a.id&&S.db&&!okFav(a.fav,site)&&cleanSite(a.site)===site){a.fav={site,data:f.data,bg:f.bg,full:f.full};const d=Object.assign({},a);delete d.id;S.db.doc('accounts/'+a.id).set(d).catch(()=>{})}}).catch(()=>{});
+    if(f.data&&a.id&&S.db&&!okFav(a.fav,site)&&cleanSite(a.site)===site){a.fav={v:2,site,data:f.data,bg:f.bg,full:f.full};const d=Object.assign({},a);delete d.id;S.db.doc('accounts/'+a.id).set(d).catch(()=>{})}}).catch(()=>{});
   return m}
 const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermarket|pasar|sembako/i,'shopping-cart','moss'],[/food|makan|restaura|dining|eat|meal|jajan/i,'fork-knife','vermilion'],[/fuel|bensin|petrol|bbm/i,'gas-pump','slate'],[/flight|pesawat|airline/i,'airplane','sky'],[/taxi|ojek|gojek|grab|uber/i,'taxi','marigold'],[/transport|commut|bus|train|kereta|travel|perjalanan|tube/i,'train','sky'],[/car|mobil|motor|vehicle|kendaraan|parkir|parking/i,'car','slate'],[/rent|sewa|kos|housing|home|rumah|mortgage|kpr/i,'house','indigo'],[/electric|listrik|energy|utilit/i,'lightning','marigold'],[/water|pdam/i,'drop','sky'],[/internet|wifi|broadband/i,'wifi-high','indigo'],[/phone|pulsa|mobile|telkom|seluler/i,'device-mobile','indigo'],[/health|kesehatan|doctor|dokter|medic|hospital|dental/i,'first-aid-kit','vermilion'],[/pharm|obat|apotek/i,'pill','vermilion'],[/educat|pendidikan|school|sekolah|tuition|course|kuliah/i,'graduation-cap','plum'],[/book|buku/i,'book-open','plum'],[/cloth|baju|fashion|pakaian/i,'t-shirt','plum'],[/shop/i,'shopping-bag','plum'],[/movie|film|cinema|netflix|stream|entertain|hiburan/i,'film-slate','indigo'],[/game/i,'game-controller','indigo'],[/music|spotify/i,'music-notes','plum'],[/subscri|langganan/i,'calendar','slate'],[/donat|sedekah|zakat|charity|infaq|infak/i,'hand-heart','pine'],[/gift|hadiah|kado/i,'gift','vermilion'],[/salary|gaji|wage|honor|payroll|stipend/i,'briefcase','pine'],[/invest|saham|stock|dividen|reksa|interest|bunga/i,'chart-line-up','pine'],[/saving|tabungan/i,'piggy-bank','pine'],[/tax|pajak/i,'percent','slate'],[/insur|asuransi/i,'umbrella','sky'],[/kid|anak|baby|bayi/i,'baby','marigold'],[/pet|kucing|anjing/i,'paw-print','moss'],[/sport|gym|olahraga|fitness/i,'barbell','moss'],[/family|keluarga|parent|orang tua/i,'users','plum'],[/fee|admin|charge|biaya/i,'bank','slate'],[/income|pendapatan|pemasukan/i,'hand-coins','pine']];
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
@@ -563,7 +574,7 @@ function renderHome(){
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;S.facc=a.id;S.fcat='';location.hash='ledger';render()}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(bal.get(a.id)<0?' neg':''),text:fmt(bal.get(a.id),a.ccy)})))))}
-  if(S.accounts.length>1)body.append(h('p',{class:'note',text:'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group.'}));
+  if(S.accounts.length>1)body.append(h('p',{class:'note',text:useG?'Press and hold an account to move it, or hold it over another account to group them. Press and hold a group name to reorder the groups.':'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group.'}));
   const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
   body.append(h('div',{class:'pad',style:'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account'),
     lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null));
@@ -889,43 +900,62 @@ $('sum-more').addEventListener('click',()=>{closeSheet();location.hash='insights
 
 /* ---------- press and hold to move accounts ---------- */
 let dragJust=0;
-async function applyMove(aId,mode,t,merge){const A=accById(aId);if(!A||!t)return;const useG=S.accounts.some(a=>a.grp);let ask2=null;
-  if(mode==='grp'){A.grp=t.dataset.grp==='Other'?'':t.dataset.grp;S.accounts=S.accounts.filter(a=>a!==A).concat([A])}
-  else{const T=accById(t.dataset.acc);if(!T||T===A)return;
-    if(mode==='mid'&&merge&&!T.grp)ask2=[T.id,A.id];else if(useG||T.grp)A.grp=T.grp||'';
-    const arr=S.accounts.filter(a=>a!==A);arr.splice(arr.indexOf(T)+(mode==='before'?0:1),0,A);S.accounts=arr}
+async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)return;let ask2=null;
+  if(mergeId){const T=accById(mergeId);if(!T||T===A)return;if(T.grp)A.grp=T.grp;else ask2=[T.id,A.id];
+    const arr=S.accounts.filter(a=>a!==A);arr.splice(arr.indexOf(T)+1,0,A);S.accounts=arr}
+  else{if(grp!==undefined)A.grp=grp;const pos=new Map(order.map((id,i)=>[id,i]));S.accounts=S.accounts.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e6)-(pos.has(b.id)?pos.get(b.id):1e6))}
   S.accounts.forEach((a,i)=>{a.ord=i});cache={};render();
   try{for(const a of S.accounts)await saveAcc(a)}catch(e){toast(errMsg(e))}
   if(ask2)openGrp(null,ask2)}
 (function(){const host=$('home-body');let st=null,timer=null;
-  const hit=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('[data-acc],[data-grp]'):null};
-  function clean(){if(!st)return;clearTimeout(st.dw);if(st.ghost)st.ghost.remove();if(st.line)st.line.remove();st.row.classList.remove('dragging');host.querySelectorAll('.merge,.gdrop').forEach(e=>e.classList.remove('merge','gdrop'))}
-  function stop(commit){clearTimeout(timer);timer=null;const s0=st;if(!s0)return;const was=s0.on;clean();st=null;
-    if(was){dragJust=Date.now();if(commit&&s0.t)applyMove(s0.row.dataset.acc,s0.mode,s0.t,s0.merge)}}
-  function arm(x,y,row){stop(false);st={x,y,row,on:false,key:''};timer=setTimeout(lift,380)}
-  function lift(){if(!st)return;const r=st.row.getBoundingClientRect();st.on=true;st.dy=st.y-r.top;
-    const g=st.row.cloneNode(true);g.removeAttribute('data-acc');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;z-index:30;pointer-events:none;background:var(--card);border-radius:18px;box-shadow:0 14px 34px rgba(10,30,25,.28);transform:scale(1.03)';
-    document.body.append(g);st.ghost=g;st.row.classList.add('dragging');st.line=h('div',{class:'dropline'});tick()}
-  function show(){host.querySelectorAll('.merge,.gdrop').forEach(e=>e.classList.remove('merge','gdrop'));st.line.remove();if(!st.t)return;
-    if(st.mode==='grp')st.t.classList.add('gdrop');else if(st.mode==='before')st.t.before(st.line);else if(st.mode==='after'||!st.merge)st.t.after(st.line);else st.t.classList.add('merge')}
+  const hit=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('[data-acc],.sec[data-grp]'):null};
+  const movers=()=>[...host.querySelectorAll(st.kind==='acc'?'[data-acc]:not(.dragging),.sec':'.sec[data-grp]:not(.dragging)')];
+  function flip(fn){const els=movers(),tops=els.map(e=>e.getBoundingClientRect().top);fn();
+    els.forEach((e,i)=>{const d=tops[i]-e.getBoundingClientRect().top;if(Math.abs(d)<1)return;e.style.transition='none';e.style.transform='translateY('+d+'px)';e.getBoundingClientRect();e.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';e.style.transform=''})}
+  function unmerge(){clearTimeout(st.dw);st.merge=null;st.mkey='';host.querySelectorAll('.merge').forEach(e=>e.classList.remove('merge'))}
+  function stop(commit){clearTimeout(timer);timer=null;const s0=st;if(!s0)return;st=null;if(!s0.on)return;
+    clearTimeout(s0.dw);dragJust=Date.now();
+    let act=null;
+    if(commit&&s0.kind==='acc'){
+      if(s0.merge)act=()=>applyDrop(s0.row.dataset.acc,null,undefined,s0.merge.dataset.acc);
+      else{const order=[...host.querySelectorAll('[data-acc]:not(.dragging),.dropgap')].map(e=>e.dataset.acc||s0.row.dataset.acc);
+        const card=s0.gap.closest('.card'),sec=card&&card.previousElementSibling,g=sec&&sec.dataset?sec.dataset.grp:undefined;
+        act=()=>applyDrop(s0.row.dataset.acc,order,g===undefined?undefined:(g==='Other'?'':g),null)}}
+    else if(commit&&s0.kind==='grp'){const names=[...host.querySelectorAll('.sec[data-grp]:not(.dragging),.dropgap')].map(e=>e.classList.contains('dropgap')?s0.row.dataset.grp:e.dataset.grp).filter(n=>n!=='Other');
+      act=async()=>{S.groups=names;render();try{await saveGroups()}catch(e){toast(errMsg(e))}}}
+    s0.ghost.remove();s0.gap.remove();host.classList.remove('arranging','arr-g');
+    if(act)act();else render()}
+  function arm(x,y,row,kind){stop(false);st={x,y,row,kind,on:false,mkey:''};timer=setTimeout(lift,380)}
+  function lift(){if(!st)return;st.on=true;if(st.kind==='grp')host.classList.add('arr-g');host.classList.add('arranging');
+    const r=st.row.getBoundingClientRect();st.dy=st.kind==='acc'?Math.min(Math.max(st.y-r.top,6),r.height-6):r.height/2;
+    const g=st.row.cloneNode(true);g.removeAttribute('data-acc');g.removeAttribute('data-grp');if(st.kind==='acc')g.classList.add('ghostrow');
+    g.style.cssText='position:fixed;left:'+r.left+'px;top:'+(st.y-st.dy)+'px;width:'+r.width+'px;margin:0;z-index:30;pointer-events:none;background:var(--card);border-radius:18px;box-shadow:0 16px 38px rgba(10,30,25,.3);transform:scale(1.045);transition:transform .16s cubic-bezier(.3,1.5,.5,1)';
+    document.body.append(g);st.ghost=g;st.gap=h('div',{class:'dropgap',style:'height:'+r.height+'px'});
+    st.row.after(st.gap);st.row.classList.add('dragging');tick()}
+  function put(fn){flip(fn);tick()}
   function move(x,y){st.ghost.style.top=(y-st.dy)+'px';
     const sc=$('scroll'),sr=sc.getBoundingClientRect();if(y<sr.top+70)sc.scrollTop-=12;else if(y>sr.bottom-140)sc.scrollTop+=12;
-    const t=hit(x,y);let key='';st.t=null;st.mode='';
-    if(t&&t!==st.row){st.t=t;if(t.dataset.grp!=null){st.mode='grp';key='g:'+t.dataset.grp}else{const r=t.getBoundingClientRect(),f=(y-r.top)/r.height;st.mode=f<.28?'before':f>.72?'after':'mid';key=t.dataset.acc+':'+st.mode}}
-    if(key!==st.key){st.key=key;st.merge=false;clearTimeout(st.dw);show();
-      if(st.mode==='mid')st.dw=setTimeout(()=>{if(st&&st.on&&st.key===key){st.merge=true;show();tick()}},520)}}
-  host.addEventListener('touchstart',e=>{if(e.touches.length!==1){stop(false);return}const r=e.target.closest&&e.target.closest('[data-acc]');if(!r)return;arm(e.touches[0].clientX,e.touches[0].clientY,r)},{passive:true});
+    const t=hit(x,y),gap=st.gap;if(!t){if(st.mkey)unmerge();return}
+    const r=t.getBoundingClientRect(),f=(y-r.top)/r.height;
+    if(st.kind==='grp'){if(t.dataset.grp==null||t.dataset.grp==='Other')return;const card=t.nextElementSibling;
+      if(f<.5){if(gap.nextElementSibling!==t)put(()=>t.before(gap))}else if(card&&card.nextElementSibling!==gap)put(()=>card.after(gap));return}
+    if(t.dataset.acc==null){if(st.mkey)unmerge();const card=t.nextElementSibling;if(card&&card.classList.contains('card')&&card.firstElementChild!==gap)put(()=>card.prepend(gap));return}
+    if(f<.28){if(st.mkey)unmerge();if(gap.nextElementSibling!==t)put(()=>t.before(gap))}
+    else if(f>.72){if(st.mkey)unmerge();if(t.nextElementSibling!==gap)put(()=>t.after(gap))}
+    else{const key=t.dataset.acc;if(st.mkey!==key){unmerge();st.mkey=key;st.dw=setTimeout(()=>{if(st&&st.on&&st.mkey===key){st.merge=t;t.classList.add('merge');tick()}},480)}}}
+  const pick=e=>{const el=e.target.closest&&e.target.closest('[data-acc],.sec[data-grp]');if(!el)return null;if(el.dataset.acc!=null)return [el,'acc'];return el.dataset.grp==='Other'?null:[el,'grp']};
+  host.addEventListener('touchstart',e=>{if(e.touches.length!==1){stop(false);return}const p=pick(e);if(p)arm(e.touches[0].clientX,e.touches[0].clientY,p[0],p[1])},{passive:true});
   host.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(st.on){e.preventDefault();move(t.clientX,t.clientY)}else if(Math.hypot(t.clientX-st.x,t.clientY-st.y)>9)stop(false)},{passive:false});
   host.addEventListener('touchend',e=>{if(st&&st.on)e.preventDefault();stop(true)},{passive:false});
   host.addEventListener('touchcancel',()=>stop(false));
-  host.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-acc]'))e.preventDefault()});
-  host.addEventListener('mousedown',e=>{if(e.button!==0)return;const r=e.target.closest&&e.target.closest('[data-acc]');if(r)arm(e.clientX,e.clientY,r)});
+  host.addEventListener('contextmenu',e=>{if(pick(e))e.preventDefault()});
+  host.addEventListener('mousedown',e=>{if(e.button!==0)return;const p=pick(e);if(p)arm(e.clientX,e.clientY,p[0],p[1])});
   addEventListener('mousemove',e=>{if(!st)return;if(st.on){e.preventDefault();move(e.clientX,e.clientY)}else if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>9)stop(false)});
   addEventListener('mouseup',()=>{if(st)stop(true)});
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='7';let updAt=0;
+const APP_V='8';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
