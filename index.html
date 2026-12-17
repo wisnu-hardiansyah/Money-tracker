@@ -445,8 +445,8 @@ table.rec th{color:var(--mute);font-weight:600}
 </div>
 
 <div class="sheet" id="sh-cur" role="dialog" aria-label="Header currencies">
-  <div class="grab"></div><h3>Header currencies</h3>
-  <p class="note" style="margin:0 2px 12px">Choose one or two currencies for the switch in the header.</p>
+  <div class="grab"></div><h3>Show totals in</h3>
+  <p class="note" style="margin:0 2px 12px">Net worth and totals are converted to the currency you pick.</p>
   <div id="cur-body"></div>
   <div class="acts"><button class="btn" data-close>Done</button></div>
 </div>
@@ -825,9 +825,9 @@ function renderHome(){const sc=$('scroll'),y=sc.scrollTop,hb=$('home-body'),keep
   if(keep)hb.style.minHeight=hb.offsetHeight+'px';_renderHome();
   if(keep){if(sc.scrollTop!==y)sc.scrollTop=y;hb.style.minHeight=''}}
 function _renderHome(){
-  const seg=clear($('disp-seg')),ccys=shownCcys();
-  if(!ccys.includes(S.disp))S.disp=ccys[0];
-  for(const c of ccys)seg.append(h('button',{class:c===S.disp?'on':'',text:c,onclick:()=>{if(Date.now()-segLP<800)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();render()}}));
+  const seg=clear($('disp-seg')),ccys=allCcys();
+  if(S.ready&&S.accounts.length&&!ccys.includes(S.disp))S.disp=ccys[0];
+  seg.append(h('button',{class:'on','aria-label':'Currency '+S.disp+', tap to change',onclick:()=>{if(Date.now()-segLP<800)return;tick();if(ccys.length<2){toast('Your accounts use one currency only.');return}drawCur();openSheet('sh-cur')}},S.disp,ccys.length>1?h('i',{class:'ph ph-caret-down',style:'font-size:9px;margin-left:4px;opacity:.8'}):null));
   $('eye').firstChild.className='ph '+(S.hide?'ph-eye-slash':'ph-eye');
   const body=clear($('home-body'));
   if(!S.accounts.length){
@@ -1235,11 +1235,9 @@ async function eraseAll(){if(!await ask('Erase everything?','All accounts, trans
 
 /* ---------- press and hold the currency switch to choose its currencies ---------- */
 let segLP=0;
-function drawCur(){const sel=shownCcys(),body=clear($('cur-body'));
-  body.append(h('div',{class:'card',style:'margin:0'},allCcys().map(c=>{const on=sel.includes(c),full=!on&&sel.length>=2;
-    return h('button',{class:'row',style:full?'opacity:.4':'','aria-pressed':on?'true':'false',onclick:async()=>{if(full){toast('Two is the most. Untick one first.');return}
-      let l=sel.slice();if(on){if(l.length===1){toast('Keep at least one.');return}l=l.filter(x=>x!==c)}else l.push(c);
-      S.dispList=l;if(!l.includes(S.disp))S.disp=l[0];tick();cache={};render();drawCur();try{await savePrefs()}catch(e){toast(errMsg(e))}}},
+function drawCur(){const body=clear($('cur-body'));
+  body.append(h('div',{class:'card',style:'margin:0'},allCcys().map(c=>{const on=c===S.disp;
+    return h('button',{class:'row','aria-pressed':on?'true':'false',onclick:()=>{S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};closeSheet();render()}},
       h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:CCY_NAMES[c]||'Currency'})))})))}
 (function(){const seg=$('disp-seg');let t=null,sx=0,sy=0;
   const go=()=>{t=null;if(!S.accounts.length)return;segLP=Date.now();tick();drawCur();openSheet('sh-cur')},stop=()=>{clearTimeout(t);t=null};
@@ -1420,7 +1418,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='52';let updAt=0;
+const APP_V='53';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
