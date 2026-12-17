@@ -201,6 +201,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
 #hero-big{width:fit-content;max-width:100%}
 .hero.ihero{margin:0 12px 6px;cursor:default}
+.ihero .bars{margin-top:16px}.ihero .bars .b{background:rgba(var(--hov),.2)}.ihero .bars .on .b{background:var(--hline)}.ihero .bars .inc{background:var(--hin)}.ihero .bars small{color:var(--hero-ink);opacity:.66}.ihero .bars .on small{opacity:1;font-weight:600}
+.ihero .legend{color:var(--hero-ink);opacity:.72}
 .hero{will-change:transform}
 .hero .hs{transform:translate3d(var(--hx,0px),0,0);opacity:var(--ho,1)}.hero.glide .hs{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #hero-name{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
@@ -1169,9 +1171,11 @@ function renderInsights(){
   const bars=h('div',{class:'bars'},m12.map((ym,i)=>h('button',{class:ym===S.insYm?'on':'','aria-label':ymLabel(ym),onclick:()=>{S.insYm=ym;tick();renderInsights()}},
     ag[i].inc?h('span',{class:'inc',style:'bottom:calc('+(ag[i].inc/mx*82)+'% + 18px)'}):null,
     h('span',{class:'b',style:'height:'+(ag[i].out/mx*82)+'%'}),h('small',{text:ymLabel(ym,true)}))));
-  body.append(h('div',{class:'sec'},h('h2',{text:'Saving'}),h('span',{class:'sub',text:ymLabel(S.insYm)})),h('p',{class:'insq',text:'Are you keeping some of what comes in?'}),
-    h('div',{class:'card in'},h('div',{class:'readout'},h('b',{class:kept>=0?'pos':'neg',text:fmt(kept,S.disp,{plus:true})}),h('span',{text:sel.inc>0?(kept>=0?'kept, '+Math.round(kept/sel.inc*100)+'% of '+sh(sel.inc)+' in':'more went out than the '+sh(sel.inc)+' that came in'):'nothing came in yet'})),bars,
-      h('div',{class:'legend'},h('span',{},h('i',{style:'background:var(--hero2)'}),'Spending'),h('span',{},h('i',{style:'background:var(--pos);height:3px;vertical-align:3px'}),'Income'),h('span',{style:'margin-left:auto',text:'Tap a month'}))));
+  /* one card in the header's own form: label and period, the amount at the header's size, the reading under it, then the months */
+  {const big=h('div',{class:'big'}),kt=fmt(kept,S.disp,{plus:true}),nt=fmt(netWorth(),S.disp);setBig(big,kt,kt.length>nt.length?kt:nt);
+    body.append(h('div',{class:'hero ihero',style:'margin-top:14px'},h('div',{class:'top'},h('span',{class:'lbl',text:'Saving · '+ymLabel(S.insYm)})),big,
+      h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'Kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' that came in':'More went out than the '+sh(sel.inc)+' that came in'):'Nothing came in yet'}),bars,
+      h('div',{class:'legend'},h('span',{},h('i',{style:'background:var(--hline)'}),'Spending'),h('span',{},h('i',{style:'background:var(--hin);height:3px;vertical-align:3px'}),'Income'),h('span',{style:'margin-left:auto',text:'Tap a month'}))))}
   {const it=[];if(prev.length>=2){const avgNet=prev.reduce((t,a)=>t+a.inc-a.out,0)/prev.length,avgInc=prev.reduce((t,a)=>t+a.inc,0)/prev.length;
       if(avgInc>0)it.push(['piggy-bank',avgNet>=0?'pine':'vermilion',['Over the last '+prev.length+' full months you kept ',h('b',{text:Math.round(avgNet/avgInc*100)+'%'}),' of what came in, about '+sh(avgNet)+' a month.']]);
       it.push(['calendar','indigo',['If that monthly figure holds, net worth reaches ',h('b',{text:sh(netWorth()+avgNet*12)}),' in twelve months. This is a straight line from your own average and ignores investment returns.']])}
@@ -2027,7 +2031,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='99';let updAt=0;
+const APP_V='100';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
