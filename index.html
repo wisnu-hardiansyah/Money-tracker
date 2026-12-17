@@ -210,6 +210,8 @@ textarea.field{height:auto;padding:10px 12px}
 .frow input::-webkit-date-and-time-value{text-align:right}
 .frow select:disabled,.frow input:disabled{opacity:.6}
 .btn.hero-btn{background:linear-gradient(140deg,color-mix(in srgb,var(--hero2) 82%,#fff),var(--hero2) 55%,var(--hero));color:var(--hero-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+#sh-sum{max-height:66%}
+#sh-sum .types button{font-size:13.5px}
 #port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
 .gear:active{transform:scale(.9)}
@@ -592,7 +594,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'green',sumDays:30,db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'green',span:(v=>v==='30'||v==='90'||v==='365'?+v:'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -832,12 +834,14 @@ function _renderHome(){
   const nw=netWorth();countTo($('hero-big'),nw,S.disp);
   const ser=nwSeries(),last12=ser.slice(-13),miss=missingFx();
   let sub=S.accounts.length+' accounts';
-  if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
+  const dn=dailyNw(),base=dn[dn.mi].v,dv=nw-base;
+  if(S.span!=='m')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' in '+spanLbl();
+  else if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
   if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
-  {const dn=dailyNw(),mi=Math.max(0,dn.findIndex(p=>p.d===today().slice(0,7)+'-01')-1),base=dn[mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    chart($('hero-spark'),dn.map(p=>p.v),168,{line:'rgba(255,255,255,.95)',t0:S.drawT0,pad:[30,26,0,30],marks:[{i:mi,label:'1 '+new Date(today()+'T00:00').toLocaleDateString('en-GB',{month:'short'}),dim:true},{i:dn.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
-  const g=agg(today().slice(0,7));$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});
+  {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
+    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),168,{line:'rgba(255,255,255,.95)',t0:S.drawT0,pad:[30,26,0,30],marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+  const g=summary(spanDays());$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hcl').textContent=spanLbl();
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
   for(const a of S.accounts){const k=useG?(a.grp||'Other'):a.ccy+' accounts';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
@@ -1242,12 +1246,14 @@ function drawCur(){const sel=shownCcys(),body=clear($('cur-body'));
 /* ---------- summary sheet ---------- */
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 /* net worth at the end of each day, from the first day of last month up to today, at today's exchange rates */
-function dailyNw(){const key='dnw'+S.disp;if(cache[key])return cache[key];const end=today(),d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);
-  const p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),from=iso(d0),delta=new Map();
+function dailyNw(){const key='dnw'+S.disp+S.span;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
+  else{mark=dayAgo(S.span-1);from=dayAgo(Math.round(S.span*(S.span>200?1.22:1.4)))}
+  const delta=new Map();
   for(const [ym,m] of S.months){if(ym<from.slice(0,7))continue;for(const r of m.rows){if(r.d<from||r.d>end)continue;const a=accById(r.a);if(!a||a.nw===false)continue;const c=conv(r.v,a.ccy,S.disp);if(c!=null)delta.set(r.d,(delta.get(r.d)||0)+c)}}
   const days=[];for(const d=new Date(end+'T00:00');iso(d)>=from;d.setDate(d.getDate()-1))days.push(iso(d));
   let v=netWorth();const out=[];for(const d of days){out.push({d,v});v-=delta.get(d)||0}
-  out.push({d:'',v});out.reverse();return cache[key]=out}
+  out.push({d:'',v});out.reverse();const pts=out;pts.mi=Math.max(0,out.findIndex(q=>q.d===mark)-1);pts.mark=mark;return cache[key]=pts}
 function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),pm=prev.slice(0,7);
   const o={inc:0,out:0,pinc:0,pout:0,nw:0,acc:new Map(),cat:new Map(),pcat:new Map(),uncat:0,daily:new Map()};
   for(const [ym,m] of S.months){if(ym<pm)continue;for(const r of m.rows){if(r.d<=prev||r.d>end)continue;const a=accById(r.a);if(!a)continue;const c=conv(r.v,a.ccy,S.disp);if(c==null)continue;const cur=r.d>start;
@@ -1256,10 +1262,11 @@ function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),
     if(c>=0){if(cur)o.inc+=c;else o.pinc+=c}
     else{const k=r.c||'Uncategorised';if(cur){o.out-=c;o.cat.set(k,(o.cat.get(k)||0)-c);if(!r.c)o.uncat-=c}else{o.pout-=c;o.pcat.set(k,(o.pcat.get(k)||0)-c)}}}}
   return o}
-function drawSummary(){const days=S.sumDays,o=summary(days),nw=netWorth(),st=nw-o.nw,per={30:'30 days',90:'90 days',365:'12 months'}[days],sh=v=>fmt(v,S.disp,{short:true});
-  const seg=clear($('sum-seg'));for(const [n,l] of [[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===days?'on':'',text:l,onclick:()=>{S.sumDays=n;tick();drawSummary()}}));
+const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
+function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
+  const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=performance.now();drawSummary();renderHome()}}));
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
-  const box=h('div',{class:'card in',style:'margin-top:12px'},h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',{class:'num '+(o.nw>=0?'pos':'neg'),style:'font-size:26px;font-weight:700;white-space:nowrap;letter-spacing:-.02em',text:fmt(o.nw,S.disp,{plus:true})}),h('span',{style:'font-size:13px;color:var(--mute)',text:(pct==null?'':(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'% · ')+'net worth, last '+per})));
+  const box=h('div',{class:'card in',style:'margin-top:12px'},h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',{class:'num '+(o.nw>=0?'pos':'neg'),style:'font-size:26px;font-weight:700;white-space:nowrap;letter-spacing:-.02em',text:fmt(o.nw,S.disp,{plus:true})}),h('span',{style:'font-size:13px;color:var(--mute)',text:(pct==null?'':(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'% · ')+'net worth, '+(mo?'this month so far':'last '+per)})));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
   const kept=o.inc-o.out;
@@ -1407,7 +1414,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='50';let updAt=0;
+const APP_V='51';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
