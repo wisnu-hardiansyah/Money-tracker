@@ -167,13 +167,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
-.bigrow{display:flex;align-items:center;gap:10px}.bigrow .big{min-width:0}.bigrow .eye{flex:none}
+#hero-big{width:fit-content;max-width:100%}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
     <div class="top"><span class="lbl" id="hero-lbl">Net worth <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:flex;gap:7px;align-items:center"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
-    <div class="bigrow"><div class="big" id="hero-big">&nbsp;</div><button class="eye" id="eye" aria-label="Hide or show amounts"><i class="ph ph-eye"></i></button></div>
+    <div class="big" id="hero-big" role="button" aria-label="Net worth. Tap to hide or show amounts">&nbsp;</div>
     <div class="lbl" id="hero-sub">&nbsp;</div>
     <div class="hchips"><span class="hchip in" aria-label="Money in this month"><i class="ph ph-arrow-down-left"></i><b id="flow-in">&nbsp;</b></span><span class="hchip out" aria-label="Money out this month"><i class="ph ph-arrow-up-right"></i><b id="flow-out">&nbsp;</b></span></div>
     <div class="hsp"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -887,7 +887,6 @@ function _renderHome(){
   const seg=clear($('disp-seg')),ccys=allCcys();
   if(S.ready&&S.accounts.length&&!ccys.includes(S.disp))S.disp=ccys[0];
   seg.append(h('button',{class:'on','aria-label':'Currency '+S.disp+', tap to change',onclick:()=>{if(Date.now()-segLP<800)return;tick();if(ccys.length<2){toast('Your accounts use one currency only.');return}drawCur();openSheet('sh-cur')}},S.disp,ccys.length>1?h('i',{class:'ph ph-caret-down',style:'font-size:9px;margin-left:4px;opacity:.8'}):null));
-  $('eye').firstChild.className='ph '+(S.hide?'ph-eye-slash':'ph-eye');
   const body=clear($('home-body'));
   if(!S.accounts.length){
     setBig($('hero-big'),S.ready?fmt(0,S.disp,{show:true}):' ');$('hero-sub').textContent=S.ready?'No accounts yet':'Loading your data';
@@ -1603,7 +1602,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='67';let updAt=0;
+const APP_V='68';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1619,7 +1618,8 @@ for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventLis
 
 /* ---------- wiring ---------- */
 $('hero-set').addEventListener('click',()=>{tick();go('more')});
-$('eye').addEventListener('click',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
+/* tapping the number itself hides or shows every amount */
+$('hero-big').addEventListener('click',e=>{e.stopPropagation();if(!S.accounts.length)return;S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
 $('m-prev').addEventListener('click',()=>{S.ym=ymAdd(S.ym,-1);tick();renderLedger()});
 $('m-next').addEventListener('click',()=>{S.ym=ymAdd(S.ym,1);tick();renderLedger()});
 
