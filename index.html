@@ -201,6 +201,18 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
 #hero-big{width:fit-content;max-width:100%}
 .hero.ihero{margin:0 12px 6px;cursor:default}
+/* a faint handle at the middle of the right edge of each section's main card: it says the section can be moved, and touching it starts the move at once */
+.igrip,#insights-body .card>.igrip{position:absolute;right:0;top:50%;z-index:3;width:22px;height:54px;margin-top:-27px;display:grid;place-items:center;touch-action:none;color:var(--hero-ink);opacity:.3}
+.igrip i{display:block;width:3px;height:23px;background:radial-gradient(circle,currentColor 1.4px,transparent 1.7px) center top/3px 8px repeat-y}
+.isec{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.isec+.isec{margin-top:14px}.isec>.hero.ihero[style]{margin-top:0!important}
+#ins-arr{display:flex;flex-direction:column;gap:10px;margin:0 12px}
+.itile{position:relative;border-radius:22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.itile .in{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:22px;color:var(--hero-ink);background:linear-gradient(180deg,rgba(255,255,255,var(--sheen)),rgba(255,255,255,var(--lift)) 46%),radial-gradient(120% 90% at 85% 0%,var(--hbg2),var(--hbg1) 62%);box-shadow:0 8px 22px rgba(10,30,25,.1),var(--hedge);animation:tilewig .27s ease-in-out infinite alternate;transition:box-shadow .2s}
+.itile:nth-child(even) .in{animation-direction:alternate-reverse;animation-duration:.31s}
+.itile .tx{flex:1;min-width:0}.itile .t1{font-weight:600;color:var(--hero-ink)}.itile .t2{font-size:12.5px;color:var(--hero-ink);opacity:.66}.itile .grip{font-size:20px;opacity:.5}
+.itile.lift{z-index:5}.itile.lift .in{animation:none;box-shadow:0 22px 44px rgba(10,30,25,.28),var(--hedge)}
+@keyframes tilewig{from{transform:rotate(-.9deg) translateY(-.6px)}to{transform:rotate(.9deg) translateY(.6px)}}
+@media (prefers-reduced-motion:reduce){.itile .in{animation:none}}
 .ihero .bars{margin-top:16px}.ihero .bars .b{background:rgba(var(--hov),.2)}.ihero .bars .on .b{background:var(--hline)}.ihero .bars .inc{background:var(--hin)}.ihero .bars small{color:var(--hero-ink);opacity:.66}.ihero .bars .on small{opacity:1;font-weight:600}
 .ihero .legend{color:var(--hero-ink);opacity:.72}
 .hero{will-change:transform}
@@ -1158,15 +1170,17 @@ function invParts(inSheet){
 
   return out}
 function renderInsights(){
-  const body=clear($('insights-body'));
+  if(S.insArr){renderInsArr();return}
+  const root=clear($('insights-body')),secs={},sect=k=>(secs[k]=h('section',{class:'isec','data-k':k}));let body=root;root.classList.remove('arranging');
   if(!S.accounts.length){body.append(h('div',{class:'empty',text:S.ready?'Insights appear once you have accounts and transactions.':'Loading your data'}));return}
   const ser=nwSeries(),months=span(),sh=v=>fmt(v,S.disp,{short:true}),nowYm=months[months.length-1];
   if(!S.insYm||!months.includes(S.insYm))S.insYm=nowYm;
-  body.append(nwHero());
+  body=sect('nw');body.append(nwHero());
   const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),sel=agg(S.insYm),isNow=S.insYm===nowYm,day=new Date().getDate(),dim=new Date(+S.insYm.slice(0,4),+S.insYm.slice(5),0).getDate();
   const says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
 
   /* 1. saving */
+  body=sect('save');
   const kept=sel.inc-sel.out,m12=months.slice(-12),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
   const bars=h('div',{class:'bars'},m12.map((ym,i)=>h('button',{class:ym===S.insYm?'on':'','aria-label':ymLabel(ym),onclick:()=>{S.insYm=ym;tick();renderInsights()}},
     ag[i].inc?h('span',{class:'inc',style:'bottom:calc('+(ag[i].inc/mx*82)+'% + 18px)'}):null,
@@ -1182,6 +1196,7 @@ function renderInsights(){
     const c=says(it);if(c)body.append(c);else body.append(h('p',{class:'note',text:'Your saving rate and outlook appear once there are two full months of history.'}))}
 
   /* 2. spending, with budgets */
+  body=sect('spend');
   const cats=[...sel.cats].sort((a,b)=>b[1]-a[1]),buds=Object.keys(S.budget).map(c=>({c,lim:budLimit(c),sp:budSpent(c,sel.cats)})).filter(b=>b.lim!=null).sort((a,b)=>b.sp/b.lim-a.sp/a.lim);
   body.append(h('div',{class:'sec'},h('h2',{text:'Spending'}),h('span',{class:'sub',text:fmt(sel.out,S.disp)})),h('p',{class:'insq',text:'Where is it going, and is it inside your limits?'}));
   if(buds.length){const tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0),frac=isNow?day/dim:1;
@@ -1204,10 +1219,12 @@ function renderInsights(){
     const c=says(it);if(c)body.append(c)}
 
   /* 3. investments */
+  body=sect('inv');
   body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('p',{class:'insq',text:'Are they actually working?'}));
   body.append(...invParts(false));
 
   /* the long view: net worth by month, as far back as the data goes */
+  body=sect('long');
   const pts=S.range?ser.slice(-S.range):ser;
   const rd=h('div',{class:'readout'},h('b',{id:'nw-val'}),h('span',{id:'nw-lbl'}));
   const setRd=i=>{const p=pts[i];rd.firstChild.textContent=fmt(p.v,S.disp);rd.lastChild.textContent=i===pts.length-1?'today':'end of '+ymLabel(p.ym)};
@@ -1231,7 +1248,38 @@ function renderInsights(){
   const rs=h('div',{class:'types',style:'margin-top:12px;background:var(--bg)'},[[6,'6 months'],[12,'1 year'],[36,'3 years'],[0,'All']].map(([n,l])=>h('button',{class:S.range===n?'on':'',text:l,style:'height:32px;font-size:13px',onclick:()=>{S.range=n;tick();renderInsights()}})));
   body.append(h('div',{class:'sec'},h('h2',{text:'The long view'}),h('span',{class:'sub',text:'net worth by month'})),h('div',{class:'card in'},rd,wrap,rs));
   if(pts.length)setRd(pts.length-1);
+  for(const k of insOrder())if(secs[k]){root.append(secs[k]);const c=secs[k].querySelector('.ihero,.card');if(c)c.append(h('span',{class:'igrip','aria-hidden':'true'},h('i',{})))}
 }
+/* ---------- the sections of Insights can be put in any order. Press and hold one and the page folds into a short stack of tiles, one per section, that wiggle and can be dragged; the others slide out of the way. Done opens it up again in the new order ---------- */
+const INSK=['nw','save','spend','inv','long'];
+function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')||'[]')}catch(e){}o=(Array.isArray(o)?o:[]).filter((k,i,a)=>INSK.includes(k)&&a.indexOf(k)===i);for(const k of INSK)if(!o.includes(k))o.push(k);return o}
+function renderInsArr(){const root=clear($('insights-body')),months=span(),sel=agg(S.insYm&&months.includes(S.insYm)?S.insYm:months[months.length-1]),sh=v=>fmt(v,S.disp,{short:true});root.classList.add('arranging');
+  const inv=invAccs().length,info={nw:['chart-line-up','pine','Net worth',sh(netWorth())],save:['piggy-bank','indigo','Saving',fmt(sel.inc-sel.out,S.disp,{short:true,plus:true})],spend:['shopping-bag','vermilion','Spending',sh(sel.out)+(Object.keys(S.budget).length?' · '+Object.keys(S.budget).length+' budgets':'')],inv:['trend-up','amber','Investments',inv?inv+(inv===1?' account':' accounts'):'none yet'],long:['calendar','slate','The long view','net worth by month']};
+  const list=h('div',{id:'ins-arr'},insOrder().map(k=>h('div',{class:'itile','data-k':k},h('div',{class:'in'},mark(info[k][0],info[k][1]),h('span',{class:'tx'},h('div',{class:'t1',text:info[k][2]}),h('div',{class:'t2',text:info[k][3]})),h('i',{class:'ph ph-dots-six-vertical grip'})))));
+  root.append(h('p',{class:'insq',style:'margin:2px 16px 12px',text:'Drag a tile to move that section up or down.'}),list,
+    h('div',{style:'display:flex;justify-content:center;margin:18px 0'},h('button',{class:'addc',onclick:()=>{tick();S.insArr=false;renderInsights();const b=$('insights-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},ico('check'),h('span',{text:'Done'}))))}
+(function(){const root=$('insights-body');let hold=0,g=null,pend=null;
+  function grab(k,y){const list=$('ins-arr');if(!list)return;const tiles=[...list.children],el=tiles.find(t=>t.dataset.k===k);if(!el)return;
+    const step=tiles.length>1?tiles[1].offsetTop-tiles[0].offsetTop:el.offsetHeight+10;g={el,tiles,i0:tiles.indexOf(el),t:tiles.indexOf(el),y,step};el.classList.add('lift');for(const t of tiles)if(t!==el)t.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';el.style.transition='none'}
+  function drag(y){if(!g)return;const dy=y-g.y,lo=-g.i0*g.step,hi=(g.tiles.length-1-g.i0)*g.step,d=Math.max(lo-14,Math.min(hi+14,dy)),t=Math.max(0,Math.min(g.tiles.length-1,Math.round(g.i0+d/g.step)));
+    g.el.style.transform='translate3d(0,'+d.toFixed(1)+'px,0) scale(1.035)';
+    if(t!==g.t){g.t=t;tick();g.tiles.forEach((x,j)=>{if(x===g.el)return;x.style.transform=j>g.i0&&j<=t?'translate3d(0,'+(-g.step)+'px,0)':j<g.i0&&j>=t?'translate3d(0,'+g.step+'px,0)':''})}}
+  function drop(){if(!g)return;const s0=g;g=null;s0.el.style.transition='transform .26s cubic-bezier(.2,.9,.3,1.15)';s0.el.style.transform='translate3d(0,'+((s0.t-s0.i0)*s0.step)+'px,0)';s0.el.classList.remove('lift');
+    if(s0.t!==s0.i0){const o=insOrder(),k=o.splice(s0.i0,1)[0];o.splice(s0.t,0,k);try{localStorage.setItem('mt-insord',JSON.stringify(o))}catch(e){}tick()}
+    setTimeout(()=>{if(S.insArr&&!g)renderInsArr()},280)}
+  /* the listeners sit on the element that was first touched, so the finger that held the page keeps hold of the tile after the page has been redrawn under it */
+  root.addEventListener('touchstart',e=>{clearTimeout(hold);if(e.touches.length!==1||openSheets.length)return;const t=e.target,x0=e.touches[0].clientX,y0=e.touches[0].clientY;let last=y0,dead=false;
+    const tile=t.closest&&t.closest('.itile'),sec=t.closest&&t.closest('.isec');if(!tile&&!sec)return;
+    if(tile){if(t.closest('button'))return;grab(tile.dataset.k,y0)}
+    else hold=setTimeout(()=>{if(dead)return;tick();S.insArr=true;$('scroll').scrollTop=0;renderInsArr();const el=[...$('ins-arr').children].find(c=>c.dataset.k===sec.dataset.k);
+      /* the tile comes to the finger: the grab is measured from where the tile now sits */
+      if(el){const r=el.getBoundingClientRect();grab(sec.dataset.k,r.top+r.height/2);if(g)drag(last)}dragJust=Date.now()},t.closest('.igrip')?60:480);
+    const mv=ev=>{const p=ev.touches[0];if(!p)return;last=p.clientY;if(g){if(ev.cancelable)ev.preventDefault();drag(p.clientY)}else if(Math.abs(p.clientY-y0)>9||Math.abs(p.clientX-x0)>9){dead=true;clearTimeout(hold)}};
+    const up=()=>{dead=true;clearTimeout(hold);t.removeEventListener('touchmove',mv);t.removeEventListener('touchend',up);t.removeEventListener('touchcancel',up);if(g){dragJust=Date.now();drop()}};
+    t.addEventListener('touchmove',mv,{passive:false});t.addEventListener('touchend',up);t.addEventListener('touchcancel',up)},{passive:true});
+  root.addEventListener('contextmenu',e=>{if(e.target.closest('.isec,.itile'))e.preventDefault()});
+  /* a tap that ends a hold must not also press whatever was under the finger */
+  root.addEventListener('click',e=>{if(Date.now()-dragJust<450&&S.insArr){e.stopPropagation();e.preventDefault()}},true)})();
 function renderMore(){
   const body=clear($('more-body'));
   if(!S.ready){body.append(h('div',{class:'empty',text:'Loading your data'}));return}
@@ -2031,7 +2079,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='100';let updAt=0;
+const APP_V='101';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
