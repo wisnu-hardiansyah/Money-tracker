@@ -176,6 +176,17 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #cur-pop.on{transform:none;opacity:1}
 #cur-pop button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;height:38px;padding:0 12px;border-radius:13px;font:600 14px var(--fb);color:var(--ink)}
 #cur-pop button.on{background:color-mix(in srgb,var(--hero2) 16%,transparent)}#cur-pop button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* the app's own letter keyboard: same panel, same height and same keys as the number pad */
+#tx-kb{display:none;height:237px;flex-direction:column;gap:7px;touch-action:none;-webkit-user-select:none;user-select:none}
+.sheet.keys #tx-kb{display:flex}.sheet.keys .pad,.sheet.keys .paddots{display:none!important}
+#tx-kb .kr{flex:1;display:flex;gap:5px;justify-content:center}
+#tx-kb button{flex:1 1 0;min-width:0;border-radius:12px;background:color-mix(in srgb,var(--card) 80%,transparent);font:500 19px var(--fb);color:var(--ink);display:grid;place-items:center;transition:background .1s,transform .08s}
+#tx-kb button.fn{flex:1.55 1 0;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent));color:color-mix(in srgb,var(--hero) 60%,var(--ink))}
+#tx-kb button.sp{flex:5 1 0;font-size:14px;color:var(--mute)}
+#tx-kb button.go{flex:2.2 1 0;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent));color:color-mix(in srgb,var(--hero) 62%,var(--ink))}
+#tx-kb button.hit{background:color-mix(in srgb,var(--ink) 16%,var(--card));transform:scale(.94)}
+#tx-kb button.lock{background:color-mix(in srgb,var(--hero2) 40%,var(--card))}
+#tx-kb .half{flex:.5 1 0}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
@@ -216,7 +227,7 @@ textarea.field{height:auto;padding:10px 12px}
 .pad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:5px}
 .sheet.calc .pad{display:grid;touch-action:pan-y}
 /* the pad floats over the details as a frosted panel: what is under it shows through, and the tray scrolls up to reach it */
-#tx-padw{display:none}#sh-tx.calc{padding-bottom:0}.sheet.calc #tx-padw{display:block;position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
+#tx-padw{display:none}#sh-tx.calc,#sh-tx.keys{padding-bottom:0}.sheet.calc #tx-padw,.sheet.keys #tx-padw{display:block;position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
 .sheet.calc .pad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .pad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .pad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
 /* the plain number pad: the same keys without the sums */
 .pad.num{grid-template-columns:repeat(4,1fr)}.pad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
@@ -404,15 +415,16 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="frow" id="tx-to-w"><span id="tx-to-mk"></span><span class="fl">To</span><select id="tx-to"></select><i class="ph ph-caret-up-down"></i></label>
     <label class="frow" id="tx-toamt-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph-fill ph-arrows-left-right"></i></span><span class="fl" id="tx-toamt-l">Amount received</span><input id="tx-toamt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     <label class="frow"><span class="mk sm" style="--c:#4254C5"><i class="ph-fill ph-calendar-blank"></i></span><span class="fl">Date</span><input id="tx-date" type="date"></label>
-    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" autocomplete="off" autocorrect="off" placeholder="None"></label>
-    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" autocomplete="off" placeholder="Who or what"></label>
-    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
-    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" autocomplete="off" placeholder="Optional"></label>
+    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" inputmode="none" autocomplete="off" autocorrect="off" placeholder="None"></label>
+    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" inputmode="none" autocomplete="off" placeholder="Who or what"></label>
+    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" inputmode="none" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
+    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" inputmode="none" autocomplete="off" placeholder="Optional"></label>
   </div>
   <datalist id="cat-list"></datalist>
   <div class="acts"><button class="btn del" id="tx-del" aria-label="Delete transaction"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tx-save">Save</button></div>
   </div>
   <div id="tx-padw"><div class="paddots" id="tx-dots" aria-hidden="true"><i></i><i></i></div>
+  <div id="tx-kb" aria-label="Keyboard"></div>
   <div id="tx-pad" class="pad" aria-label="Number pad. Swipe sideways for the calculator">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="/" class="op">÷</button><button data-k="back" class="op" aria-label="Delete"><i class="ph ph-backspace"></i></button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="*" class="op">×</button><button data-k="clear" class="op">C</button>
@@ -1176,7 +1188,7 @@ function sugFor(kind,q){q=q.trim().toLowerCase();const list=sugIndex()[kind==='d
     const word=i===0||/[^a-z0-9]/.test(t[i-1]);out.push([(i===0?4:word?2:0)+(o.last.slice(0,10)>recent?1:0),o])}
   out.sort((x,y)=>y[0]-x[0]||(q?y[1].cnt-x[1].cnt:0)||y[1].last.localeCompare(x[1].last));return out.slice(0,8).map(x=>x[1])}
 let sugKind=null,sugHideT=0;
-function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;b.style.bottom=kb+'px';
+function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;b.style.bottom=($('sh-tx').classList.contains('keys')?$('tx-padw').offsetHeight:kb)+'px';
   /* while the keyboard is up, the open tray sits on top of it and shrinks to the space that is left */
   for(const sh of document.querySelectorAll('.sheet')){const top=openSheets.length&&sh.id===openSheets[openSheets.length-1]&&kb>60;
     if(top){const f=document.activeElement,hero=f&&(f.id==='tx-amt'||f.id==='tr-tot')&&sh.contains(f)?sh.querySelector('.txhero'):null;
@@ -1226,9 +1238,9 @@ function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&doc
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
-  sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;calcDraw()}
+  if(on)sh.classList.remove('keys');sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;calcDraw()}
 /* with the pad up the tray keeps the height it has without it; the pad lies over the lower details */
-function calcFit(){const sh=$('sh-tx');if(!sh.classList.contains('calc')){sh.style.height='';return}sh.classList.remove('calc');sh.style.height='';const full=sh.offsetHeight;sh.classList.add('calc');sh.style.height=full+'px'}
+function calcFit(){const sh=$('sh-tx'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=full+'px'}
 function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
   if(k==='done'){if(/\d[-+*\/]/.test(e)){const v=calcEval(e);if(isNaN(v)||v<0){toast(v<0?'The result is below zero':'That sum does not work');return}CALC.s=String(v);calcDraw();return}calcShow(false);return}
   if(k==='clear')e='';else if(k==='back')e=e.slice(0,-1);
@@ -1250,7 +1262,37 @@ padMode(padCalc);
   p.addEventListener('touchend',()=>{g=null})})();
 $('tx-pad').addEventListener('click',e=>{if(Date.now()-padSw<350)return;const b=e.target.closest('button');if(!b)return;tick();calcKey(b.dataset.k)});
 /* touching a detail that needs the keyboard puts the calculator away; the account and the date can be changed with it still open */
-$('tx-rest').addEventListener('focusin',e=>{if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
+$('tx-rest').addEventListener('focusin',e=>{if(KBF.includes(e.target.id)){kbShow(e.target);return}if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
+$('tx-rest').addEventListener('focusout',e=>{if(!KBF.includes(e.target.id))return;setTimeout(()=>{if(!KBF.includes(document.activeElement&&document.activeElement.id))kbHide()},0)});
+/* ---------- letters are typed on the app's own keyboard too, so the tray never jumps and every key looks the same ---------- */
+const KBF=['tx-cat','tx-payee','tx-desc','tx-memo'],KB={el:null,shift:false,lock:false,sym:false,rep:0,shT:0};
+const KBL=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']],KBS=[['1','2','3','4','5','6','7','8','9','0'],['-','/',':',';','(',')','&','@','"'],['.',',','?','!',"'",'+','%']];
+function kbDraw(){const host=clear($('tx-kb')),L=KB.sym?KBS:KBL,up=!KB.sym&&(KB.shift||KB.lock),key=(k,cls,label,aria)=>h('button',{'data-k':k,class:cls||'',tabindex:'-1','aria-label':aria||null},label!=null?label:(up?k.toUpperCase():k));
+  host.append(h('div',{class:'kr'},L[0].map(k=>key(k))),h('div',{class:'kr'},h('span',{class:'half'}),L[1].map(k=>key(k)),h('span',{class:'half'})),
+    h('div',{class:'kr'},key('shift','fn'+(KB.lock?' lock':KB.shift&&!KB.sym?' hit':''),KB.sym?'#+=':h('i',{class:'ph'+(up?'-fill':'')+' ph-arrow-fat-up'}),'Shift'),L[2].map(k=>key(k)),key('back','fn',h('i',{class:'ph ph-backspace'}),'Delete')),
+    h('div',{class:'kr'},key('sym','fn',KB.sym?'ABC':'123'),key(',','',','),key(' ','sp','space','Space'),key('.','','.'),key('next','go',kbNext()?'Next':'Done')))}
+function kbNext(){const l=KBF.filter(id=>$(id).offsetParent!==null),i=l.indexOf(KB.el&&KB.el.id);return i>-1&&i<l.length-1?$(l[i+1]):null}
+function kbShow(el){const sh=$('sh-tx');KB.el=el;KB.sym=false;KB.lock=false;KB.shift=!el.value;if(sh.classList.contains('calc'))calcShow(false);sh.classList.add('keys');calcFit();kbDraw();
+  /* the field being typed in sits clear of the keyboard and of the suggestions above it */
+  const lim=$('tx-padw').getBoundingClientRect().top-66,row=el.closest('.frow')||el,r=row.getBoundingClientRect(),topLim=sh.getBoundingClientRect().top+26;
+  if(r.bottom>lim)sh.scrollTop+=r.bottom-lim;else if(r.top<topLim)sh.scrollTop-=topLim-r.top;sugPlace()}
+function kbHide(){const sh=$('sh-tx');if(!sh.classList.contains('keys'))return;sh.classList.remove('keys');KB.el=null;calcFit();sugPlace()}
+function kbType(k){const el=KB.el;if(!el)return;let a=el.selectionStart,b=el.selectionEnd;if(a==null){a=b=el.value.length}
+  if(k==='back'){if(a===b&&a>0)a--;el.setRangeText('',a,b,'end')}
+  else{const up=!KB.sym&&(KB.shift||KB.lock),ch=up?k.toUpperCase():k;el.setRangeText(ch,a,b,'end')}
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  const was=KB.shift;KB.shift=!KB.lock&&!KB.sym&&(!el.value||(/[.!?] $/.test(el.value.slice(0,el.selectionStart))));if(was!==KB.shift||(k===' '&&KB.sym)){if(k===' ')KB.sym=false;kbDraw()}}
+function kbKey(k,bt){tick();if(bt){bt.classList.add('hit');setTimeout(()=>bt.classList.remove('hit'),110)}
+  if(k==='shift'){if(KB.sym)return;const now=Date.now();if(KB.lock){KB.lock=false;KB.shift=false}else if(KB.shift&&now-KB.shT<320){KB.lock=true}else KB.shift=!KB.shift;KB.shT=now;kbDraw();return}
+  if(k==='sym'){KB.sym=!KB.sym;kbDraw();return}
+  if(k==='next'){const n=kbNext();if(n){n.focus()}else if(KB.el)KB.el.blur();return}
+  kbType(k)}
+(function(){const host=$('tx-kb');const stop=()=>{clearTimeout(KB.rep);clearInterval(KB.rep)};
+  const down=e=>{const bt=e.target.closest('button');e.preventDefault();if(!bt)return;const k=bt.dataset.k;kbKey(k,bt);
+    if(k==='back'){stop();KB.rep=setTimeout(()=>{KB.rep=setInterval(()=>kbType('back'),65)},380)}};
+  host.addEventListener('touchstart',down,{passive:false});host.addEventListener('mousedown',down);
+  for(const ev of ['touchend','touchcancel','mouseup','mouseleave'])host.addEventListener(ev,stop);
+  host.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})})();
 $('tx-rest').addEventListener('click',e=>{if($('sh-tx').classList.contains('calc')&&e.target.closest('.acts'))calcShow(false)},true);
 $('tx-amtw').addEventListener('click',()=>{if($('tx-amt').disabled)return;tick();calcShow(!$('sh-tx').classList.contains('calc'))});
 function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
@@ -1449,7 +1491,7 @@ function hcName(c){if(c==='nw')return 'Net worth';if(c==='inv')return 'Investmen
 function hcVal(c){if(c==='nw')return netWorth();let t=0;const b=balances();for(const a of S.accounts){if(!hcIn(a,c))continue;const v=conv(b.get(a.id),a.ccy,S.disp);if(v!=null)t+=v}return t}
 function hcFlow(c,days){const end=today(),start=dayAgo(days);let i=0,o=0;for(const [ym,m] of S.months){if(ym<start.slice(0,7))continue;for(const r of m.rows){if(r.d<=start||r.d>end||r.j)continue;const a=accById(r.a);if(!a||!hcIn(a,c))continue;const v=conv(r.v,a.ccy,S.disp);if(v==null)continue;if(v>0)i+=v;else o-=v}}return [i,o]}
 /* the dots show while the header is being used and fade away a moment after */
-let dotsT=0,lastDots='';function dotsWake(){const d=$('hero-dots');d.classList.add('wake');clearTimeout(dotsT);dotsT=setTimeout(()=>d.classList.remove('wake'),2600)}
+let dotsT=0,lastDots='';function dotsWake(){const d=$('hero-dots');d.classList.add('wake');d.style.opacity='1';clearTimeout(dotsT);dotsT=setTimeout(()=>{d.classList.remove('wake');d.style.opacity='0'},2200)}
 function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
 function dailyNw(sc){sc=sc||'nw';const key='dnw'+S.disp+S.span+sc;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
@@ -1617,7 +1659,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 (function(){let g=null,eat=0;
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
     if(!sh||sh.id!==id||id==='sh-ok'||(sh.scrollTop>2&&!target.closest('.grab')))return;
-    if(target.closest('input,select,textarea,.chips'))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
+    if(target.closest('input,select,textarea,.chips,#tx-kb'))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
   /* the very first downward movement takes the sheet, before the phone starts its own scrolling and stops listening */
   function move(x,y,ev){if(!g)return;const raw=y-g.y,dx=Math.abs(x-g.x);g.dy=Math.max(0,raw);
     if(!g.on){if(raw<-3||(dx>7&&dx>raw*1.3)){g=null;return}if(raw<2)return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
@@ -1690,7 +1732,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='75';let updAt=0;
+const APP_V='76';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
