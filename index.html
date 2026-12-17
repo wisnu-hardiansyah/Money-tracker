@@ -198,6 +198,8 @@ textarea.field{height:auto;padding:10px 12px}
 .frow input::-webkit-date-and-time-value{text-align:right}
 .frow select:disabled,.frow input:disabled{opacity:.6}
 .btn.hero-btn{background:linear-gradient(140deg,color-mix(in srgb,var(--hero2) 82%,#fff),var(--hero2) 55%,var(--hero));color:var(--hero-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
+.gear:active{transform:scale(.9)}
 .mk.tk{font:700 10.5px/1 var(--fd);letter-spacing:.02em}
 .pbig{font:700 32px/1.1 var(--fd);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
 .hintl{font-size:13px;color:var(--mute);margin:8px 2px 0;min-height:18px}
@@ -729,6 +731,7 @@ async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.cl
 /* ---------- rendering ---------- */
 function clear(e){while(e.firstChild)e.removeChild(e.firstChild);return e}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else location.hash='ledger'}
+function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
   const title=r.p||r.n||(r.x?(r.v<0?'Transfer out':'Transfer in'):(r.c||'Transaction'));
   const m=r.x?{i:'arrows-left-right',c:'slate'}:r.j?{i:'scissors',c:'slate'}:catMeta(r.c);
@@ -871,7 +874,7 @@ function renderLedger(){
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
   body.append(h('div',{class:'pad',style:'margin-top:10px'},h('div',{class:'tiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
     h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(fa?'':' · totals in '+S.disp)+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
-  if(fa)body.append(h('div',{class:'pad',style:'margin-top:10px;display:flex;gap:8px;align-items:center;justify-content:space-between'},h('span',{style:'display:flex;gap:8px'},fa.inv?h('button',{class:'pill solid',onclick:()=>openPort(fa.id)},ico('chart-line-up'),'Portfolio'):null,h('button',{class:'pill',onclick:()=>openAcc(fa)},ico('pencil-simple'),fa.inv?'Edit':'Edit '+fa.name)),h('span',{class:'sub num',style:'font-size:13px;color:var(--mute)',text:'Balance '+fmt(balances().get(fa.id),fa.ccy)})));
+  if(fa)body.insertBefore(h('div',{class:'pad',style:'margin-top:10px;display:flex;gap:10px;align-items:center'},accMark(fa,'sm'),h('span',{style:'flex:1;min-width:0'},h('div',{style:'font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:fa.name}),h('div',{class:'num',style:'font-size:13px;color:var(--mute)',text:'Balance '+fmt(balances().get(fa.id),fa.ccy)})),fa.inv?h('button',{class:'pill solid',onclick:()=>openPort(fa.id)},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),body.firstChild);
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
@@ -1113,7 +1116,8 @@ $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   await tryW(()=>S.db.doc('accounts/'+id).set(doc));
   if(a)Object.assign(a,doc);else S.accounts.push(Object.assign({id},doc));
   if(grp&&!S.groups.includes(grp)){S.groups.push(grp);await saveGroups()}
-  cache={};closeSheet();toast('Saved');render()}));
+  cache={};closeSheet();toast('Saved');render();
+  if(a&&openSheets.includes('sh-port')&&PT===a.id){if(a.inv)drawPort();else{while(openSheets.length)closeSheet();goAccount(a.id)}}}));
 $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
   let n=0;for(const m of S.months.values())for(const r of m.rows)if(r.a===a.id)n++;
   if(n){toast('This account still has '+n+' transactions. Delete or move them first.');return}
@@ -1377,7 +1381,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='43';let updAt=0;
+const APP_V='44';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1457,7 +1461,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   let sold=0,div=0;for(const [ym,m] of S.months){if(ym.slice(0,4)!==yr)continue;for(const r of m.rows){if(r.a===a.id&&r.g)sold+=+r.g;if(a.cash&&r.a===a.cash&&!r.x&&!r.j&&r.v>0&&/^divid/i.test(r.p||r.n||''))div+=r.v}}
   const bal=balances().get(a.id),val=a.invSet?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
   const add=(...k)=>body.append(...k.filter(Boolean));
-  add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:6px'},accMark(a,'sm'),h('b',{style:'font:600 16px var(--fd)',text:a.name})),
+  add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:6px'},accMark(a,'sm'),h('b',{style:'flex:1;min-width:0;font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:a.name}),gearBtn(a)),
     h('div',{class:'pbig',text:fmt(val,a.ccy)}),
     list.length?h('div',{class:st.gain>=0?'pos':'neg',style:'font-weight:600;font-size:14px',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy)+(S.hide?'':' ('+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%)')+' on what you paid'}):null,
     list.length?h('p',{class:'hintl',style:'margin:4px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
