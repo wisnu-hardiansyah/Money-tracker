@@ -78,6 +78,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .mk.logo{background:var(--lb,#fff);overflow:hidden}
 .mk.logo img{width:64%;height:64%;object-fit:contain;display:block}
 .mk.logo img.full{width:100%;height:100%;object-fit:cover}
+.mk.logo.tint{background:color-mix(in srgb,var(--lc,#6A7771) 17%,var(--card))}
+.mk.logo.tint img{width:60%;height:60%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk.logo.tint{background:color-mix(in srgb,var(--lc,#6A7771) 30%,var(--card))}}
+:root[data-theme="dark"] .mk.logo.tint{background:color-mix(in srgb,var(--lc,#6A7771) 30%,var(--card))}
 .mk.big{width:60px;height:60px;font-size:28px}
 #home-body .row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .row.dragging,.sec.dragging{display:none}
@@ -198,6 +202,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow input::-webkit-date-and-time-value{text-align:right}
 .frow select:disabled,.frow input:disabled{opacity:.6}
 .btn.hero-btn{background:linear-gradient(140deg,color-mix(in srgb,var(--hero2) 82%,#fff),var(--hero2) 55%,var(--hero));color:var(--hero-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+#port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
 .gear:active{transform:scale(.9)}
 .mk.tk{font:700 10.5px/1 var(--fd);letter-spacing:.02em}
@@ -247,6 +252,9 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
   <div id="insights-body"></div>
 </section>
 
+<section class="view" id="v-port">
+  <div id="port-body"></div>
+</section>
 <section class="view" id="v-more">
   <h1 class="h1">More</h1>
   <div id="more-body"></div>
@@ -368,11 +376,6 @@ table.rec th{color:var(--mute);font-weight:600}
   <div id="gv-body"></div>
   <div style="display:flex;justify-content:center;margin-top:14px"><button id="gv-add" class="addc" aria-label="Add an account to this group"><i class="ph ph-plus"></i></button></div>
   <div class="acts" style="margin-top:14px"><button class="btn del" id="gv-del" aria-label="Delete group"><i class="ph ph-trash"></i></button><button class="btn ghost" id="gv-hide">Hide amounts</button><button class="btn" data-close>Done</button></div>
-</div>
-
-<div class="sheet" id="sh-port" role="dialog" aria-label="Portfolio">
-  <div class="grab"></div><div id="port-body"></div>
-  <div class="acts"><button class="btn ghost" data-close>Done</button></div>
 </div>
 
 <div class="sheet" id="sh-trade" role="dialog" aria-label="Trade">
@@ -1006,10 +1009,10 @@ function renderMore(){
       h('div',{class:'acts',style:'margin-top:0'},bf,h('label',{for:'bk-file',class:'btn ghost',style:'display:grid;place-items:center;cursor:pointer',text:'Restore'}),h('button',{class:'btn',text:'Save a backup',onclick:()=>exportBackup().catch(e=>toast(errMsg(e)))}))),
     h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill warn',onclick:eraseAll},ico('trash'),'Erase everything')),
     h('p',{class:'note',style:'margin-top:16px',text:'Version '+APP_V+'. The app checks for a newer version each time you open it.'}))}
-function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:'home';
+function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+name);
-  for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===name;a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}
-  ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore})[name]();
+  for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}
+  ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore,port:drawPort})[name]();
   const dl=clear($('cat-list'));for(const c of allCats())dl.append(h('option',{value:c}));
   if(GV&&openSheets.includes('sh-gv'))drawGV()}
 
@@ -1051,7 +1054,8 @@ function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
   txLayout();openSheet('sh-tx');if(!r)setTimeout(()=>{try{$('tx-amt').focus()}catch(e){}},350)}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
 $('tx-acc').addEventListener('change',txLayout);$('tx-to').addEventListener('change',txLayout);
-$('add').addEventListener('click',()=>{tick();openTx(null)});
+$('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
+  if(pa&&pa.inv&&(pa.invSet||pa.cash)){openTrade(pa.id,'buy');return}openTx(null)});
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}btn.disabled=false}
 $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
   const amt=Math.abs(parseAmt($('tx-amt').value)),d=$('tx-date').value,accId=$('tx-acc').value;
@@ -1080,7 +1084,7 @@ $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
     const invId=old.s&&old.u?undoTrade(old):null;
     for(const ym of yms)await mutateMonth(ym,rows=>rows.filter(r=>!ids.has(r.id)));
     if(invId){await saveHold();await syncInv(invId)}
-    closeSheet();toast('Deleted');render();if(openSheets.includes('sh-port'))drawPort()})});
+    closeSheet();toast('Deleted');render();if(location.hash==='#port')drawPort()})});
 
 let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
@@ -1117,7 +1121,7 @@ $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   if(a)Object.assign(a,doc);else S.accounts.push(Object.assign({id},doc));
   if(grp&&!S.groups.includes(grp)){S.groups.push(grp);await saveGroups()}
   cache={};closeSheet();toast('Saved');render();
-  if(a&&openSheets.includes('sh-port')&&PT===a.id){if(a.inv)drawPort();else{while(openSheets.length)closeSheet();goAccount(a.id)}}}));
+  if(a&&location.hash==='#port'&&PT===a.id){if(a.inv)drawPort();else{while(openSheets.length)closeSheet();goAccount(a.id)}}}));
 $('acc-del').addEventListener('click',async()=>{const a=AC.acc;if(!a)return;
   let n=0;for(const m of S.months.values())for(const r of m.rows)if(r.a===a.id)n++;
   if(n){toast('This account still has '+n+' transactions. Delete or move them first.');return}
@@ -1364,7 +1368,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 /* ---------- pull down from the top to refresh ---------- */
 async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).catch(()=>false),S.hold.length?refreshPrices().catch(()=>-1):Promise.resolve(null),new Promise(r=>setTimeout(r,650))]);
   updAt=0;checkUpdate();S.drawT0=performance.now();cache={};render();
-  if(openSheets.includes('sh-port'))drawPort();
+  if(location.hash==='#port')drawPort();
   toast(pn==null?(ok?'Exchange rates are up to date':'Could not reach the rate service. Your figures are unchanged.'):pn<0?(ok?'Rates updated. Stock prices could not be fetched.':'Nothing could be fetched. Your figures are unchanged.'):(ok?'Rates and stock prices are up to date':'Stock prices updated. Rates could not be fetched.'))}
 (function(){const sc=$('scroll'),ind=$('ptr');let p=null,busyR=false;
   const set=(d,anim)=>{ind.style.transition=anim?'transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s':'none';ind.style.opacity=d>4?Math.min(1,d/50):0;ind.style.transform='translateY('+(d-60)+'px)';ind.firstChild.style.transform=busyR?'':'rotate('+(d*4)+'deg)'};
@@ -1381,7 +1385,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='44';let updAt=0;
+const APP_V='46';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1445,23 +1449,44 @@ function undoTrade(r){const pair=[];for(const m of S.months.values())for(const q
 const SYMSITE={AADI:'adaroindonesia.com',ACES:'acehardware.co.id',ADRO:'alamtri.com',AKRA:'akr.co.id',AMRT:'alfamart.co.id',ANTM:'antam.com',ARTO:'jago.com',ASII:'astra.co.id',BBCA:'bca.co.id',BBNI:'bni.co.id',BBRI:'bri.co.id',BBTN:'btn.co.id',BJBR:'bankbjb.co.id',BJTM:'bankjatim.co.id',BMRI:'bankmandiri.co.id',BNGA:'cimbniaga.co.id',BRIS:'bankbsi.co.id',BRPT:'barito-pacific.com',BSDE:'bsdcity.com',BSSR:'bssr.co.id',BUKA:'bukalapak.com',CPIN:'cp.co.id',CTRA:'ciputra.com',CUAN:'petrindo.co.id',DMAS:'kota-deltamas.com',EXCL:'xl.co.id',GGRM:'gudanggaramtbk.com',GOTO:'gotocompany.com',HEXA:'hexindo-tbk.co.id',HMSP:'sampoerna.com',ICBP:'indofoodcbp.com',INCO:'vale.com',INDF:'indofood.com',INTP:'indocement.co.id',ISAT:'ioh.co.id',ITMG:'itmg.co.id',JPFA:'japfacomfeed.co.id',JSMR:'jasamarga.com',KLBF:'kalbe.co.id',MAPI:'map.co.id',MDKA:'merdekacoppergold.com',MEDC:'medcoenergi.com',MIKA:'mitrakeluarga.com',MSTI:'mastersystem.co.id',MYOR:'mayoraindah.co.id',NISP:'ocbc.id',PGAS:'pgn.co.id',PGEO:'pge.pertamina.com',POWR:'listrindo.com',PTBA:'ptba.co.id',PTRO:'petrosea.com',SIDO:'sidomuncul.co.id',SMGR:'sig.id',TLKM:'telkom.co.id',TOWR:'ptsmn.co.id',TPIA:'chandra-asri.com',UNTR:'unitedtractors.com',UNVR:'unilever.co.id',VWRA:'vanguard.co.uk',VWRP:'vanguard.co.uk',VUSA:'vanguard.co.uk',VUAG:'vanguard.co.uk',IBTA:'ishares.com',SGLN:'ishares.com',IGLN:'ishares.com',CSPX:'ishares.com',SWDA:'ishares.com'};
 let symT=0;const saveSym=()=>{clearTimeout(symT);symT=setTimeout(()=>{if(S.db)S.db.doc('meta/sym').set({m:S.sym}).catch(()=>{})},400)};
 const symSite=s=>{const o=S.sym[s];return cleanSite(o&&typeof o.site==='string'?o.site:(SYMSITE[s]||''))};
+/* takes the white plate off a company icon and finds its main colour, so it can sit on a soft tinted circle like every other mark */
+function retone(src){return loadImg(src,true).then(im=>{const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);
+  const id=x.getImageData(0,0,N,N),d=id.data,bgp=i=>d[i+3]<40||(d[i]>230&&d[i+1]>230&&d[i+2]>230),seen=new Uint8Array(N*N),st=[];
+  for(let k=0;k<N;k++)st.push(k,(N-1)*N+k,k*N,k*N+N-1);
+  while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!bgp(p*4))continue;d[p*4+3]=0;const u=p%N,v=(p-u)/N;if(u>0)st.push(p-1);if(u<N-1)st.push(p+1);if(v>0)st.push(p-N);if(v<N-1)st.push(p+N)}
+  let x0=N,y0=N,x1=-1,y1=-1,n=0,R=0,G=0,B=0,W=0;
+  for(let p=0;p<N*N;p++){const i=p*4;if(d[i+3]<128)continue;n++;const u=p%N,v=(p-u)/N;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v;
+    const w=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])+6;R+=d[i]*w;G+=d[i+1]*w;B+=d[i+2]*w;W+=w}
+  if(n<N*N*.03)return null;
+  x.putImageData(id,0,0);const bw=x1-x0+1,bh=y1-y0+1,o=document.createElement('canvas');o.width=o.height=N;const k=Math.min(N/bw,N/bh);
+  o.getContext('2d').drawImage(c,x0,y0,bw,bh,(N-bw*k)/2,(N-bh*k)/2,bw*k,bh*k);
+  let col=[R/W,G/W,B/W].map(Math.round);if(Math.min(...col)>205||Math.max(...col)<50)col=[106,119,113];
+  return {v:1,data:o.toDataURL('image/png'),col:'#'+col.map(q=>q.toString(16).padStart(2,'0')).join('')}})}
+const okTone=t=>t&&t.v===1&&typeof t.data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(t.data)&&/^#[0-9a-f]{6}$/.test(t.col||'');
+const plateBg=f=>{if(!f.full)return true;const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(f.bg||'');return !!m&&m.slice(1).every(q=>parseInt(q,16)>=228)};
+function paintTone(m,t){m.className=m.className.replace(/\b(logo|tint)\b/g,'').replace(/\s+/g,' ').trim()+' logo tint';m.style.cssText='--lc:'+t.col;const im=document.createElement('img');im.alt='';im.src=t.data;clear(m).append(im)}
+function paintSym(m,sym,f,site){const o=S.sym[sym]||{};
+  if(!f.data||!plateBg(f)){paintLogo(m,f.data||f.url,f.bg,f.full);return}
+  if(okTone(o.tone)&&o.tone.site===site){paintTone(m,o.tone);return}
+  retone(f.data).then(t=>{if(!t){paintLogo(m,f.data,f.bg,f.full);return}t.site=site;paintTone(m,t);if(symSite(sym)===site){(S.sym[sym]||(S.sym[sym]={})).tone=t;saveSym()}}).catch(()=>paintLogo(m,f.data,f.bg,f.full))}
 function symMark(sym,tone){const m=h('span',{class:'mk tk',style:'--c:var(--'+(tone||'mute')+')'},sym.slice(0,4)),o=S.sym[sym]||{};
   if(okPic(o.img)){paintLogo(m,o.img,'',true);return m}
   const site=symSite(sym);if(!site)return m;
-  if(okFav(o.fav,site)){paintLogo(m,o.fav.data,o.fav.bg,o.fav.full);return m}
-  findFav(site).then(f=>{if(!f)return;paintLogo(m,f.data||f.url,f.bg,f.full);
-    if(f.data&&symSite(sym)===site){const q=S.sym[sym]||(S.sym[sym]={});q.fav={v:2,site,data:f.data,bg:f.bg,full:f.full};saveSym()}}).catch(()=>{});
+  if(okFav(o.fav,site)){paintSym(m,sym,o.fav,site);return m}
+  findFav(site).then(f=>{if(!f)return;
+    if(f.data&&symSite(sym)===site){const q=S.sym[sym]||(S.sym[sym]={});q.fav={v:2,site,data:f.data,bg:f.bg,full:f.full};saveSym()}
+    paintSym(m,sym,f,site)}).catch(()=>{});
   return m}
 let PT=null,PS={k:'value',d:-1};try{const j=JSON.parse(localStorage.getItem('mt-psort')||'null');if(j&&['value','gain','name','lots'].includes(j.k)&&(j.d===1||j.d===-1))PS=j}catch(e){}
 const PSORT={value:['Value','Largest first','Smallest first',-1],gain:['Gain','Top gainers first','Top losers first',-1],name:['Name','A to Z','Z to A',1],lots:['Lots','Most first','Fewest first',-1]};
-function openPort(id){PT=id;drawPort();openSheet('sh-port')}
+function openPort(id){PT=id;while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else location.hash='port'}
 function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
   const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>{const p=keyf(x),q=keyf(y),c=typeof p==='string'?p.localeCompare(q):p-q;return (PS.d*c)||x.s.localeCompare(y.s)}),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
   let sold=0,div=0;for(const [ym,m] of S.months){if(ym.slice(0,4)!==yr)continue;for(const r of m.rows){if(r.a===a.id&&r.g)sold+=+r.g;if(a.cash&&r.a===a.cash&&!r.x&&!r.j&&r.v>0&&/^divid/i.test(r.p||r.n||''))div+=r.v}}
   const bal=balances().get(a.id),val=a.invSet?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
   const add=(...k)=>body.append(...k.filter(Boolean));
-  add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:6px'},accMark(a,'sm'),h('b',{style:'flex:1;min-width:0;font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:a.name}),gearBtn(a)),
+  add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();location.hash='home'}},ico('caret-left')),accMark(a,'sm'),h('b',{style:'flex:1;min-width:0;font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:a.name}),gearBtn(a)),
     h('div',{class:'pbig',text:fmt(val,a.ccy)}),
     list.length?h('div',{class:st.gain>=0?'pos':'neg',style:'font-weight:600;font-size:14px',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy)+(S.hide?'':' ('+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%)')+' on what you paid'}):null,
     list.length?h('p',{class:'hintl',style:'margin:4px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
@@ -1480,7 +1505,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
       h('span',{class:'amt',style:'text-align:right'},fmt(v,a.ccy),p==null||S.hide?null:h('div',{class:'t2',style:'color:var(--'+(g>=0?'pos':'neg')+')',text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))))}
   body.append(card,h('div',{class:'tiles'},h('div',{},h('span',{text:'You paid'}),h('b',{text:fmt(st.cost,a.ccy,{short:true})})),h('div',{},h('span',{text:'Sold in '+yr}),h('b',{class:sold>=0?'pos':'neg',text:fmt(sold,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Dividends '+yr}),h('b',{class:'pos',text:fmt(div,a.ccy,{short:true})}))),
-    h('p',{class:'hintl',text:'Each row shows lots, the average you paid and the price now. Pull down on the home page to fetch closing prices. Tap a stock to correct it or type a price.'}))}
+    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Tap the plus button below to buy or sell. Tap a stock to correct it or type a price.'}))}
 
 let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
@@ -1513,7 +1538,7 @@ $('tr-save').addEventListener('click',()=>busy($('tr-save'),async()=>{const a=ac
   await mutateMonth(d.slice(0,7),rows=>rows.concat([inv,cash]));
   if(!a.invSet){a.invSet=true;await saveAcc(a)}
   await saveHold();await savePx();await syncInv(a.id);
-  tick();closeSheet();toast(name+' saved');render();if(openSheets.includes('sh-port'))drawPort()}));
+  tick();closeSheet();toast(name+' saved');render();if(location.hash==='#port')drawPort()}));
 
 let HD={acc:null,x:null};
 function openHold(accId,x){const a=accById(accId);if(!a)return;HD={acc:accId,x};const lot=lotOf(a);
@@ -1536,13 +1561,13 @@ $('hd-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.fi
   rd.onload=()=>{const im=new Image();im.onload=()=>{try{const k=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=144;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,144,144);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,144,144);HD.img=c.toDataURL('image/jpeg',.86);tick();hdPrev()}catch(e){toast('That picture could not be used.')}};
     im.onerror=()=>toast('That file is not a picture.');im.src=String(rd.result)};rd.readAsDataURL(f)});
-async function afterHold(a){if(!a.invSet){a.invSet=true;await saveAcc(a)}await saveHold();await savePx();await syncInv(a.id);cache={};render();if(openSheets.includes('sh-port'))drawPort()}
+async function afterHold(a){if(!a.invSet){a.invSet=true;await saveAcc(a)}await saveHold();await savePx();await syncInv(a.id);cache={};render();if(location.hash==='#port')drawPort()}
 $('hd-save').addEventListener('click',()=>busy($('hd-save'),async()=>{const a=accById(HD.acc);if(!a)return;const lot=lotOf(a);let x=HD.x;
   const sym=x?x.s:$('hd-sym').value.trim().toUpperCase(),lots=parseAmt($('hd-lots').value),avg=parseAmt($('hd-avg').value),px=parseAmt($('hd-px').value);
   if(!okSym(sym)){toast('Type the stock code, for example BBCA');return}if(!(lots>0)){toast('Enter how many '+(lot>1?'lots':'units'));return}if(!(avg>0)){toast('Enter the average price you paid');return}
   if(!x)x=S.hold.find(q=>q.a===a.id&&q.s===sym);if(!x){x={a:a.id,s:sym,u:0,c:0};S.hold.push(x)}
   x.u=r6(lots*lot);x.c=avg;
-  {const q=S.sym[sym]||(S.sym[sym]={}),site=cleanSite($('hd-site').value);if(okPic(HD.img))q.img=HD.img;else delete q.img;if(site!==cleanSite(SYMSITE[sym]||''))q.site=site;else delete q.site;if(q.fav&&q.fav.site!==site)delete q.fav;saveSym()}
+  {const q=S.sym[sym]||(S.sym[sym]={}),site=cleanSite($('hd-site').value);if(okPic(HD.img))q.img=HD.img;else delete q.img;if(site!==cleanSite(SYMSITE[sym]||''))q.site=site;else delete q.site;if(q.fav&&q.fav.site!==site)delete q.fav;if(q.tone&&q.tone.site!==site)delete q.tone;saveSym()}
   if(px>0&&px!==pxOf(sym))S.px[sym]={p:px,at:today(),m:1};else if(pxOf(sym)==null){const f=feedPx(sym);if(f)S.px[sym]=f}
   await afterHold(a);tick();closeSheet();toast('Saved')}));
 $('hd-del').addEventListener('click',async()=>{const a=accById(HD.acc),x=HD.x;if(!a||!x)return;
