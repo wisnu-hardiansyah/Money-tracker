@@ -220,7 +220,7 @@ textarea.field{height:auto;padding:10px 12px}
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px));display:flex;justify-content:center;pointer-events:none;z-index:5}
-nav .dock{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 20px);max-width:540px;gap:2px;padding:6px 10px;border-radius:32px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,transparent),color-mix(in srgb,var(--card) 44%,transparent));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 10px 32px rgba(10,30,25,.22),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent)}
+nav .dock{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:6px;border-radius:32px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 62%,transparent),color-mix(in srgb,var(--card) 44%,transparent));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 10px 32px rgba(10,30,25,.22),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent)}
 nav a{width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:23px;color:var(--mute);text-decoration:none;transition:background .25s,color .25s,transform .12s}
 nav a:active{transform:scale(.9)}
 nav a.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
@@ -687,7 +687,10 @@ async function foldGroup(gname,hdr){if(folding)return;folding=true;const calm=ma
         [...card.children].forEach((r,i)=>r.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:300,delay:60+i*38,easing:ease,fill:'backwards'}))}}
     saveGroups().catch(err=>toast(errMsg(err)))}
   finally{folding=false}}
-function renderHome(){
+function renderHome(){const sc=$('scroll'),y=sc.scrollTop,hb=$('home-body'),keep=$('v-home').classList.contains('on');
+  if(keep)hb.style.minHeight=hb.offsetHeight+'px';_renderHome();
+  if(keep){if(sc.scrollTop!==y)sc.scrollTop=y;hb.style.minHeight=''}}
+function _renderHome(){
   const seg=clear($('disp-seg')),ccys=shownCcys();
   if(!ccys.includes(S.disp))S.disp=ccys[0];
   for(const c of ccys)seg.append(h('button',{class:c===S.disp?'on':'',text:c,onclick:()=>{if(Date.now()-segLP<800)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();render()}}));
@@ -1220,7 +1223,7 @@ async function doRefresh(){const ok=await Promise.all([refreshRates(true).catch(
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='36';let updAt=0;
+const APP_V='37';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
