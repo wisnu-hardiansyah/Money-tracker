@@ -1685,7 +1685,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   document.addEventListener('click',e=>{if(Date.now()-eat<350){e.stopPropagation();e.preventDefault()}},true);
 })();
 
-/* ---------- in Activity, a slow pull to the left on a transaction brings out a red minus; pressing it deletes. A quick flick still turns the page ---------- */
+/* ---------- in Activity, a pull to the left on a transaction brings out Delete; pressing it deletes. The page turns to the left from anywhere that is not a transaction ---------- */
 let txSw=null,TXS=0;
 function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
 (function(){const host=$('v-ledger'),W=76;let g=null;
@@ -1699,9 +1699,9 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
   host.addEventListener('touchstart',e=>{g=null;TXS=0;if(e.touches.length!==1||openSheets.length)return;const t=e.target,inActs=txSw&&txSw.acts.contains(t),row=inActs?txSw.row:t.closest&&t.closest('[data-tx]'),same=txSw&&row===txSw.row;
     if(txSw&&!same)closeTxSw();if(!row||inActs&&false)return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),row,on:false,base:same?-W:0,s:same?txSw:null,cx:same?-W:0};TXS=1},{passive:true});
   host.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX,dx=x-g.x,dy=e.touches[0].clientY-g.y;
-    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;TXS=0;return}if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.4)return;
-      /* open already: either way moves the row. Closed: to the right, or a fast flick to the left, belongs to the page */
-      if(!g.s){const v=Math.abs(dx)/Math.max(1,performance.now()-g.t);if(dx>0||v>.42){g=null;TXS=0;return}g.s=begin(g.row);if(!g.s){g=null;TXS=0;return}}
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;TXS=0;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;
+      /* open already: either way moves the row. Closed: a pull to the left on a transaction is always Delete, whatever the speed; only a move to the right belongs to the page */
+      if(!g.s){if(dx>0){g=null;TXS=0;return}g.s=begin(g.row);if(!g.s){g=null;TXS=0;return}}
       g.on=true;TXS=2;g.x=x;g.s.row.style.transition='none';return}
     if(e.cancelable)e.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)'},{passive:false});
   const end=()=>{TXS=0;if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();txSw=s0.s;
@@ -1762,7 +1762,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='82';let updAt=0;
+const APP_V='83';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
