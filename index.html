@@ -168,6 +168,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
 #hero-big{width:fit-content;max-width:100%}
+.hero .hs{transform:translate3d(var(--hx,0px),0,0);opacity:var(--ho,1)}.hero.glide .hs{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#hero-name{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px}#hero-dots:empty{display:none}
+#hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #cur-pop.on{transform:none;opacity:1}
 #cur-pop button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;height:38px;padding:0 12px;border-radius:13px;font:600 14px var(--fb);color:var(--ink)}
@@ -175,13 +179,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
-    <div class="top"><span class="lbl" id="hero-lbl">Net worth <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
+    <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:flex;gap:7px;align-items:center"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
-    <div class="big" id="hero-big" role="button" aria-label="Net worth. Tap to hide or show amounts">&nbsp;</div>
-    <div class="lbl" id="hero-sub">&nbsp;</div>
-    <div class="hchips"><span class="hchip in" aria-label="Money in this month"><i class="ph ph-arrow-down-left"></i><b id="flow-in">&nbsp;</b></span><span class="hchip out" aria-label="Money out this month"><i class="ph ph-arrow-up-right"></i><b id="flow-out">&nbsp;</b></span></div>
-    <div class="hsp"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="big hs" id="hero-big" role="button" aria-label="Net worth. Tap to hide or show amounts">&nbsp;</div>
+    <div class="lbl hs" id="hero-sub">&nbsp;</div>
+    <div class="hchips hs"><span class="hchip in" aria-label="Money in this month"><i class="ph ph-arrow-down-left"></i><b id="flow-in">&nbsp;</b></span><span class="hchip out" aria-label="Money out this month"><i class="ph ph-arrow-up-right"></i><b id="flow-out">&nbsp;</b></span></div>
+    <div class="hsp hs"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   </div>
+  <div id="hero-dots" aria-hidden="true"></div>
   <div id="home-body"></div>
 </section>
 
@@ -421,6 +426,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="two"><div><label for="acc-ccy">Currency</label><input class="field" id="acc-ccy" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="IDR"></div>
     <div><label for="acc-open">Opening balance</label><input class="field" id="acc-open" inputmode="decimal" autocomplete="off"></div></div>
   <label><input type="checkbox" id="acc-nw" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Count in net worth</label>
+  <label><input type="checkbox" id="acc-pin" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Show as a card in the home header</label>
   <label><input type="checkbox" id="acc-inv" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Investment account, shows growth and holdings</label>
   <div class="two" id="acc-inv-w"><div><label for="acc-cash">Cash moves through</label><select class="field" id="acc-cash"></select></div>
     <div><label for="acc-lot">Shares in one lot</label><input class="field" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></div></div>
@@ -907,17 +913,19 @@ function _renderHome(){
       h('button',{class:'row',onclick:()=>{go('more')}},mark('arrows-left-right','pine'),h('span',{class:'tx'},h('div',{class:'t1',text:'Import from MoneyWiz'}),h('div',{class:'t2',text:'Bring in accounts and history from a CSV export'})),ico('caret-right')),
       h('button',{class:'row',onclick:()=>openAcc(null)},mark('bank','indigo'),h('span',{class:'tx'},h('div',{class:'t1',text:'Add an account by hand'}),h('div',{class:'t2',text:'Name, currency and opening balance'})),ico('caret-right'))));
     return}
-  const nw=netWorth();countTo($('hero-big'),nw,S.disp);
+  if(S.ready&&!hcards().includes(S.hcard))S.hcard='nw';const HC=S.hcard||'nw';$('hero-name').textContent=hcName(HC);hcDots();
+  const nw=hcVal(HC);countTo($('hero-big'),nw,S.disp);
   const ser=nwSeries(),last12=ser.slice(-13),miss=missingFx();
   let sub=S.accounts.length+' accounts';
-  const dn=dailyNw(),base=dn[dn.mi].v,dv=nw-base;
+  const dn=dailyNw(HC),base=dn[dn.mi].v,dv=nw-base;
   if(S.span!=='m')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' in '+spanLbl();
+  else if(HC!=='nw')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' this month';
   else if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
   if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
   {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
     chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),168,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,pad:[30,26,0,30],marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
-  const g=summary(spanDays());$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
+  const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
   for(const a of S.accounts){const k=useG?(a.grp||'Other'):a.ccy+' accounts';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
@@ -1279,7 +1287,7 @@ $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
 let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
 function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';AC.img=a&&okPic(a.img)?a.img:'';
-  $('acc-title').textContent=a?'Edit account':'New account';$('acc-name').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;
+  $('acc-title').textContent=a?'Edit account':'New account';$('acc-name').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;$('acc-pin').checked=!!(a&&a.pin);
   $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';$('acc-grp').value=a?a.grp||'':'';
   const gl=clear($('grp-list'));for(const g of [...new Set(groupNames().concat(['Cash','Bank accounts','E-wallets','Savings','Investments']))])gl.append(h('option',{value:g}));
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
@@ -1305,6 +1313,7 @@ $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   const site=AC.img?'':cleanSite($('acc-site').value),grp=$('acc-grp').value.trim().slice(0,40);
   const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,grp,site,img:AC.img||'',nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
   if($('acc-inv').checked){doc.inv=true;doc.cash=$('acc-cash').value||'';const l=parseAmt($('acc-lot').value);doc.lot=l>0?l:(ccy==='IDR'?100:1);if(a&&a.invSet)doc.invSet=true}else if(a){delete a.inv;delete a.cash;delete a.lot;delete a.invSet}
+  if($('acc-pin').checked)doc.pin=true;else if(a)delete a.pin;
   if(a&&okFav(a.fav,site))doc.fav=a.fav;else if(a)delete a.fav;
   if(a&&a.pgrp&&isArch(grp))doc.pgrp=a.pgrp;else if(a)delete a.pgrp;
   await tryW(()=>S.db.doc('accounts/'+id).set(doc));
@@ -1422,13 +1431,20 @@ function drawCur(){const body=clear($('cur-body'));
 /* ---------- summary sheet ---------- */
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 /* net worth at the end of each day, from the first day of last month up to today, at today's exchange rates */
-function dailyNw(){const key='dnw'+S.disp+S.span;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+/* ---------- the header is a small stack of cards: net worth, investments, and any account ticked "show as a card". A sideways swipe on it moves between them ---------- */
+const hcIn=(a,c)=>c==='nw'?a.nw!==false:c==='inv'?!!a.inv:a.id===c.slice(4);
+function hcards(){const l=['nw'];if(S.accounts.some(a=>a.inv))l.push('inv');for(const a of S.accounts)if(a.pin)l.push('acc:'+a.id);return l}
+function hcName(c){if(c==='nw')return 'Net worth';if(c==='inv')return 'Investments';const a=accById(c.slice(4));return a?a.name:'Account'}
+function hcVal(c){if(c==='nw')return netWorth();let t=0;const b=balances();for(const a of S.accounts){if(!hcIn(a,c))continue;const v=conv(b.get(a.id),a.ccy,S.disp);if(v!=null)t+=v}return t}
+function hcFlow(c,days){const end=today(),start=dayAgo(days);let i=0,o=0;for(const [ym,m] of S.months){if(ym<start.slice(0,7))continue;for(const r of m.rows){if(r.d<=start||r.d>end||r.j)continue;const a=accById(r.a);if(!a||!hcIn(a,c))continue;const v=conv(r.v,a.ccy,S.disp);if(v==null)continue;if(v>0)i+=v;else o-=v}}return [i,o]}
+function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
+function dailyNw(sc){sc=sc||'nw';const key='dnw'+S.disp+S.span+sc;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
   else{mark=dayAgo(S.span-1);from=dayAgo(Math.round(S.span*(S.span>200?1.22:1.4)))}
   const delta=new Map();
-  for(const [ym,m] of S.months){if(ym<from.slice(0,7))continue;for(const r of m.rows){if(r.d<from||r.d>end)continue;const a=accById(r.a);if(!a||a.nw===false)continue;const c=conv(r.v,a.ccy,S.disp);if(c!=null)delta.set(r.d,(delta.get(r.d)||0)+c)}}
+  for(const [ym,m] of S.months){if(ym<from.slice(0,7))continue;for(const r of m.rows){if(r.d<from||r.d>end)continue;const a=accById(r.a);if(!a||!hcIn(a,sc))continue;const c=conv(r.v,a.ccy,S.disp);if(c!=null)delta.set(r.d,(delta.get(r.d)||0)+c)}}
   const days=[];for(const d=new Date(end+'T00:00');iso(d)>=from;d.setDate(d.getDate()-1))days.push(iso(d));
-  let v=netWorth();const out=[];for(const d of days){out.push({d,v});v-=delta.get(d)||0}
+  let v=hcVal(sc);const out=[];for(const d of days){out.push({d,v});v-=delta.get(d)||0}
   out.push({d:'',v});out.reverse();const pts=out;pts.mi=Math.max(0,out.findIndex(q=>q.d===mark)-1);pts.mark=mark;return cache[key]=pts}
 function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),pm=prev.slice(0,7);
   const o={inc:0,out:0,pinc:0,pout:0,nw:0,acc:new Map(),cat:new Map(),pcat:new Map(),uncat:0,daily:new Map()};
@@ -1464,7 +1480,22 @@ function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=
   const list=(title,items,none)=>{body.append(h('div',{class:'sumh',text:title}),h('div',{class:'card'},items.length?items.slice(0,3).map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{text:x[2]}))):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:none}))))};
   list('Going well',good,'Nothing stands out in this period.');list('Pay attention',watch,'Nothing needs attention in this period.')}
 function openSummary(){S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
-document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest('button')||!S.accounts.length)return;tick();openSummary()});
+document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest('button')||!S.accounts.length||Date.now()-heroSw<400)return;tick();const c=S.hcard||'nw';
+  if(c==='nw'){openSummary();return}const a=c==='inv'?S.accounts.filter(x=>x.inv).sort((x,y)=>(conv(balances().get(y.id),y.ccy,'IDR')||0)-(conv(balances().get(x.id),x.ccy,'IDR')||0))[0]:accById(c.slice(4));
+  if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
+let heroSw=0;
+(function(){const hero=document.querySelector('.hero');let g=null;
+  const set=(x,o)=>{hero.style.setProperty('--hx',x.toFixed(1)+'px');hero.style.setProperty('--ho',String(o))};
+  hero.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||!S.accounts.length||e.target.closest('button'))return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0}},{passive:true});
+  hero.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;const l=hcards();g.l=l;g.i=Math.max(0,l.indexOf(S.hcard||'nw'));g.on=true;g.x=e.touches[0].clientX;hero.classList.remove('glide');return}
+    if(e.cancelable)e.preventDefault();g.px=g.lx;g.pt=g.lt;g.lx=e.touches[0].clientX;g.lt=performance.now();
+    const to=g.i+(dx<0?1:-1),edge=to<0||to>=g.l.length;g.dx=dx;g.edge=edge;const m=edge?dx*.22:dx*.7;set(m,edge?1:Math.max(.15,1-Math.abs(dx)/200))},{passive:false});
+  const end=()=>{if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();hero.classList.add('glide');
+    const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=!s0.edge&&(Math.abs(s0.dx)>56||(Math.abs(s0.dx)>18&&v>.35));
+    if(!yes){set(0,1);return}const dir=s0.dx<0?1:-1;set(-dir*110,0);tick();
+    setTimeout(()=>{S.hcard=s0.l[s0.i+dir];try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}hero.classList.remove('glide');set(dir*70,0);S.drawT0=performance.now()+60;renderHome();void hero.offsetWidth;hero.classList.add('glide');set(0,1)},150)};
+  hero.addEventListener('touchend',end);hero.addEventListener('touchcancel',end)})();
 $('sum-more').addEventListener('click',()=>{closeSheet();go('insights')});
 
 /* ---------- press and hold to move accounts ---------- */
@@ -1589,7 +1620,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   const cur=()=>{const v=document.querySelector('.view.on');return v?v.id.slice(2):'home'};
   function dest(dx){const c=cur();if(c==='port')return dx>0?'home':null;const i=ORDER.indexOf(c);if(i<0)return null;return dx<0?ORDER[i+1]||null:ORDER[i-1]||null}
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest||swipe)return;
-    if(t.closest('.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
+    if(t.closest('.hero,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
   function begin(dx){const to=dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
     if(c==='home')homeY=sc.scrollTop;
     const keep=to==='home'&&(c==='port'||c==='ledger')&&homeY>0?homeY:0;g.keep=keep;
@@ -1635,7 +1666,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='69';let updAt=0;
+const APP_V='70';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1880,7 +1911,7 @@ addEventListener('hashchange',()=>{const sc=$('scroll'),to=(location.hash||'#hom
 for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',e=>{e.preventDefault();tick();go(a.dataset.v)});
 (async function start(){
   S.ym=today().slice(0,7);
-  try{S.hide=!!localStorage.getItem('mt-hide');S.disp=localStorage.getItem('mt-disp')||'IDR';const t=localStorage.getItem('mt-theme');if(t&&THEMES.hasOwnProperty(t))S.theme=t}catch(e){}
+  try{S.hcard=localStorage.getItem('mt-hcard')||'nw';S.hide=!!localStorage.getItem('mt-hide');S.disp=localStorage.getItem('mt-disp')||'IDR';const t=localStorage.getItem('mt-theme');if(t&&THEMES.hasOwnProperty(t))S.theme=t}catch(e){}
   render();
   const slow=setTimeout(()=>status('Your data is taking a while to open. Keep the app open.'),10000);
   try{
