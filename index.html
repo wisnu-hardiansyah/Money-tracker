@@ -321,6 +321,13 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts" style="margin-top:14px"><button class="btn del" id="gv-del" aria-label="Delete group"><i class="ph ph-trash"></i></button><button class="btn ghost" id="gv-hide">Hide amounts</button><button class="btn" data-close>Done</button></div>
 </div>
 
+<div class="sheet" id="sh-cur" role="dialog" aria-label="Header currencies">
+  <div class="grab"></div><h3>Header currencies</h3>
+  <p class="note" style="margin:0 2px 12px">Choose one or two currencies for the switch in the header.</p>
+  <div id="cur-body"></div>
+  <div class="acts"><button class="btn" data-close>Done</button></div>
+</div>
+
 <div class="sheet" id="sh-grp" role="dialog" aria-label="Account group">
   <div class="grab"></div><h3 id="grp-title">Account group</h3>
   <div id="grp-name-w"><label for="grp-name">Name</label><input class="field" id="grp-name" autocomplete="off" maxlength="40">
@@ -464,7 +471,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={theme:'green',sumDays:30,db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={dispList:null,theme:'green',sumDays:30,db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -528,6 +535,7 @@ async function loadAll(){
   const db=S.db;
   const [as,ms,cs,fx,gs,pf]=await Promise.all([db.collection('accounts').get(),db.collection('months').get(),db.doc('meta/cats').get(),db.doc('meta/fx').get(),db.doc('meta/groups').get(),db.doc('meta/prefs').get()]);
   if(pf.exists&&THEMES.hasOwnProperty(pf.data().theme))S.theme=pf.data().theme;
+  if(pf.exists&&Array.isArray(pf.data().disp))S.dispList=pf.data().disp.filter(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c)).slice(0,2);
   S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];S.ghide=new Set(gs.exists?(gs.data().hide||[]).filter(x=>typeof x==='string'):[]);S.gcol=new Set(gs.exists?(gs.data().col||[]).filter(x=>typeof x==='string'):[]);
   S.accounts=as.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));
   const parts=new Map();
@@ -589,6 +597,10 @@ function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=net
 function applyTheme(){let c=THEMES[S.theme];if(c==='auto')c=ADAPT[adaptKey()];
   const r=document.documentElement.style;if(!c){r.removeProperty('--hero');r.removeProperty('--hero2')}else{r.setProperty('--hero',c[0]);r.setProperty('--hero2',c[1])}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c?c[0]:'#0E3B33')}
+const savePrefs=()=>tryW(()=>S.db.doc('meta/prefs').set({theme:S.theme,disp:S.dispList||[]}));
+const CCY_NAMES={IDR:'Indonesian rupiah',GBP:'Pound sterling',USD:'US dollar',EUR:'Euro',SGD:'Singapore dollar',JPY:'Japanese yen',AUD:'Australian dollar',MYR:'Malaysian ringgit'};
+const allCcys=()=>[...new Set(['IDR',...S.accounts.map(a=>a.ccy),...Object.keys(S.fx)])].filter(c=>S.fx[c]);
+const shownCcys=()=>{const all=allCcys();let l=(S.dispList||[]).filter(c=>all.includes(c));if(!l.length)l=all.slice(0,2);return l.length?l:['IDR']};
 function themeCols(t){let c=THEMES[t];if(c==='auto')c=ADAPT[adaptKey()];return c||['#0E3B33','#15564A']}
 async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.clientX:innerWidth/2,y=ev&&ev.clientY?ev.clientY:innerHeight/2;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=()=>{S.theme=t;render()};
@@ -601,7 +613,7 @@ async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.cl
     if(document.startViewTransition){try{const vt=document.startViewTransition(go);
       vt.ready.then(()=>{document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+Math.ceil(r)+'px at '+x+'px '+y+'px)']},{duration:1400,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{})}catch(e){go()}}
     else go()}
-  try{await tryW(()=>S.db.doc('meta/prefs').set({theme:t}))}catch(e){toast(errMsg(e))}}
+  try{await savePrefs()}catch(e){toast(errMsg(e))}}
 
 /* ---------- rendering ---------- */
 function clear(e){while(e.firstChild)e.removeChild(e.firstChild);return e}
@@ -655,9 +667,9 @@ function countTo(el,to,ccy){const from=heroShown==null||S.hide?to:heroShown,ref=
   if(from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){setBig(el,ref);return}
   const t0=performance.now(),dur=520;(function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);setBig(el,fmt(from+(to-from)*e,ccy),ref);if(k<1&&heroShown===to)requestAnimationFrame(step)})(t0)}
 function renderHome(){
-  const seg=clear($('disp-seg'));const ccys=[...new Set(['IDR',...S.accounts.map(a=>a.ccy)])].filter(c=>S.fx[c]).slice(0,4);
-  if(!ccys.includes(S.disp))S.disp='IDR';
-  for(const c of ccys)seg.append(h('button',{class:c===S.disp?'on':'',text:c,onclick:()=>{S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();render()}}));
+  const seg=clear($('disp-seg')),ccys=shownCcys();
+  if(!ccys.includes(S.disp))S.disp=ccys[0];
+  for(const c of ccys)seg.append(h('button',{class:c===S.disp?'on':'',text:c,onclick:()=>{if(Date.now()-segLP<800)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();render()}}));
   $('eye').firstChild.className='ph '+(S.hide?'ph-eye-slash':'ph-eye');
   const body=clear($('home-body'));
   if(!S.accounts.length){
@@ -1011,6 +1023,22 @@ async function eraseAll(){if(!await ask('Erase everything?','All accounts, trans
     for(const a of S.accounts)await tryW(()=>S.db.doc('accounts/'+a.id).delete());await tryW(()=>S.db.doc('meta/cats').delete());await tryW(()=>S.db.doc('meta/groups').delete());
     S.months=new Map();S.accounts=[];S.cats=new Map();S.groups=[];S.ghide=new Set();cache={};heroShown=null;status('');render()}catch(e){status(errMsg(e))}}
 
+/* ---------- press and hold the currency switch to choose its currencies ---------- */
+let segLP=0;
+function drawCur(){const sel=shownCcys(),body=clear($('cur-body'));
+  body.append(h('div',{class:'card',style:'margin:0'},allCcys().map(c=>{const on=sel.includes(c),full=!on&&sel.length>=2;
+    return h('button',{class:'row',style:full?'opacity:.4':'','aria-pressed':on?'true':'false',onclick:async()=>{if(full){toast('Two is the most. Untick one first.');return}
+      let l=sel.slice();if(on){if(l.length===1){toast('Keep at least one.');return}l=l.filter(x=>x!==c)}else l.push(c);
+      S.dispList=l;if(!l.includes(S.disp))S.disp=l[0];tick();cache={};render();drawCur();try{await savePrefs()}catch(e){toast(errMsg(e))}}},
+      h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:CCY_NAMES[c]||'Currency'})))})))}
+(function(){const seg=$('disp-seg');let t=null,sx=0,sy=0;
+  const go=()=>{t=null;if(!S.accounts.length)return;segLP=Date.now();tick();drawCur();openSheet('sh-cur')},stop=()=>{clearTimeout(t);t=null};
+  const down=(x,y)=>{stop();sx=x;sy=y;t=setTimeout(go,450)},mv=(x,y)=>{if(t&&Math.hypot(x-sx,y-sy)>10)stop()};
+  seg.addEventListener('touchstart',e=>down(e.touches[0].clientX,e.touches[0].clientY),{passive:true});seg.addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+  seg.addEventListener('touchend',stop);seg.addEventListener('touchcancel',stop);
+  seg.addEventListener('mousedown',e=>down(e.clientX,e.clientY));seg.addEventListener('mousemove',e=>mv(e.clientX,e.clientY));seg.addEventListener('mouseup',stop);seg.addEventListener('mouseleave',stop);
+  seg.addEventListener('contextmenu',e=>e.preventDefault())})();
+
 /* ---------- summary sheet ---------- */
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),pm=prev.slice(0,7);
@@ -1153,7 +1181,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='31';let updAt=0;
+const APP_V='32';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
