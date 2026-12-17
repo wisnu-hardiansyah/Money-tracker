@@ -1388,20 +1388,24 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   $('scroll').addEventListener('scroll',()=>{if(swipe&&!g)closeSwipe()},{passive:true});
 })();
 
-/* ---------- pull a sheet down by its handle to close it ---------- */
-(function(){let g=null;
-  function start(y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
-    if(!sh||sh.id!==id||id==='sh-ok'||sh.scrollTop>2)return;const r=sh.getBoundingClientRect();
-    if(!(target.classList.contains('grab')||y-r.top<52)||target.closest('input,select,textarea'))return;g={sh,y,dy:0,t:Date.now(),on:false}}
-  function move(y,ev){if(!g)return;g.dy=Math.max(0,y-g.y);if(!g.on&&g.dy<6)return;g.on=true;if(ev.cancelable)ev.preventDefault();g.sh.style.transition='none';g.sh.style.transform='translateY('+g.dy+'px)';$('scrim').style.opacity=String(Math.max(.25,1-g.dy/420))}
-  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;const v=s0.dy/Math.max(1,Date.now()-s0.t);$('scrim').style.opacity='';
+/* ---------- pull a sheet down to close it: from the handle, or from anywhere on it while it is scrolled to its top ---------- */
+(function(){let g=null,eat=0;
+  function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
+    if(!sh||sh.id!==id||id==='sh-ok'||sh.scrollTop>2)return;
+    if(target.closest('input,select,textarea,.chips'))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
+  function move(x,y,ev){if(!g)return;g.dy=Math.max(0,y-g.y);
+    if(!g.on){if(y<g.y-6||Math.abs(x-g.x)>Math.max(10,g.dy)){g=null;return}if(g.dy<8)return}
+    g.on=true;if(ev.cancelable)ev.preventDefault();g.sh.style.transition='none';g.sh.style.transform='translateY('+g.dy+'px)';$('scrim').style.opacity=String(Math.max(.25,1-g.dy/420))}
+  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;eat=Date.now();const v=s0.dy/Math.max(1,Date.now()-s0.t);$('scrim').style.opacity='';
     if(s0.dy>90||(s0.dy>28&&v>.55)){dragJust=Date.now();tick();closeSheet()}
     s0.sh.getBoundingClientRect();s0.sh.style.transition='';s0.sh.style.transform=''}
-  document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientY,e.target)},{passive:true});
-  document.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});
+  document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+  document.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
-  document.addEventListener('mousedown',e=>{if(e.button===0)start(e.clientY,e.target)});
-  document.addEventListener('mousemove',e=>{if(g&&e.buttons)move(e.clientY,e)});document.addEventListener('mouseup',end);
+  document.addEventListener('mousedown',e=>{if(e.button===0)start(e.clientX,e.clientY,e.target)});
+  document.addEventListener('mousemove',e=>{if(g&&e.buttons)move(e.clientX,e.clientY,e)});document.addEventListener('mouseup',end);
+  /* a drag that started on a button must not also press it */
+  document.addEventListener('click',e=>{if(Date.now()-eat<350){e.stopPropagation();e.preventDefault()}},true);
 })();
 
 /* ---------- pull down from the top to refresh ---------- */
@@ -1424,7 +1428,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='56';let updAt=0;
+const APP_V='57';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
