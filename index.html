@@ -189,7 +189,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #tx-kb button.lock{background:color-mix(in srgb,var(--hero2) 40%,var(--card))}
 #tx-kb .half{flex:.5 1 0}
 .txtop{display:flex;gap:8px;align-items:stretch}.txtop .types{flex:1;min-width:0}
-.scanb{position:relative;flex:none;width:46px;border-radius:15px;display:grid;place-items:center;font-size:20px;color:var(--hero-ink);background:rgba(var(--hov),.1)}.scanb:active{transform:scale(.94)}
+.scanb{position:relative;flex:none;width:46px;border-radius:15px;display:grid;place-items:center;font-size:20px;color:var(--hero-ink);background:rgba(var(--hov),.1)}.scanb:active{transform:scale(.94)}.scanb.busy i{animation:blink 1s steps(2) infinite}
 .scanb[data-n]::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--hero-ink);color:var(--hbg1,#fff);font:700 10.5px/17px var(--fb);text-align:center}
 .attb{flex:none;width:36px;height:36px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:color-mix(in srgb,var(--hero) 60%,var(--ink));background:color-mix(in srgb,var(--hero2) 16%,transparent)}
 .attb:active{transform:scale(.92)}
@@ -242,7 +242,12 @@ textarea.field{height:auto;padding:10px 12px}
 .npad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:5px}
 .sheet.calc .npad{display:grid;touch-action:pan-y}
 /* the pad floats over the details as a frosted panel: what is under it shows through, and the tray scrolls up to reach it */
-#tx-padw{display:none}#sh-tx.calc,#sh-tx.keys{padding-bottom:0}.sheet.calc #tx-padw,.sheet.keys #tx-padw{display:block;position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
+.sheet,#tx-scroll{scrollbar-width:none}.sheet::-webkit-scrollbar,#tx-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+/* with a pad up, the tray itself stops scrolling: the amount and details scroll in their own box, and the pad and the handle are fixed to the tray, so no rubber band can carry them */
+#tx-padw{display:none}#sh-tx.calc,#sh-tx.keys{padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}
+#sh-tx.calc #tx-scroll,#sh-tx.keys #tx-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;margin:-8px -16px 0;padding:6px 16px 0;-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+#sh-tx.calc .grab,#sh-tx.keys .grab{flex:none}
+.sheet.calc #tx-padw,.sheet.keys #tx-padw{display:block;position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
 .sheet.calc .npad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .npad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .npad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
 /* the plain number pad: the same keys without the sums */
 .npad.num{grid-template-columns:repeat(4,1fr)}.npad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
@@ -384,7 +389,7 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 .sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 /* in every tray the handle stays at the top while the content scrolls under it */
 .sheet .grab{position:sticky;top:0;z-index:4;background:none}
-.sheet .grab::before{content:'';position:absolute;left:-150px;right:-150px;top:-12px;bottom:-9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='5'%3E%3Crect width='38' height='5' rx='2.5' fill='%23808a85' fill-opacity='.6'/%3E%3C/svg%3E") center 12px/38px 5px no-repeat,linear-gradient(var(--bg) 55%,transparent);pointer-events:none}
+.sheet .grab::before{content:'';position:absolute;left:-100vw;right:-100vw;top:-12px;bottom:-14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='5'%3E%3Crect width='38' height='5' rx='2.5' fill='%23808a85' fill-opacity='.6'/%3E%3C/svg%3E") center 12px/38px 5px no-repeat,linear-gradient(var(--bg) 45%,color-mix(in srgb,var(--bg) 70%,transparent) 70%,transparent);pointer-events:none}
 .sheet h3{font:700 20px var(--fd);margin:0 0 12px;letter-spacing:-.01em}
 .sheet label{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin:12px 2px 5px}
 .two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
@@ -418,6 +423,7 @@ table.rec th{color:var(--mute);font-weight:600}
 
 <div class="sheet" id="sh-tx" role="dialog" aria-label="Transaction">
   <div class="grab"></div>
+  <div id="tx-scroll">
   <div class="txhero">
     <div class="txtop"><button type="button" id="tx-scan" class="scanb" aria-label="Take a photo of a receipt, or choose a photo or file"><i class="ph ph-camera"></i></button><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button></div></div>
     <div class="txamt" id="tx-amtw" role="button" aria-label="Amount, opens the calculator"><span id="tx-ccy">Rp</span><input id="tx-amt" type="hidden"><b id="tx-disp" class="zero">0</b></div>
@@ -438,6 +444,7 @@ table.rec th{color:var(--mute);font-weight:600}
   </div>
   <datalist id="cat-list"></datalist>
   <div class="acts"><button class="btn del" id="tx-del" aria-label="Delete transaction"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tx-save">Save</button></div>
+  </div>
   </div>
   <div id="tx-padw"><div class="paddots" id="tx-dots" aria-hidden="true"><i></i><i></i></div>
   <div id="tx-kb" aria-label="Keyboard"></div>
@@ -1217,11 +1224,56 @@ async function attOpen(id){const meta=S.files[id]||{t:'img',n:''},pic=h('div',{c
   pic.addEventListener('click',close);document.body.append(v);requestAnimationFrame(()=>v.classList.add('on'));
   if(meta.t==='pdf')pic.append(h('div',{},h('i',{class:'ph ph-file-pdf',style:'font-size:54px;display:block;margin-bottom:10px'}),h('div',{text:meta.n||'PDF'}),h('div',{style:'opacity:.6;font-size:13px;margin-top:4px',text:attSize(meta.s||0)})));
   else{const d=await attGet(id);if(d)pic.append(h('img',{src:d,alt:meta.n||'Attachment'}));else pic.append('This attachment is no longer on the phone.')}}
-for(const id of ['tx-att','tx-scan'])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();$('att-file').value='';$('att-file').click()});
-$('att-file').addEventListener('change',async e=>{const fs=[...(e.target.files||[])].slice(0,6);if(!fs.length)return;
+let attScan=false;
+for(const id of ['tx-att','tx-scan'])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();attScan=id==='tx-scan';$('att-file').value='';$('att-file').click()});
+/* ---------- reading a receipt, on the phone itself. The camera button attaches the photo and then reads its text with a recogniser that ships with the app (the ocr folder),
+   so nothing is sent anywhere. From the text it picks out the total, the date and the shop, and fills in only what is still empty. It is a helper, not an authority: the result is shown to be checked. ---------- */
+const OCR={w:null,loading:null,idle:0};
+function ocrLib(){if(window.Tesseract)return Promise.resolve();return OCR.loading||(OCR.loading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='ocr/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{OCR.loading=null;no(new Error('ocr'))};document.head.append(sc)}))}
+async function ocrText(dataUrl,onP){await ocrLib();const base=new URL('ocr/',location.href).href;
+  if(!OCR.w)OCR.w=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,gzip:true,logger:m=>{if(onP&&m&&m.status)onP(m.status==='recognizing text'?Math.round(40+60*(m.progress||0)):Math.round(40*(m.progress||0)))}});
+  clearTimeout(OCR.idle);const r=await OCR.w.recognize(dataUrl);
+  /* the recogniser holds a lot of memory, so it is let go after a quiet few minutes */
+  OCR.idle=setTimeout(()=>{const w=OCR.w;OCR.w=null;if(w)w.terminate().catch(()=>{})},180000);return String(r&&r.data&&r.data.text||'')}
+const OCRM={jan:1,januari:1,january:1,feb:2,februari:2,february:2,mar:3,maret:3,march:3,apr:4,april:4,mei:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,agu:8,agt:8,ags:8,agustus:8,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oct:10,oktober:10,october:10,nov:11,nopember:11,november:11,des:12,dec:12,desember:12,december:12};
+function ocrNum(t){/* 75.000 · 75,000 · 75.000,00 · 1,250.50 · 75000 */t=t.replace(/[^\d.,]/g,'').replace(/^[.,]+|[.,]+$/g,'');if(!t)return NaN;
+  const m=t.match(/^(\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2}))?$/);if(m)return +(m[1].replace(/[.,]/g,'')+(m[2]?'.'+m[2]:''));
+  const d=t.match(/^(\d+)[.,](\d{1,2})$/);if(d)return +(d[1]+'.'+d[2]);return /^\d+$/.test(t)?+t:NaN}
+function ocrParse(text,ccy){const lines=text.split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean),out={},idr=ccy==='IDR';
+  const nums=l=>(l.match(/\d[\d.,]*\d|\d/g)||[]).map(ocrNum).filter(v=>v>0&&v<1e11&&(!idr||v>=100)&&(idr?Number.isInteger(v)||v>=1000:true));
+  const strong=/\b(grand ?total|total ?(bayar|belanja|tagihan|harga|akhir|pembayaran|payment|due|amount)|jumlah ?(bayar|total|tagihan)|amount ?due|total)\b/i,skip=/\b(sub ?total|total ?(item|qty|disc|diskon|pajak|tax|ppn|hemat|poin|point)|kembali(an)?|change|tunai|cash|kartu|debit|credit|kredit|diskon|discount|ppn|pajak|tax|service|pb1|dpp|no\.?|telp|tlp|phone|npwp|struk|trx|ref)\b/i;
+  let best=null;
+  for(let i=0;i<lines.length;i++){const l=lines[i];if(!strong.test(l)||(/\bsub ?total\b/i.test(l))||/\btotal ?(item|qty|disc|diskon|hemat|poin|point|pajak|tax|ppn)\b/i.test(l))continue;
+    let c=nums(l.replace(/^.*?(total|jumlah|amount)/i,''));if(!c.length&&lines[i+1])c=nums(lines[i+1]);if(!c.length)continue;
+    const v=c[c.length-1],rank=/grand ?total|total ?(bayar|tagihan|akhir|pembayaran|due|payment)|amount ?due/i.test(l)?3:/total ?belanja|jumlah/i.test(l)?2:1;if(!best||rank>best.rank||(rank===best.rank&&i>best.i))best={v,rank,i}}
+  if(best)out.amount=best.v;
+  else{let mx=0;for(const l of lines){if(skip.test(l)||/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}:\d{2}/.test(l))continue;for(const v of nums(l))if(v>mx&&String(Math.round(v)).length<=9)mx=v}if(mx>0){out.amount=mx;out.guess=true}}
+  /* date */
+  const ok=(y,m,d)=>{if(y<100)y+=2000;if(!(m>=1&&m<=12&&d>=1&&d<=31))return null;const iso=y+'-'+p2(m)+'-'+p2(d),dt=new Date(iso+'T00:00');if(isNaN(dt)||dt.getDate()!==d)return null;const now=Date.now();return dt.getTime()<=now+864e5&&dt.getTime()>now-730*864e5?iso:null};
+  for(const l of lines){let m,iso=null;
+    if((m=l.match(/\b(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})\b/)))iso=ok(+m[1],+m[2],+m[3]);
+    if(!iso&&(m=l.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/)))iso=ok(+m[3],+m[2],+m[1])||(idr?null:ok(+m[3],+m[1],+m[2]));
+    if(!iso&&(m=l.match(/\b(\d{1,2})[ -]?([A-Za-z]{3,9})\.?,?[ -]?(\d{4}|\d{2})\b/))&&OCRM[m[2].toLowerCase()])iso=ok(+m[3],OCRM[m[2].toLowerCase()],+m[1]);
+    if(!iso&&(m=l.match(/\b([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})\b/))&&OCRM[m[1].toLowerCase()])iso=ok(+m[3],OCRM[m[1].toLowerCase()],+m[2]);
+    if(iso){out.date=iso;break}}
+  /* the shop: the first line near the top that is mostly letters */
+  for(const l of lines.slice(0,6)){const letters=(l.match(/[A-Za-z]/g)||[]).length;if(letters<3||letters<l.replace(/\s/g,'').length*.6||/\b(jl|jalan|street|st|telp|tlp|phone|npwp|www|http|receipt|struk|invoice|faktur|kasir|cashier|tanggal|date)\b/i.test(l))continue;
+    out.shop=l.replace(/[^A-Za-z0-9 &'.-]/g,'').replace(/\s+/g,' ').trim().slice(0,40).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());if(out.shop.length>=3)break;delete out.shop}
+  return out}
+async function ocrFill(id){const bt=$('tx-scan'),sub=$('tx-sub'),keep=sub.textContent,say=t=>{sub.dataset.ocr='1';sub.textContent=t};bt.classList.add('busy');say('Reading the receipt…');
+  try{const data=await attGet(id);if(!data)return;const text=await ocrText(data,p=>say('Reading the receipt… '+p+'%')),a=accById($('tx-acc').value),got=ocrParse(text,a?a.ccy:'IDR'),did=[];
+    if(!openSheets.includes('sh-tx')||!TX.files.includes(id))return;
+    if(got.amount&&!$('tx-amt').value){CALC.s=String(got.amount);calcDraw();did.push('amount')}
+    if(got.date&&$('tx-date').value===today()&&got.date!==today()&&!$('tx-date').disabled){$('tx-date').value=got.date;did.push('date')}
+    if(got.shop&&!$('tx-payee').value.trim()){const hit=sugFor('payee',got.shop).find(o=>o.p&&o.p.toLowerCase()===got.shop.toLowerCase());$('tx-payee').value=hit?hit.p:got.shop;did.push('payee');
+      if(hit&&hit.c&&!$('tx-cat').value.trim()&&TX.type!=='xfer'){$('tx-cat').value=hit.c;txCatMk();did.push('category')}}
+    tick();toast(did.length?'Filled in from the receipt: '+did.join(', ')+'. Please check'+(got.guess&&did.includes('amount')?' the amount, it had no clear total':''):'Nothing readable was found on that photo. It is attached all the same')}
+  catch(e){toast('The receipt could not be read. It is attached all the same')}
+  finally{bt.classList.remove('busy');delete sub.dataset.ocr;if(sub.textContent.startsWith('Reading the receipt'))sub.textContent=keep;txLayout()}}
+$('att-file').addEventListener('change',async e=>{const fs=[...(e.target.files||[])].slice(0,6);let scanned=null;if(!fs.length)return;
   for(const f of fs){const ph=h('div',{class:'att busy'},h('i',{class:'ph ph-paperclip'}));$('tx-atts').append(ph);
-    try{const id=await attAdd(f);if(id)TX.files.push(id)}catch(err){toast(errMsg(err))}}
-  attDraw()});
+    try{const id=await attAdd(f);if(id){TX.files.push(id);if(attScan&&!scanned&&S.files[id]&&S.files[id].t==='img'){scanned=id}}}catch(err){toast(errMsg(err))}}
+  attDraw();if(scanned)ocrFill(scanned)});
 function fillAccSel(el,val){clear(el);for(const a of S.accounts)el.append(h('option',{value:a.id,text:a.name+' ('+a.ccy+')'}));if(val)el.value=val}
 function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   for(const b of $('tx-types').children)b.classList.toggle('on',b.dataset.t===TX.type);
@@ -1308,9 +1360,11 @@ function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&doc
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
-  if(on)sh.classList.remove('keys');sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;calcDraw()}
+  if(on)sh.classList.remove('keys');sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;$('tx-scroll').scrollTop=0;calcDraw()}
 /* with the pad up the tray keeps the height it has without it; the pad lies over the lower details */
-function calcFit(){const sh=$('sh-tx'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=full+'px'}
+function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=full+'px';
+  /* room under the details equal to the pad, so the last row and Save can be scrolled clear of it */
+  sc.style.paddingBottom=($('tx-padw').offsetHeight+10)+'px'}
 function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
   if(k==='done'){if(/\d[-+*\/]/.test(e)){const v=calcEval(e);if(isNaN(v)||v<0){toast(v<0?'The result is below zero':'That sum does not work');return}CALC.s=String(v);calcDraw();return}calcShow(false);return}
   if(k==='clear')e='';else if(k==='back')e=e.slice(0,-1);
@@ -1345,8 +1399,8 @@ function kbNext(){const l=KBF.filter(id=>$(id).offsetParent!==null),i=l.indexOf(
 function kbShow(el){const sh=$('sh-tx');KB.el=el;KB.sym=false;KB.lock=false;KB.shift=!el.value;if(sh.classList.contains('calc'))calcShow(false);sh.classList.add('keys');calcFit();kbDraw();
   /* the field being typed in sits clear of the keyboard and of the suggestions above it */
   const lim=$('tx-padw').getBoundingClientRect().top-66,row=el.closest('.frow')||el,r=row.getBoundingClientRect(),topLim=sh.getBoundingClientRect().top+26;
-  if(r.bottom>lim)sh.scrollTop+=r.bottom-lim;else if(r.top<topLim)sh.scrollTop-=topLim-r.top;sugPlace()}
-function kbHide(){const sh=$('sh-tx');if(!sh.classList.contains('keys'))return;sh.classList.remove('keys');KB.el=null;calcFit();sugPlace()}
+  const box=$('tx-scroll');if(r.bottom>lim)box.scrollTop+=r.bottom-lim;else if(r.top<topLim)box.scrollTop-=topLim-r.top;sugPlace()}
+function kbHide(){const sh=$('sh-tx');if(!sh.classList.contains('keys'))return;const y=$('tx-scroll').scrollTop;sh.classList.remove('keys');KB.el=null;calcFit();sh.scrollTop=y;sugPlace()}
 function kbType(k){const el=KB.el;if(!el)return;let a=el.selectionStart,b=el.selectionEnd;if(a==null){a=b=el.value.length}
   if(k==='back'){if(a===b&&a>0)a--;el.setRangeText('',a,b,'end')}
   else{const up=!KB.sym&&(KB.shift||KB.lock),ch=up?k.toUpperCase():k;el.setRangeText(ch,a,b,'end')}
@@ -1734,7 +1788,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 /* ---------- pull a sheet down to close it: from the handle, or from anywhere on it while it is scrolled to its top ---------- */
 (function(){let g=null,eat=0;
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
-    if(!sh||sh.id!==id||id==='sh-ok'||(sh.scrollTop>2&&!target.closest('.grab')))return;
+    const inner=target.closest('#tx-scroll');if(!sh||sh.id!==id||id==='sh-ok'||((sh.scrollTop>2||(inner&&inner.scrollTop>2))&&!target.closest('.grab')))return;
     if(target.closest('input,select,textarea,.chips,#tx-kb'))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
   /* the very first downward movement takes the sheet, before the phone starts its own scrolling and stops listening */
   function move(x,y,ev){if(!g)return;const raw=y-g.y,dx=Math.abs(x-g.x);g.dy=Math.max(0,raw);
@@ -1842,7 +1896,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='90';let updAt=0;
+const APP_V='91';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
