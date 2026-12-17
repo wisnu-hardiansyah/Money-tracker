@@ -956,7 +956,7 @@ function _renderHome(){
       continue}
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
     const hid=S.ghide.has(gname),dots='•••••';
-    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
+    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 22px -12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
     if(S.gcol.has(gname))continue;
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
@@ -997,7 +997,7 @@ function renderLedger(){
   for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const v=fa?r.v:conv(r.v,a.ccy,S.disp);if(v==null){skipped++;continue}if(v>=0)inc+=v;else out-=v}
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
   body.append(h('div',{class:'pad',style:'margin-top:10px'},h('div',{class:'tiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
-    h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(fa?'':' · totals in '+S.disp)+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
+    h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
   if(fa)body.insertBefore(h('div',{class:'pad',style:'margin-top:10px;display:flex;gap:10px;align-items:center'},accMark(fa,'sm'),h('span',{style:'flex:1;min-width:0'},h('div',{style:'font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:fa.name}),h('div',{class:'num',style:'font-size:13px;color:var(--mute)',text:'Balance '+fmt(balances().get(fa.id),fa.ccy)})),fa.inv?h('button',{class:'pill solid',onclick:()=>openPort(fa.id)},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),body.firstChild);
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
@@ -1732,7 +1732,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='77';let updAt=0;
+const APP_V='78';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
