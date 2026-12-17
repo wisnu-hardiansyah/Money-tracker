@@ -1331,7 +1331,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='39';let updAt=0;
+const APP_V='40';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1391,10 +1391,12 @@ function undoTrade(r){const pair=[];for(const m of S.months.values())for(const q
   else{const c=Math.max(0,(tot-(+inv.g||0))/u);if(x){x.c=r6((x.u*x.c+u*c)/(x.u+u));x.u=r6(x.u+u)}else S.hold.push({a:inv.a,s:inv.s,u,c:r6(c)})}
   return inv.a}
 
-let PT=null;
+let PT=null,PS={k:'value',d:-1};try{const j=JSON.parse(localStorage.getItem('mt-psort')||'null');if(j&&['value','gain','name','lots'].includes(j.k)&&(j.d===1||j.d===-1))PS=j}catch(e){}
+const PSORT={value:['Value','Largest first','Smallest first',-1],gain:['Gain','Top gainers first','Top losers first',-1],name:['Name','A to Z','Z to A',1],lots:['Lots','Most first','Fewest first',-1]};
 function openPort(id){PT=id;drawPort();openSheet('sh-port')}
 function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
-  const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>hVal(y)-hVal(x)),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
+  const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
+  const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>{const p=keyf(x),q=keyf(y),c=typeof p==='string'?p.localeCompare(q):p-q;return (PS.d*c)||x.s.localeCompare(y.s)}),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
   let sold=0,div=0;for(const [ym,m] of S.months){if(ym.slice(0,4)!==yr)continue;for(const r of m.rows){if(r.a===a.id&&r.g)sold+=+r.g;if(a.cash&&r.a===a.cash&&!r.x&&!r.j&&r.v>0&&/^divid/i.test(r.p||r.n||''))div+=r.v}}
   const bal=balances().get(a.id),val=a.invSet?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
   const add=(...k)=>body.append(...k.filter(Boolean));
@@ -1409,6 +1411,8 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
     body.append(h('div',{class:'tiles',style:'margin-top:0'},h('div',{},h('span',{text:'Put in, net'}),h('b',{text:fmt(fs.put,a.ccy,{short:true})})),h('div',{},h('span',{text:'Growth in '+yr}),h('b',{class:fs.gy>=0?'pos':'neg',text:fmt(fs.gy,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Last updated'}),h('b',{text:fs.last?new Date(fs.last+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–'}))),
       h('div',{class:'acts',style:'margin-top:14px'},h('button',{class:'btn',onclick:()=>{$('val-amt').value='';$('val-hint').textContent='Now '+fmt(bal,a.ccy,{show:true})+'. The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)}},'Update value')),
       h('p',{class:'hintl',text:'Money you add or take out goes in as a transfer, so it never counts as growth. This account has no list of holdings; use the buttons above if you want one with prices.'}));return}
+  body.append(h('div',{class:'chips',style:'padding:0 0 10px'},Object.keys(PSORT).map(k=>{const o=PSORT[k],on=PS.k===k,first=PS.d===o[3];return h('button',{class:'chip'+(on?' on':''),'aria-label':'Sort by '+o[0]+(on?', now '+(first?o[1]:o[2]):''),onclick:()=>{PS=on?{k,d:-PS.d}:{k,d:o[3]};try{localStorage.setItem('mt-psort',JSON.stringify(PS))}catch(e){}tick();drawPort()}},k==='lots'&&lot===1?'Units':o[0],on?ico(PS.d<0?'arrow-down':'arrow-up'):null)})),
+    h('p',{class:'hintl',style:'margin:-4px 2px 8px',text:'Sorted by '+PSORT[PS.k][0].toLowerCase()+': '+(PS.d===PSORT[PS.k][3]?PSORT[PS.k][1]:PSORT[PS.k][2]).toLowerCase()+'. Tap again to reverse.'}));
   const card=h('div',{class:'card',style:'margin:0'}),nf=v=>v.toLocaleString('en-GB',{maximumFractionDigits:a.ccy==='IDR'?0:2});
   for(const x of list){const p=pxOf(x.s),v=hVal(x),g=v-x.u*x.c,gp=x.c>0?g/(x.u*x.c)*100:0,lots=r6(x.u/lot);
     card.append(h('button',{class:'row',onclick:()=>openHold(a.id,x)},h('span',{class:'mk tk',style:'--c:var(--'+(p==null?'mute':g>=0?'pos':'neg')+')'},x.s.slice(0,4)),
