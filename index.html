@@ -365,9 +365,9 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="frow" id="tx-to-w"><span id="tx-to-mk"></span><span class="fl">To</span><select id="tx-to"></select><i class="ph ph-caret-up-down"></i></label>
     <label class="frow" id="tx-toamt-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph-fill ph-arrows-left-right"></i></span><span class="fl" id="tx-toamt-l">Amount received</span><input id="tx-toamt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     <label class="frow"><span class="mk sm" style="--c:#4254C5"><i class="ph-fill ph-calendar-blank"></i></span><span class="fl">Date</span><input id="tx-date" type="date"></label>
-    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
     <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" list="cat-list" autocomplete="off" placeholder="None"></label>
     <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" autocomplete="off" placeholder="Who or what"></label>
+    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
     <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" autocomplete="off" placeholder="Optional"></label>
   </div>
   <datalist id="cat-list"></datalist>
@@ -1111,7 +1111,11 @@ function sugFor(kind,q){q=q.trim().toLowerCase();const list=sugIndex()[kind==='d
     const word=i===0||/[^a-z0-9]/.test(t[i-1]);out.push([(i===0?4:word?2:0)+(o.last.slice(0,10)>recent?1:0),o])}
   out.sort((x,y)=>y[0]-x[0]||(q?y[1].cnt-x[1].cnt:0)||y[1].last.localeCompare(x[1].last));return out.slice(0,8).map(x=>x[1])}
 let sugKind=null,sugHideT=0;
-function sugPlace(){const b=$('sug'),vv=window.visualViewport;b.style.bottom=(vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0)+'px'}
+function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;b.style.bottom=kb+'px';
+  /* while the keyboard is up, the open tray sits on top of it and shrinks to the space that is left */
+  for(const sh of document.querySelectorAll('.sheet')){const top=openSheets.length&&sh.id===openSheets[openSheets.length-1]&&kb>60;
+    if(top){sh.style.bottom=kb+'px';sh.style.maxHeight=Math.max(220,vv.height-12)+'px';sh.style.paddingBottom='14px'}else if(sh.style.bottom){sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom=''}}
+  if(kb>60&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.sheet')&&document.activeElement.id!=='tx-amt'){try{document.activeElement.scrollIntoView({block:'center'})}catch(e){}}}
 function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX.row.s)||TX.type==='xfer'){b.classList.remove('on');return}
   const el=$(sugKind==='desc'?'tx-desc':'tx-payee'),items=sugFor(sugKind,el.value);clear(b);if(!items.length){b.classList.remove('on');return}
   for(const o of items){const m=catMeta(o.c||''),sub=sugKind==='desc'?[o.p,o.c].filter(Boolean).join(' · '):o.c;
@@ -1135,7 +1139,7 @@ function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
   fillAccSel($('tx-acc'),r?r.a:(S.facc||S.accounts[0].id));fillAccSel($('tx-to'),(S.accounts.find(a=>a.id!==$('tx-acc').value)||S.accounts[0]).id);
   $('tx-amt').value=r?String(Math.abs(r.v)):'';$('tx-toamt').value='';$('tx-date').value=r?r.d:today();
   $('tx-cat').value=r&&r.c||'';$('tx-desc').value=r&&r.n||'';$('tx-payee').value=r&&r.p||'';$('tx-memo').value=r&&r.m||'';
-  txLayout();openSheet('sh-tx');if(!r)setTimeout(()=>{try{$('tx-amt').focus()}catch(e){}},350)}
+  txLayout();openSheet('sh-tx');if(!r){try{$('tx-amt').focus({preventScroll:true})}catch(e){}}}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
 $('tx-acc').addEventListener('change',txLayout);$('tx-to').addEventListener('change',txLayout);
 $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
@@ -1522,7 +1526,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='61';let updAt=0;
+const APP_V='62';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
