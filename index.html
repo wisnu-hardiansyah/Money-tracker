@@ -105,7 +105,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #home-body .sec.gdrop{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 #home-body .row.merge{background:color-mix(in srgb,var(--accent) 26%,var(--card))}
 #home-body .row.merge .mk{animation:none;transform:scale(1.2);transition:transform .18s}
-#home-body.arr-g .card,#home-body.arr-g .note,#home-body.arr-g>.pad,#home-body.arr-g .sec:not([data-grp]){display:none}
+#home-body.arr-g .card,#home-body.arr-g .note,#home-body.arr-g>.npad,#home-body.arr-g .sec:not([data-grp]){display:none}
 #home-body.arr-g .sec{background:var(--card);border-radius:16px;padding:17px 16px;margin:8px 12px;align-items:center}
 #home-body.arr-g .sec h2{color:var(--ink)}
 #home-body.arr-g .dropgap{margin:8px 12px;border-radius:16px}
@@ -178,7 +178,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #cur-pop button.on{background:color-mix(in srgb,var(--hero2) 16%,transparent)}#cur-pop button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 /* the app's own letter keyboard: same panel, same height and same keys as the number pad */
 #tx-kb{display:none;height:237px;flex-direction:column;gap:7px;touch-action:none;-webkit-user-select:none;user-select:none}
-.sheet.keys #tx-kb{display:flex}.sheet.keys .pad,.sheet.keys .paddots{display:none!important}
+.sheet.keys #tx-kb{display:flex}.sheet.keys .npad,.sheet.keys .paddots{display:none!important}
 #tx-kb .kr{flex:1;display:flex;gap:5px;justify-content:center}
 #tx-kb button{flex:1 1 0;min-width:0;border-radius:12px;background:color-mix(in srgb,var(--card) 80%,transparent);font:500 19px var(--fb);color:var(--ink);display:grid;place-items:center;transition:background .1s,transform .08s}
 #tx-kb button.fn{flex:1.55 1 0;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent));color:color-mix(in srgb,var(--hero) 60%,var(--ink))}
@@ -224,21 +224,21 @@ textarea.field{height:auto;padding:10px 12px}
 .txamt b.zero{color:rgba(var(--hov),.34)}.txamt.off b{opacity:.75}
 .sheet.calc .txamt b::after{content:'';display:inline-block;width:2px;height:.82em;margin-left:3px;vertical-align:-.08em;border-radius:1px;background:var(--accent,currentColor);animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.pad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:5px}
-.sheet.calc .pad{display:grid;touch-action:pan-y}
+.npad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:5px}
+.sheet.calc .npad{display:grid;touch-action:pan-y}
 /* the pad floats over the details as a frosted panel: what is under it shows through, and the tray scrolls up to reach it */
 #tx-padw{display:none}#sh-tx.calc,#sh-tx.keys{padding-bottom:0}.sheet.calc #tx-padw,.sheet.keys #tx-padw{display:block;position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
-.sheet.calc .pad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .pad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .pad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
+.sheet.calc .npad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .npad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .npad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
 /* the plain number pad: the same keys without the sums */
-.pad.num{grid-template-columns:repeat(4,1fr)}.pad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
-.pad.flip{animation:padflip .22s cubic-bezier(.2,.8,.2,1)}@keyframes padflip{from{opacity:.2;transform:translateX(var(--fx,18px))}}
+.npad.num{grid-template-columns:repeat(4,1fr)}.npad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
+.npad.flip{animation:padflip .22s cubic-bezier(.2,.8,.2,1)}@keyframes padflip{from{opacity:.2;transform:translateX(var(--fx,18px))}}
 .paddots{display:none;justify-content:center;gap:5px;height:10px;align-items:flex-end}.sheet.calc .paddots{display:flex}.paddots i{width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.3;transition:opacity .2s}.paddots i.on{opacity:.9}
 
-.pad button{border-radius:18px;background:var(--card);font:600 23px var(--fd);color:var(--ink);touch-action:pan-y;transition:transform .08s,background .12s;-webkit-user-select:none;user-select:none}
-.pad button:active{transform:scale(.94);background:color-mix(in srgb,var(--ink) 10%,var(--card))}
-.pad button.op{background:color-mix(in srgb,var(--hero2) 14%,var(--card));color:color-mix(in srgb,var(--hero) 60%,var(--ink));font-size:25px}
-.pad button[data-k="000"]{font-size:19px}
-.pad button.go{grid-row:span 2;background:color-mix(in srgb,var(--hero2) 30%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 22%,transparent);color:color-mix(in srgb,var(--hero) 62%,var(--ink));font-size:26px}
+.npad button{border-radius:18px;background:var(--card);font:600 23px var(--fd);color:var(--ink);touch-action:pan-y;transition:transform .08s,background .12s;-webkit-user-select:none;user-select:none}
+.npad button:active{transform:scale(.94);background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.npad button.op{background:color-mix(in srgb,var(--hero2) 14%,var(--card));color:color-mix(in srgb,var(--hero) 60%,var(--ink));font-size:25px}
+.npad button[data-k="000"]{font-size:19px}
+.npad button.go{grid-row:span 2;background:color-mix(in srgb,var(--hero2) 30%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 22%,transparent);color:color-mix(in srgb,var(--hero) 62%,var(--ink));font-size:26px}
 .txamt input:disabled{opacity:.75;-webkit-text-fill-color:var(--hero-ink)}
 .txsub{margin:2px 4px 0;font-size:12.5px;opacity:.7;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frm{margin:0}
@@ -379,8 +379,8 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 #tx-amt{height:64px;font:700 30px var(--fd);text-align:right;border-radius:18px}
 .acts{display:flex;gap:10px;margin-top:18px}
 .btn{flex:1;height:50px;border-radius:25px;background:color-mix(in srgb,var(--hero2) 24%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 20%,transparent);color:color-mix(in srgb,var(--hero) 62%,var(--ink));font-weight:600;font-size:16px;transition:transform .12s}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost):not(.del),:root:not([data-theme="light"]) .pad button.go{color:var(--ink);background:color-mix(in srgb,var(--hero2) 55%,var(--card))}}
-:root[data-theme="dark"] .btn:not(.ghost):not(.del),:root[data-theme="dark"] .pad button.go{color:var(--ink);background:color-mix(in srgb,var(--hero2) 55%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost):not(.del),:root:not([data-theme="light"]) .npad button.go{color:var(--ink);background:color-mix(in srgb,var(--hero2) 55%,var(--card))}}
+:root[data-theme="dark"] .btn:not(.ghost):not(.del),:root[data-theme="dark"] .npad button.go{color:var(--ink);background:color-mix(in srgb,var(--hero2) 55%,var(--card))}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--card);color:var(--ink);box-shadow:none}
 .btn.del{flex:none;width:50px;background:var(--card);color:var(--neg);font-size:20px;box-shadow:none}
@@ -425,7 +425,7 @@ table.rec th{color:var(--mute);font-weight:600}
   </div>
   <div id="tx-padw"><div class="paddots" id="tx-dots" aria-hidden="true"><i></i><i></i></div>
   <div id="tx-kb" aria-label="Keyboard"></div>
-  <div id="tx-pad" class="pad" aria-label="Number pad. Swipe sideways for the calculator">
+  <div id="tx-pad" class="npad" aria-label="Number pad. Swipe sideways for the calculator">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="/" class="op">÷</button><button data-k="back" class="op" aria-label="Delete"><i class="ph ph-backspace"></i></button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="*" class="op">×</button><button data-k="clear" class="op">C</button>
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button><button data-k="done" class="go" id="tx-go" aria-label="Done"><i class="ph-bold ph-check"></i></button>
@@ -859,7 +859,7 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
-  const [pt,pb,pl,pr]=o.pad||[8,6,2,9],X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
+  const [pt,pb,pl,pr]=o.npad||[8,6,2,9],X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
   const st=(el,css)=>{el.style.cssText=css;return el},defs=SVG('defs',{});
   const rg=SVG('radialGradient',{id:id+'r',cx:.5,cy:.45,r:.62});[[0,1],[.55,.9],[1,0]].forEach(([f,a])=>rg.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
   const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H});mk.append(SVG('rect',{x:0,y:0,width:W,height:H,fill:'url(#'+id+'r)'}));
@@ -871,7 +871,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   if(o.grid)svg.append(grid);
   const d=smoothD(pts),last=pts[pts.length-1],body=SVG('g',{});
   const halo=st(SVG('circle',{cx:last[0],cy:last[1],r:7.5}),'fill:'+o.line+';opacity:.22'),dot=st(SVG('circle',{cx:last[0],cy:last[1],r:3.4}),'fill:'+o.line);
-  body.append(SVG('path',{d:d+(o.pad?' L'+W+' '+last[1].toFixed(1)+' L'+W+' '+H:' L'+last[0].toFixed(1)+' '+H)+' L'+pts[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
+  body.append(SVG('path',{d:d+(o.npad?' L'+W+' '+last[1].toFixed(1)+' L'+W+' '+H:' L'+last[0].toFixed(1)+' '+H)+' L'+pts[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
     st(SVG('path',{d,fill:'none','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}),'stroke:'+o.line));
   if(o.fade){/* the line and its fill fade out toward the left edge and the bottom; markers and labels stay crisp */
     const gx=SVG('linearGradient',{id:id+'fx',x1:0,x2:1,y1:0,y2:0});[[0,0],[.16,1],[1,1]].forEach(([f,a])=>gx.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
@@ -956,7 +956,7 @@ function _renderHome(){
       continue}
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
     const hid=S.ghide.has(gname),dots='•••••';
-    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'}),hid?h('i',{class:'ph ph-eye-slash'}):null),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
+    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
     if(S.gcol.has(gname))continue;
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
@@ -1732,7 +1732,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='76';let updAt=0;
+const APP_V='77';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
