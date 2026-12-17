@@ -170,7 +170,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-big{width:fit-content;max-width:100%}
 .hero .hs{transform:translate3d(var(--hx,0px),0,0);opacity:var(--ho,1)}.hero.glide .hs{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #hero-name{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;opacity:0;transition:opacity .6s}#hero-dots.wake{opacity:1;transition:opacity .2s}#hero-dots:empty{display:none}
+#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;visibility:hidden}#hero-dots.wake{visibility:visible;animation:dotsfade 2.4s linear forwards}@keyframes dotsfade{0%{opacity:0}6%{opacity:1}78%{opacity:1}100%{opacity:0}}
 #hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #cur-pop.on{transform:none;opacity:1}
@@ -1494,8 +1494,9 @@ function hcName(c){if(c==='nw')return 'Net worth';if(c==='inv')return 'Investmen
 function hcVal(c){if(c==='nw')return netWorth();let t=0;const b=balances();for(const a of S.accounts){if(!hcIn(a,c))continue;const v=conv(b.get(a.id),a.ccy,S.disp);if(v!=null)t+=v}return t}
 function hcFlow(c,days){const end=today(),start=dayAgo(days);let i=0,o=0;for(const [ym,m] of S.months){if(ym<start.slice(0,7))continue;for(const r of m.rows){if(r.d<=start||r.d>end||r.j)continue;const a=accById(r.a);if(!a||!hcIn(a,c))continue;const v=conv(r.v,a.ccy,S.disp);if(v==null)continue;if(v>0)i+=v;else o-=v}}return [i,o]}
 /* the dots show while the header is being used and fade away a moment after */
-let dotsT=0,lastDots='';function dotsWake(){const d=$('hero-dots');d.classList.add('wake');d.style.opacity='1';clearTimeout(dotsT);dotsT=setTimeout(()=>{d.classList.remove('wake');d.style.opacity='0'},2200)}
-function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
+/* they are drawn only while awake and taken off the page again afterwards, so nothing is left to linger */
+let dotsT=0,lastDots='',dotsOn=false;function dotsWake(){const d=$('hero-dots');dotsOn=true;hcDots();d.classList.remove('wake');void d.offsetWidth;d.classList.add('wake');clearTimeout(dotsT);dotsT=setTimeout(()=>{dotsOn=false;d.classList.remove('wake');clear(d)},2400)}
+function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(!dotsOn||l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
 function dailyNw(sc){sc=sc||'nw';const key='dnw'+S.disp+S.span+sc;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
   else{mark=dayAgo(S.span-1);from=dayAgo(Math.round(S.span*(S.span>200?1.22:1.4)))}
@@ -1735,7 +1736,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='80';let updAt=0;
+const APP_V='81';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
