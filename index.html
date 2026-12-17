@@ -60,7 +60,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .view.rise{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pad{padding:0 16px}
-.h1{font:700 26px/1.1 var(--fd);letter-spacing:-.02em;margin:0;padding:calc(18px + env(safe-area-inset-top)) 16px 12px;text-wrap:balance}
+/* page titles sit exactly where the name sits on Home: same type, same left edge, same height from the top, so nothing shifts when the pages slide */
+.h1{font:700 26px/1.1 var(--fd);letter-spacing:-.02em;margin:0;padding:calc(35px + env(safe-area-inset-top)) 16px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 16px 8px}
 .sec h2{font:600 13px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
 .sec .sub{font-size:13px;color:var(--mute)}
@@ -164,6 +165,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .tiles{display:flex;gap:8px;margin-top:12px}
 .tiles div{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;min-width:0}
 .tiles span{display:block;font-size:12px;color:var(--mute)}
+/* the In, Out and Net tiles of Activity, on the header's surface */
+.htiles div{border-radius:18px;padding:11px 13px;color:var(--hero-ink);background:linear-gradient(180deg,rgba(255,255,255,var(--sheen)),rgba(255,255,255,var(--lift)) 46%),radial-gradient(120% 90% at 85% 0%,var(--hbg2),var(--hbg1) 62%);box-shadow:0 8px 20px rgba(10,30,25,.08),var(--hedge)}
+.htiles span{color:var(--hero-ink);opacity:.66}.htiles b{color:var(--hero-ink)}.htiles b.pos{color:var(--hin)}.htiles b.neg{color:var(--hout)}
 .tiles b{display:block;font:600 15px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sumhero{padding-bottom:0;margin-top:10px}.sumhero .big{font:700 31px/38px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:14px;white-space:nowrap}
 .sumhero .lbl{font-size:13px;opacity:.8;margin-top:1px}.sumhero .hchips{margin-top:11px;flex-wrap:wrap}.sumhero .hchip.kept i{background:rgba(var(--hov),.16);color:var(--hero-ink)}
@@ -1117,7 +1121,7 @@ function renderLedger(){
   let inc=0,out=0,skipped=0;const cc=fa?fa.ccy:S.disp;
   for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const v=fa?r.v:conv(r.v,a.ccy,S.disp);if(v==null){skipped++;continue}if(v>=0)inc+=v;else out-=v}
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
-  body.append(h('div',{class:'pad',style:'margin-top:10px'},h('div',{class:'tiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
+  body.append(h('div',{class:'pad',style:'margin-top:10px;padding:0 12px'},h('div',{class:'tiles htiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
     h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
   if(fa)body.insertBefore(h('div',{class:'pad',style:'margin-top:10px;display:flex;gap:10px;align-items:center'},accMark(fa,'sm'),h('span',{style:'flex:1;min-width:0'},h('div',{style:'font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:fa.name}),h('div',{class:'num',style:'font-size:13px;color:var(--mute)',text:'Balance '+fmt(balances().get(fa.id),fa.ccy)})),fa.inv?h('button',{class:'pill solid',onclick:()=>openPort(fa.id)},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),body.firstChild);
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
@@ -2118,7 +2122,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='106';let updAt=0;
+const APP_V='107';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
