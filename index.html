@@ -164,6 +164,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .tiles div{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;min-width:0}
 .tiles span{display:block;font-size:12px;color:var(--mute)}
 .tiles b{display:block;font:600 15px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumhero{padding-bottom:0;margin-top:10px}.sumhero .big{font:700 31px/38px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:14px;white-space:nowrap}
+.sumhero .lbl{font-size:13px;opacity:.8;margin-top:1px}.sumhero .hchips{margin-top:11px;flex-wrap:wrap}.sumhero .hchip.kept i{background:rgba(var(--hov),.16);color:var(--hero-ink)}
+.sumhero svg{display:block;width:calc(100% + 28px);height:112px;margin:6px -14px 0;opacity:.95}.sumhero svg text{font:600 11.5px var(--fb);fill:var(--hline);font-variant-numeric:tabular-nums}
+#sum-top{animation:rise .34s cubic-bezier(.2,.8,.2,1)}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
@@ -477,7 +481,7 @@ table.rec th{color:var(--mute);font-weight:600}
 
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
   <div class="grab"></div><h3>Summary</h3>
-  <div class="types" id="sum-seg"></div>
+  <div class="txhero sumhero"><div class="types" id="sum-seg"></div><div id="sum-top"></div></div>
   <div id="sum-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sum-more">Full insights</button></div>
 </div>
@@ -1641,12 +1645,16 @@ const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,span
 function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}}));
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
-  const box=h('div',{class:'card in',style:'margin-top:12px'},h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',{class:'num '+(o.nw>=0?'pos':'neg'),style:'font-size:26px;font-weight:700;white-space:nowrap;letter-spacing:-.02em',text:fmt(o.nw,S.disp,{plus:true})}),h('span',{style:'font-size:13px;color:var(--mute)',text:(pct==null?'':(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'% · ')+'net worth, '+(mo?'this month so far':'last '+per)})));
+  /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
+  const box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
+  box.append(h('div',{class:'big',text:fmt(o.nw,S.disp,{plus:true})}),h('div',{class:'lbl',text:'Net worth, '+(mo?'this month so far':'last '+per)}));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
-  const kept=o.inc-o.out;
-  body.append(box,h('div',{class:'tiles'},h('div',{},h('span',{text:'In'}),h('b',{text:sh(o.inc)})),h('div',{},h('span',{text:'Out'}),h('b',{text:sh(o.out)})),h('div',{},h('span',{text:'Kept'}),h('b',{class:kept>=0?'pos':'neg',text:sh(kept)}))));
-  chart(sumSvg,vals,76,{line:o.nw>=0?'var(--pos)':'var(--neg)',grid:'var(--line)',t0:S.sumT0,dur:700});
+  const kept=o.inc-o.out,chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
+  box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
+  /* the very same series the header draws, so the two lines agree */
+  {const dn=dailyNw('nw'),few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
+    chart(sumSvg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
   if(o.inc>0&&kept>0)good.push(['piggy-bank','pine','You kept '+Math.round(kept/o.inc*100)+'% of what came in.']);
@@ -1896,7 +1904,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='91';let updAt=0;
+const APP_V='92';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
