@@ -170,7 +170,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-big{width:fit-content;max-width:100%}
 .hero .hs{transform:translate3d(var(--hx,0px),0,0);opacity:var(--ho,1)}.hero.glide .hs{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #hero-name{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px}#hero-dots:empty{display:none}
+#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;opacity:0;transition:opacity .6s}#hero-dots.wake{opacity:1;transition:opacity .2s}#hero-dots:empty{display:none}
 #hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #cur-pop.on{transform:none;opacity:1}
@@ -356,6 +356,9 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 .sheet .grab{position:relative}
 .sheet .grab::after{content:'';position:absolute;left:-60px;right:-60px;top:-14px;bottom:-22px}
 .sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+/* in the transaction tray the handle stays at the top while the details scroll under it */
+#sh-tx .grab{position:sticky;top:0;z-index:4;background:none}
+#sh-tx .grab::before{content:'';position:absolute;left:-200px;right:-200px;top:-12px;bottom:-9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='5'%3E%3Crect width='38' height='5' rx='2.5' fill='%23808a85' fill-opacity='.6'/%3E%3C/svg%3E") center 12px/38px 5px no-repeat,linear-gradient(var(--bg) 55%,transparent);pointer-events:none}
 .sheet h3{font:700 20px var(--fd);margin:0 0 12px;letter-spacing:-.01em}
 .sheet label{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin:12px 2px 5px}
 .two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
@@ -1125,7 +1128,7 @@ function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a
 function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
     if(on&&!was&&!s.style.transform){s.classList.remove('rise');void s.offsetWidth;s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
-  markDock(name);
+  markDock(name);if(name==='home'&&lastDots!==name)dotsWake();lastDots=name;
   ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore,port:drawPort})[name]();
   const dl=clear($('cat-list'));for(const c of allCats())dl.append(h('option',{value:c}));
   if(GV&&openSheets.includes('sh-gv'))drawGV()}
@@ -1150,7 +1153,7 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   const a=accById($('tx-acc').value),b=accById($('tx-to').value),cross=x&&!edit&&a&&b&&a.ccy!==b.ccy;
   const mk=(id,m)=>{const o=$(id);clear(o);o.style.display='contents';o.append(m)};if(a)mk('tx-acc-mk',accMark(a,'sm'));if(b)mk('tx-to-mk',accMark(b,'sm'));txCatMk();
   $('tx-ccy').textContent=a?(SYM[a.ccy]||a.ccy+' ').trim():'';
-  $('tx-sub').textContent=a?(edit&&TX.row.x?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':(TX.type==='exp'?'Spent from ':'Received in ')+a.name+' · balance '+fmt(balances().get(a.id),a.ccy)):'';
+  $('tx-sub').textContent=a?(edit&&TX.row.x?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
   const note=$('tx-note');note.style.display=edit&&(TX.row.x||TX.row.j)?'':'none';
@@ -1445,6 +1448,8 @@ function hcards(){const l=['nw'];if(S.accounts.some(a=>a.inv))l.push('inv');for(
 function hcName(c){if(c==='nw')return 'Net worth';if(c==='inv')return 'Investments';const a=accById(c.slice(4));return a?a.name:'Account'}
 function hcVal(c){if(c==='nw')return netWorth();let t=0;const b=balances();for(const a of S.accounts){if(!hcIn(a,c))continue;const v=conv(b.get(a.id),a.ccy,S.disp);if(v!=null)t+=v}return t}
 function hcFlow(c,days){const end=today(),start=dayAgo(days);let i=0,o=0;for(const [ym,m] of S.months){if(ym<start.slice(0,7))continue;for(const r of m.rows){if(r.d<=start||r.d>end||r.j)continue;const a=accById(r.a);if(!a||!hcIn(a,c))continue;const v=conv(r.v,a.ccy,S.disp);if(v==null)continue;if(v>0)i+=v;else o-=v}}return [i,o]}
+/* the dots show while the header is being used and fade away a moment after */
+let dotsT=0,lastDots='';function dotsWake(){const d=$('hero-dots');d.classList.add('wake');clearTimeout(dotsT);dotsT=setTimeout(()=>d.classList.remove('wake'),2600)}
 function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
 function dailyNw(sc){sc=sc||'nw';const key='dnw'+S.disp+S.span+sc;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
@@ -1492,17 +1497,28 @@ document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest
   if(c==='nw'){openSummary();return}const a=c==='inv'?S.accounts.filter(x=>x.inv).sort((x,y)=>(conv(balances().get(y.id),y.ccy,'IDR')||0)-(conv(balances().get(x.id),x.ccy,'IDR')||0))[0]:accById(c.slice(4));
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
-(function(){const hero=document.querySelector('.hero');let g=null;
-  const set=(x,o)=>{hero.style.setProperty('--hx',x.toFixed(1)+'px');hero.style.setProperty('--ho',String(o))};
-  hero.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||!S.accounts.length||e.target.closest('button'))return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0}},{passive:true});
-  hero.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
-    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;const l=hcards();g.l=l;g.i=Math.max(0,l.indexOf(S.hcard||'nw'));g.on=true;g.x=e.touches[0].clientX;hero.classList.remove('glide');return}
+/* the header cards move like a stack of widgets: the whole card, with its currency and gear, slides and turns away while the next one turns in beside it */
+(function(){const hero=document.querySelector('.hero');let g=null,busy=false;
+  function place(dx){const p=Math.min(1,Math.abs(dx)/g.W);
+    g.ghost.style.transform='perspective(900px) translate3d('+dx.toFixed(1)+'px,0,0) rotateY('+(g.dir*p*18).toFixed(2)+'deg) scale('+(1-.1*p).toFixed(3)+')';g.ghost.style.opacity=String(1-.7*p);
+    hero.style.transform='perspective(900px) translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0) rotateY('+(-g.dir*(1-p)*18).toFixed(2)+'deg) scale('+(.9+.1*p).toFixed(3)+')';hero.style.opacity=String(.3+.7*p)}
+  function begin(dx){const l=hcards(),i=Math.max(0,l.indexOf(S.hcard||'nw')),dir=dx<0?1:-1,to=l[i+dir];g.on=true;g.dir=dir;g.from=l[i];g.to=to||null;hero.style.transition='none';
+    if(!to)return;const r=hero.getBoundingClientRect(),gh=hero.cloneNode(true);g.W=r.width+14;
+    gh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:2;pointer-events:none;will-change:transform,opacity';hero.after(gh);g.ghost=gh;
+    S.hcard=to;heroShown=null;S.drawT0=performance.now()-9000;hero.style.willChange='transform,opacity';renderHome();place(0)}
+  hero.addEventListener('touchstart',e=>{dotsWake();g=null;if(busy||e.touches.length!==1||!S.accounts.length||e.target.closest('button'))return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0}},{passive:true});
+  hero.addEventListener('touchmove',e=>{if(!g)return;let dx=e.touches[0].clientX-g.x;const dy=e.touches[0].clientY-g.y;
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;g.x=e.touches[0].clientX;begin(dx);dx=0}
     if(e.cancelable)e.preventDefault();g.px=g.lx;g.pt=g.lt;g.lx=e.touches[0].clientX;g.lt=performance.now();
-    const to=g.i+(dx<0?1:-1),edge=to<0||to>=g.l.length;g.dx=dx;g.edge=edge;const m=edge?dx*.22:dx*.7;set(m,edge?1:Math.max(.15,1-Math.abs(dx)/200))},{passive:false});
-  const end=()=>{if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();hero.classList.add('glide');
-    const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=!s0.edge&&(Math.abs(s0.dx)>56||(Math.abs(s0.dx)>18&&v>.35));
-    if(!yes){set(0,1);return}const dir=s0.dx<0?1:-1;set(-dir*110,0);tick();
-    setTimeout(()=>{S.hcard=s0.l[s0.i+dir];try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}hero.classList.remove('glide');set(dir*70,0);S.drawT0=performance.now()+60;renderHome();void hero.offsetWidth;hero.classList.add('glide');set(0,1)},150)};
+    if(!g.to){const m=dx*.2;hero.style.transform='perspective(900px) translate3d('+m.toFixed(1)+'px,0,0) rotateY('+(-m/6).toFixed(2)+'deg)';g.dx=dx;return}
+    if(dx*g.dir>0)dx=0;g.dx=dx;place(dx)},{passive:false});
+  const end=()=>{if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
+    if(!s0.to){hero.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';hero.style.transform='';setTimeout(()=>{hero.style.transition=''},320);return}
+    busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.28||(Math.abs(s0.dx)>18&&v>.35),ms=300,tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1),opacity '+ms+'ms';
+    hero.style.transition=tr;s0.ghost.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes)tick();
+    setTimeout(()=>{s0.ghost.remove();hero.style.transition='';hero.style.transform='';hero.style.opacity='';hero.style.willChange='';
+      if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;S.drawT0=performance.now()-9000;renderHome()}
+      dotsWake();busy=false},ms+20)};
   hero.addEventListener('touchend',end);hero.addEventListener('touchcancel',end)})();
 $('sum-more').addEventListener('click',()=>{closeSheet();go('insights')});
 
@@ -1600,7 +1616,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 /* ---------- pull a sheet down to close it: from the handle, or from anywhere on it while it is scrolled to its top ---------- */
 (function(){let g=null,eat=0;
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
-    if(!sh||sh.id!==id||id==='sh-ok'||sh.scrollTop>2)return;
+    if(!sh||sh.id!==id||id==='sh-ok'||(sh.scrollTop>2&&!target.closest('.grab')))return;
     if(target.closest('input,select,textarea,.chips'))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
   /* the very first downward movement takes the sheet, before the phone starts its own scrolling and stops listening */
   function move(x,y,ev){if(!g)return;const raw=y-g.y,dx=Math.abs(x-g.x);g.dy=Math.max(0,raw);
@@ -1674,7 +1690,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='73';let updAt=0;
+const APP_V='75';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
