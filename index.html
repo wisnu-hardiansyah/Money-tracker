@@ -316,7 +316,9 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 .gvname{flex:1;min-width:0;border:0;background:none;font:700 23px var(--fd);letter-spacing:-.01em;padding:4px 0;border-bottom:1.5px solid transparent;border-radius:0;outline:none;color:var(--ink)}
 .gvname:focus{border-bottom-color:var(--accent)}
 .gvname[readonly]{pointer-events:none}
-.addc{width:48px;height:48px;border-radius:50%;background:linear-gradient(140deg,color-mix(in srgb,var(--hero2) 82%,#fff),var(--hero2) 55%,var(--hero));color:#F3F6EF;box-shadow:inset 0 1px 0 rgba(255,255,255,.28);font-size:22px;display:grid;place-items:center;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.addc{width:46px;height:38px;border-radius:19px;background:color-mix(in srgb,var(--hero2) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 14%,transparent);color:color-mix(in srgb,var(--hero) 55%,var(--ink));font-size:19px;display:grid;place-items:center;transition:transform .14s cubic-bezier(.3,1.6,.5,1),background .2s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .addc{color:var(--ink);background:color-mix(in srgb,var(--hero2) 40%,transparent)}}
+:root[data-theme="dark"] .addc{color:var(--ink);background:color-mix(in srgb,var(--hero2) 40%,transparent)}
 .addc:active{transform:scale(.88)}
 .sheet .grab{position:relative}
 .sheet .grab::after{content:'';position:absolute;left:-60px;right:-60px;top:-14px;bottom:-22px}
@@ -679,7 +681,10 @@ async function loadAll(){
   S.hold=hd.exists?(hd.data().list||[]).filter(x=>x&&typeof x.a==='string'&&okSym(x.s)&&+x.u>0&&+x.c>=0).map(x=>({a:x.a,s:x.s,u:+x.u,c:+x.c})):[];
   S.sym={};if(syd.exists){const M=syd.data().m||{};for(const k in M)if(okSym(k)&&M[k]&&typeof M[k]==='object')S.sym[k]=M[k]}
   S.px={};S.pxAt='';if(pxd.exists){const P=pxd.data().p||{};for(const k in P)if(okSym(k)&&P[k]&&+P[k].p>0)S.px[k]={p:+P[k].p,at:String(P[k].at||'').slice(0,10),m:P[k].m?1:0};S.pxAt=String(pxd.data().at||'')}
-  if(pf.exists&&THEMES.hasOwnProperty(pf.data().theme))S.theme=pf.data().theme;
+  /* the theme is kept in two places; the copy written at the moment of the tap wins, and the other is brought into line */
+  {let ls=null;try{ls=localStorage.getItem('mt-theme')}catch(e){}const dbT=pf.exists&&THEMES.hasOwnProperty(pf.data().theme)?pf.data().theme:null;
+    if(ls&&THEMES.hasOwnProperty(ls)){S.theme=ls;if(dbT!==ls)db.doc('meta/prefs').set({theme:ls,disp:pf.exists&&Array.isArray(pf.data().disp)?pf.data().disp:[]}).catch(()=>{})}
+    else if(dbT){S.theme=dbT;try{localStorage.setItem('mt-theme',dbT)}catch(e){}}}
   if(pf.exists&&Array.isArray(pf.data().disp))S.dispList=pf.data().disp.filter(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c)).slice(0,2);
   S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];S.ghide=new Set(gs.exists?(gs.data().hide||[]).filter(x=>typeof x==='string'):[]);S.gcol=new Set(gs.exists?(gs.data().col||[]).filter(x=>typeof x==='string'):[]);
   S.accounts=as.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));
@@ -750,6 +755,7 @@ function themeCols(t){let c=THEMES[t];if(c==='auto')c=ADAPT[adaptKey()];return c
 async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.clientX:innerWidth/2,y=ev&&ev.clientY?ev.clientY:innerHeight/2;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=()=>{S.theme=t;render()};
   try{localStorage.setItem('mt-theme',t)}catch(e){}tick();
+  if(S.db)S.db.doc('meta/prefs').set({theme:t,disp:S.dispList||[]}).catch(()=>{});
   if(calm)go();
   else{const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),col=themeCols(t)[1];
     /* a soft ring in the new colour spreads from the fingertip, and the new theme is revealed inside it */
@@ -805,6 +811,10 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
     const gy=SVG('linearGradient',{id:id+'fy',x1:0,x2:0,y1:0,y2:1});[[0,1],[.66,1],[1,0]].forEach(([f,a])=>gy.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
     const mx=SVG('mask',{id:id+'mx',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20}),my=SVG('mask',{id:id+'my',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20});
     mx.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fx)'}));my.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fy)'}));defs.append(gx,gy,mx,my);
+    /* the fill also thins out toward the right edge; the line itself stays solid there */
+    const gr=SVG('linearGradient',{id:id+'fr',x1:0,x2:1,y1:0,y2:0});[[0,1],[.7,1],[1,0]].forEach(([f,a])=>gr.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
+    const mr=SVG('mask',{id:id+'mr',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20});mr.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fr)'}));defs.append(gr,mr);
+    if(body.firstChild)body.firstChild.setAttribute('mask','url(#'+id+'mr)');
     const w1=SVG('g',{mask:'url(#'+id+'mx)'}),w2=SVG('g',{mask:'url(#'+id+'my)'});w1.append(body);w2.append(w1);svg.append(w2,halo,dot)}
   else svg.append(body,halo,dot);
   const extra=SVG('g',{});svg.append(extra);
@@ -881,12 +891,9 @@ function _renderHome(){
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(!hid&&bal.get(a.id)<0?' neg':''),text:hid?dots:fmt(bal.get(a.id),a.ccy)})))))}
-  if(S.accounts.length>1)body.append(h('p',{class:'note',text:useG?'Press and hold an account to move it, or hold it over another account to group them. Press and hold a group name to reorder the groups, Tap a group name to fold or unfold it, the space beside it to open the group, and its total to hide the amounts. Swipe an account to the left for Edit and Archive.':'Press and hold an account to move it. Hold it over another account for a moment to put the two in a group. Swipe an account to the left for Edit and Archive.'}));
-  const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
-  body.append(h('div',{class:'pad',style:'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openAcc(null)},ico('plus'),'Account'),
-    lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null));
   const recent=[];for(const ym of [...S.months.keys()].sort().reverse()){for(const r of S.months.get(ym).rows)recent.push(r);if(recent.length>=40)break}
   recent.sort((a,b)=>(b.d+(b.t||'')).localeCompare(a.d+(a.t||'')));
+  if(S.accounts.length)body.append(h('div',{style:'display:flex;justify-content:center;margin:14px 0 2px'},h('button',{class:'addc','aria-label':'Add an account',onclick:()=>{tick();openAcc(null)}},ico('plus'))));
   if(recent.length){const rc=S.gcol.has('__recent');
     body.append(h('div',{class:'sec gh'},h('h2',{role:'button','aria-label':(rc?'Expand':'Collapse')+' recent transactions',style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();foldGroup('__recent',e.currentTarget.parentNode)}},'Recent',h('i',{class:'ph ph-caret-'+(rc?'right':'down'),style:'font-size:11px;opacity:.6'})),
       h('button',{class:'sub',style:'padding:12px 0 12px 18px;margin:-12px 0',text:'See all',onclick:()=>{S.facc='';S.fcat='';go('ledger')}})));
@@ -1003,7 +1010,11 @@ function renderMore(){
   const body=clear($('more-body'));
   if(!S.ready){body.append(h('div',{class:'empty',text:'Loading your data'}));return}
   const nTx=[...S.months.values()].reduce((t,m)=>t+m.rows.length,0);
-  if(S.accounts.length){body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
+  if(S.accounts.length){const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
+    body.append(h('div',{class:'sec'},h('h2',{text:'Accounts'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>openAcc(null)},ico('plus'),'Add account'),
+      lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null),
+      h('p',{class:'note',style:'margin:10px 0 0',text:'On the home page: press and hold an account to move it, hold it over another to group them, and swipe it left for Edit and Archive. Tap a group name to fold it.'})));
+    body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
   /* import */
   body.append(h('div',{class:'sec'},h('h2',{text:'Import from MoneyWiz'})));
   const imp=h('div',{class:'card in'});body.append(imp);
@@ -1053,9 +1064,10 @@ function renderMore(){
       h('div',{class:'acts',style:'margin-top:0'},bf,h('label',{for:'bk-file',class:'btn ghost',style:'display:grid;place-items:center;cursor:pointer',text:'Restore'}),h('button',{class:'btn',text:'Save a backup',onclick:()=>exportBackup().catch(e=>toast(errMsg(e)))}))),
     h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill warn',onclick:eraseAll},ico('trash'),'Erase everything')),
     h('p',{class:'note',style:'margin-top:16px',text:'Version '+APP_V+'. The app checks for a newer version each time you open it.'}))}
+function markDock(name){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}}
 function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+name);
-  for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}
+  markDock(name);
   ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore,port:drawPort})[name]();
   const dl=clear($('cat-list'));for(const c of allCats())dl.append(h('option',{value:c}));
   if(GV&&openSheets.includes('sh-gv'))drawGV()}
@@ -1413,14 +1425,18 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
     const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
     card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.background='var(--card)';row.style.transition='none';return {row,acts}}
-  function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);if(inActs){g=null;return}
-    const row=target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
+  /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
+  function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);
+    const row=inActs?swipe.row:target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
     g=row?{x,y,row,on:false,base:same?-W:0,s:same?swipe:null,cx:same?-W:0}:null}
   function move(x,y,ev){if(!g||host.classList.contains('arranging'))return;const dx=x-g.x,dy=y-g.y;
-    if(!g.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.4){if(!g.s){if(dx>0){g=null;return}g.s=begin(g.row);if(!g.s){g=null;return}}g.on=true;g.s.row.style.transition='none'}else{if(Math.abs(dy)>10)g=null;return}}
-    if(ev.cancelable)ev.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.cx=v;g.s.row.style.transform='translateX('+v+'px)'}
+    if(!g.on){if(Math.abs(dx)>(g.s?5:10)&&Math.abs(dx)>Math.abs(dy)*(g.s?1:1.4)){if(!g.s){if(dx>0){g=null;return}g.s=begin(g.row);if(!g.s){g=null;return}}g.on=true;g.s.row.style.transition='none'}else{if(Math.abs(dy)>10)g=null;return}}
+    if(ev.cancelable)ev.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)'}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();swipe=s0.s;
-    if(s0.cx<-W*.42){s0.s.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translateX('+(-W)+'px)';tick()}else closeSwipe()}
+    const vel=s0.pt?(s0.cx-s0.pv)/Math.max(1,s0.lt-s0.pt):0,wasOpen=s0.base<0;
+    /* it goes the way the finger was heading: a short push back closes an open row, a short pull opens a closed one */
+    const open=wasOpen?!(s0.cx>-W+26||vel>.25):(s0.cx<-W*.3||vel<-.3);
+    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+(-W)+'px,0,0)';if(!wasOpen)tick()}else closeSwipe()}
   host.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
   host.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
   host.addEventListener('touchend',end);host.addEventListener('touchcancel',end);
@@ -1462,6 +1478,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest)return;
     if(t.closest('[data-acc],.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
   function begin(dx){const to=dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;
+    if(c==='home')homeY=sc.scrollTop;
     const keep=to==='home'&&(c==='port'||c==='ledger')&&homeY>0?homeY:0;g.keep=keep;
     nx.style.cssText='display:block;position:absolute;left:0;right:0;top:'+(sc.scrollTop-keep)+'px;animation:none;transition:none;will-change:transform;transform:translate3d('+(g.dir*g.W)+'px,0,0)';
     try{RENDER[to]()}catch(e){}
@@ -1475,8 +1492,9 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
     const ms=Math.round(260+140*(1-Math.min(1,Math.abs(s0.dx)/s0.W))),tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1)';
     s0.cv.style.transition=tr;s0.nx.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes){dragJust=Date.now();tick()}
     setTimeout(()=>{const r=document.documentElement;
-      if(yes){r.dataset.nav='x';s0.nx.style.cssText='';s0.cv.style.cssText='';
-        go(s0.to);setTimeout(()=>{delete r.dataset.nav},120)}
+      if(yes){/* swap the two pages in a single step, with nothing redrawn, so there is no flicker */
+        r.dataset.nav='x';s0.cv.classList.remove('on');s0.nx.classList.add('on');s0.nx.style.cssText='';s0.cv.style.cssText='';sc.scrollTop=s0.keep;markDock(s0.to);
+        swiped=s0.to;lastView=s0.to;try{location.replace('#'+s0.to)}catch(e){location.hash=s0.to}setTimeout(()=>{delete r.dataset.nav;if(swiped===s0.to&&location.hash==='#'+s0.to)swiped=null},200)}
       else{s0.nx.style.cssText='';s0.cv.style.transition='';s0.cv.style.transform='';s0.cv.style.willChange='';setTimeout(()=>{s0.cv.style.animation=''},60)}
       busy=false},ms+20)}
   document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target);else g=null},{passive:true});
@@ -1504,7 +1522,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='60';let updAt=0;
+const APP_V='61';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1727,8 +1745,10 @@ $('ps-save').addEventListener('click',()=>busy($('ps-save'),async()=>{const a=ac
 
 let qT;$('l-q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;renderLedger()},180)});
 /* coming back from an account lands on the same spot of the home page you left */
-let lastView=(location.hash||'#home').slice(1),homeY=0;
-addEventListener('hashchange',()=>{const sc=$('scroll'),to=(location.hash||'#home').slice(1);if(lastView==='home')homeY=sc.scrollTop;
+let lastView=(location.hash||'#home').slice(1),homeY=0,swiped=null;
+addEventListener('hashchange',()=>{const sc=$('scroll'),to=(location.hash||'#home').slice(1);
+  if(swiped===to){swiped=null;lastView=to;return}swiped=null;   /* a swipe already put this page in place, so nothing is redrawn */
+  if(lastView==='home')homeY=sc.scrollTop;
   const back=to==='home'&&(lastView==='port'||lastView==='ledger');lastView=to;sc.scrollTop=0;render();
   if(back&&homeY>0){const v=$('v-home');v.style.animation='none';sc.scrollTop=homeY;requestAnimationFrame(()=>{sc.scrollTop=homeY;setTimeout(()=>{v.style.animation=''},400)})}});
 for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',e=>{e.preventDefault();tick();go(a.dataset.v)});
