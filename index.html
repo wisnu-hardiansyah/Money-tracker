@@ -211,7 +211,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow select:disabled,.frow input:disabled{opacity:.6}
 .btn.hero-btn{background:linear-gradient(140deg,color-mix(in srgb,var(--hero2) 82%,#fff),var(--hero2) 55%,var(--hero));color:var(--hero-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 #sh-sum{max-height:66%}
-#sh-sum .types button{font-size:13.5px}
+#sh-sum .types button{font-size:13.5px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s}
 #port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
 .gear:active{transform:scale(.9)}
@@ -793,7 +793,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
     if(!isLast)extra.append(st(SVG('circle',{cx:p[0],cy:p[1],r:6}),'fill:rgba(20,30,28,.55);stroke:'+o.line+';stroke-width:1.4'),st(SVG('circle',{cx:p[0],cy:p[1],r:2}),'fill:'+o.line));
     if(mk.label){const above=p[1]-13>12,t=SVG('text',{x:Math.max(6,Math.min(W-6,p[0]+(isLast?2:0))),y:above?p[1]-13:p[1]+22,'text-anchor':p[0]>W-70?'end':p[0]<40?'start':'middle'});t.textContent=mk.label;if(mk.dim)t.style.opacity=.9;extra.append(t)}}
   /* on opening the app the line is drawn in from left to right, then the last point lands */
-  const dur=1500,el=o.t0?performance.now()-o.t0:dur;
+  const dur=o.dur||1500,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     extra.style.opacity=0;extra.style.transition='opacity .5s';
     const cp=SVG('clipPath',{id:id+'c'}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);body.setAttribute('clip-path','url(#'+id+'c)');
@@ -1268,14 +1268,14 @@ function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),
   return o}
 const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
 function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
-  const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=performance.now();drawSummary();renderHome()}}));
+  const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}}));
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   const box=h('div',{class:'card in',style:'margin-top:12px'},h('div',{style:'display:flex;flex-direction:column;gap:2px'},h('b',{class:'num '+(o.nw>=0?'pos':'neg'),style:'font-size:26px;font-weight:700;white-space:nowrap;letter-spacing:-.02em',text:fmt(o.nw,S.disp,{plus:true})}),h('span',{style:'font-size:13px;color:var(--mute)',text:(pct==null?'':(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'% · ')+'net worth, '+(mo?'this month so far':'last '+per)})));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
   const kept=o.inc-o.out;
   body.append(box,h('div',{class:'tiles'},h('div',{},h('span',{text:'In'}),h('b',{text:sh(o.inc)})),h('div',{},h('span',{text:'Out'}),h('b',{text:sh(o.out)})),h('div',{},h('span',{text:'Kept'}),h('b',{class:kept>=0?'pos':'neg',text:sh(kept)}))));
-  chart(sumSvg,vals,76,{line:o.nw>=0?'var(--pos)':'var(--neg)',grid:'var(--line)'});
+  chart(sumSvg,vals,76,{line:o.nw>=0?'var(--pos)':'var(--neg)',grid:'var(--line)',t0:S.sumT0,dur:700});
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
   if(o.inc>0&&kept>0)good.push(['piggy-bank','pine','You kept '+Math.round(kept/o.inc*100)+'% of what came in.']);
@@ -1291,7 +1291,7 @@ function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=
   const miss=missingFx();if(miss.length)watch.push(['globe','slate',miss.join(', ')+' accounts are left out: no exchange rate.']);
   const list=(title,items,none)=>{body.append(h('div',{class:'sumh',text:title}),h('div',{class:'card'},items.length?items.slice(0,3).map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{text:x[2]}))):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:none}))))};
   list('Going well',good,'Nothing stands out in this period.');list('Pay attention',watch,'Nothing needs attention in this period.')}
-function openSummary(){drawSummary();openSheet('sh-sum')}
+function openSummary(){S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
 document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest('button')||!S.accounts.length)return;tick();openSummary()});
 $('sum-more').addEventListener('click',()=>{closeSheet();location.hash='insights'});
 
@@ -1418,7 +1418,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='53';let updAt=0;
+const APP_V='54';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
