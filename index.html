@@ -861,7 +861,8 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
-  const [pt,pb,pl,pr]=o.npad||[8,6,2,9],X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
+  /* inset: an inner border for the header chart. The last point with its glow, the markers and every label stay inside it, in line with the gear and the label above */
+  const IN=o.inset||0,[pt,pb,pl,pr]=o.npad||(IN?[8,6,IN+6,IN+8]:[8,6,2,9]),X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
   const st=(el,css)=>{el.style.cssText=css;return el},defs=SVG('defs',{});
   const rg=SVG('radialGradient',{id:id+'r',cx:.5,cy:.45,r:.62});[[0,1],[.55,.9],[1,0]].forEach(([f,a])=>rg.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
   const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H});mk.append(SVG('rect',{x:0,y:0,width:W,height:H,fill:'url(#'+id+'r)'}));
@@ -889,7 +890,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const extra=SVG('g',{});svg.append(extra);
   for(const mk of o.marks||[]){const p=pts[mk.i];if(!p)continue;const isLast=mk.i===pts.length-1;
     if(!isLast)extra.append(st(SVG('circle',{cx:p[0],cy:p[1],r:6}),'fill:'+(o.ring||'rgba(20,30,28,.55)')+';stroke:'+o.line+';stroke-width:1.4'),st(SVG('circle',{cx:p[0],cy:p[1],r:2}),'fill:'+o.line));
-    if(mk.label){const above=p[1]-13>12,t=SVG('text',{x:Math.max(6,Math.min(W-6,p[0]+(isLast?2:0))),y:above?p[1]-13:p[1]+22,'text-anchor':p[0]>W-70?'end':p[0]<40?'start':'middle'});t.textContent=mk.label;if(mk.dim)t.style.opacity=.9;extra.append(t)}}
+    if(mk.label){const above=p[1]-13>12,E=IN||6,anc=p[0]>W-E-(IN?46:64)?'end':p[0]<E+(IN?40:34)?'start':'middle',t=SVG('text',{x:IN?(anc==='end'?W-E:anc==='start'?E:p[0]):Math.max(6,Math.min(W-6,p[0]+(isLast?2:0))),y:above?p[1]-13:p[1]+22,'text-anchor':anc});t.textContent=mk.label;if(mk.dim)t.style.opacity=.9;extra.append(t)}}
   /* on opening the app the line is drawn in from left to right, then the last point lands */
   const dur=o.dur||1500,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -948,7 +949,7 @@ function _renderHome(){
   $('hero-sub').textContent=sub;
   if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
   {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
-    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),168,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,pad:[30,26,0,30],marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),168,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,inset:18,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
   const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
   if(S.headOnly)return;
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
@@ -1769,7 +1770,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='85';let updAt=0;
+const APP_V='86';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
