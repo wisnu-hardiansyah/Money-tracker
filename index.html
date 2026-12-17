@@ -213,14 +213,17 @@ textarea.field{height:auto;padding:10px 12px}
 .txamt b.zero{color:rgba(var(--hov),.34)}.txamt.off b{opacity:.75}
 .sheet.calc .txamt b::after{content:'';display:inline-block;width:2px;height:.82em;margin-left:3px;vertical-align:-.08em;border-radius:1px;background:var(--accent,currentColor);animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.pad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:10px}
-.sheet.calc .pad{display:grid;touch-action:none}
+.pad{display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:7px;height:222px;margin-top:5px}
+.sheet.calc .pad{display:grid;touch-action:pan-y}
+/* the pad floats over the details as a frosted panel: what is under it shows through, and the tray scrolls up to reach it */
+#tx-padw{display:none}#sh-tx.calc{padding-bottom:0}.sheet.calc #tx-padw{display:block;position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
+.sheet.calc .pad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .pad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .pad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
 /* the plain number pad: the same keys without the sums */
 .pad.num{grid-template-columns:repeat(4,1fr)}.pad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
 .pad.flip{animation:padflip .22s cubic-bezier(.2,.8,.2,1)}@keyframes padflip{from{opacity:.2;transform:translateX(var(--fx,18px))}}
 .paddots{display:none;justify-content:center;gap:5px;height:10px;align-items:flex-end}.sheet.calc .paddots{display:flex}.paddots i{width:5px;height:5px;border-radius:50%;background:var(--mute);opacity:.3;transition:opacity .2s}.paddots i.on{opacity:.9}
-.sheet.calc .pad{margin-top:5px}.sheet.calc #tx-rest{overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
-.pad button{border-radius:18px;background:var(--card);font:600 23px var(--fd);color:var(--ink);touch-action:none;transition:transform .08s,background .12s;-webkit-user-select:none;user-select:none}
+
+.pad button{border-radius:18px;background:var(--card);font:600 23px var(--fd);color:var(--ink);touch-action:pan-y;transition:transform .08s,background .12s;-webkit-user-select:none;user-select:none}
 .pad button:active{transform:scale(.94);background:color-mix(in srgb,var(--ink) 10%,var(--card))}
 .pad button.op{background:color-mix(in srgb,var(--hero2) 14%,var(--card));color:color-mix(in srgb,var(--hero) 60%,var(--ink));font-size:25px}
 .pad button[data-k="000"]{font-size:19px}
@@ -406,12 +409,13 @@ table.rec th{color:var(--mute);font-weight:600}
   <datalist id="cat-list"></datalist>
   <div class="acts"><button class="btn del" id="tx-del" aria-label="Delete transaction"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tx-save">Save</button></div>
   </div>
-  <div class="paddots" id="tx-dots" aria-hidden="true"><i></i><i></i></div>
+  <div id="tx-padw"><div class="paddots" id="tx-dots" aria-hidden="true"><i></i><i></i></div>
   <div id="tx-pad" class="pad" aria-label="Number pad. Swipe sideways for the calculator">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="/" class="op">÷</button><button data-k="back" class="op" aria-label="Delete"><i class="ph ph-backspace"></i></button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="*" class="op">×</button><button data-k="clear" class="op">C</button>
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button><button data-k="done" class="go" id="tx-go" aria-label="Done"><i class="ph-bold ph-check"></i></button>
     <button data-k="0">0</button><button data-k="000">000</button><button data-k=".">.</button><button data-k="+" class="op">+</button>
+  </div>
   </div>
 </div>
 
@@ -1150,7 +1154,7 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
   const note=$('tx-note');note.style.display=edit&&(TX.row.x||TX.row.j)?'':'none';
-  const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();if(trade)calcShow(false);
+  const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
   if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='The app adds this by itself when prices move, so the account matches the value of its holdings.';return}
   note.textContent=edit&&TX.row.x?'This is one side of a transfer. The other side is a separate entry in the other account.':'This is a balance adjustment carried over from MoneyWiz.'}
@@ -1217,10 +1221,11 @@ function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);
 function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);const n=d.textContent.length;d.style.fontSize=(n<=10?42:Math.max(19,Math.round(42*10.5/n)))+'px'}
 function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
-    const rest=$('tx-rest');sh.classList.remove('calc');rest.style.maxHeight='';const full=sh.scrollHeight,rh=rest.offsetHeight;sh.classList.add('calc');rest.style.maxHeight=Math.max(0,rh-(sh.scrollHeight-full))+'px'}
-  else $('tx-rest').style.maxHeight='';
+  }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
-  sh.classList.toggle('calc',!!on);sh.scrollTop=0;calcDraw()}
+  sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;calcDraw()}
+/* with the pad up the tray keeps the height it has without it; the pad lies over the lower details */
+function calcFit(){const sh=$('sh-tx');if(!sh.classList.contains('calc')){sh.style.height='';return}sh.classList.remove('calc');sh.style.height='';const full=sh.offsetHeight;sh.classList.add('calc');sh.style.height=full+'px'}
 function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
   if(k==='done'){if(/\d[-+*\/]/.test(e)){const v=calcEval(e);if(isNaN(v)||v<0){toast(v<0?'The result is below zero':'That sum does not work');return}CALC.s=String(v);calcDraw();return}calcShow(false);return}
   if(k==='clear')e='';else if(k==='back')e=e.slice(0,-1);
@@ -1669,7 +1674,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='72';let updAt=0;
+const APP_V='73';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
