@@ -168,6 +168,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
 #hero-big{width:fit-content;max-width:100%}
+.hero{will-change:transform}
 .hero .hs{transform:translate3d(var(--hx,0px),0,0);opacity:var(--ho,1)}.hero.glide .hs{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #hero-name{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;visibility:hidden}#hero-dots.wake{visibility:visible;animation:dotsfade 2.4s linear forwards}@keyframes dotsfade{0%{opacity:0}6%{opacity:1}78%{opacity:1}100%{opacity:0}}
@@ -925,7 +926,8 @@ function _renderHome(){
   const seg=clear($('disp-seg')),ccys=allCcys();
   if(S.ready&&S.accounts.length&&!ccys.includes(S.disp))S.disp=ccys[0];
   seg.append(h('button',{class:'on','aria-label':'Currency '+S.disp+', tap to change',onclick:()=>{if(Date.now()-segLP<800)return;tick();if(ccys.length<2){toast('Your accounts use one currency only.');return}curPop()}},S.disp,ccys.length>1?h('i',{class:'ph ph-caret-down',style:'font-size:9px;margin-left:4px;opacity:.8'}):null));
-  const body=clear($('home-body'));
+  /* headOnly: a header card is being swiped, so only the header is redrawn and the list below is left alone */
+  const body=S.headOnly?document.createElement('div'):clear($('home-body'));
   if(!S.accounts.length){
     setBig($('hero-big'),S.ready?fmt(0,S.disp,{show:true}):' ');$('hero-sub').textContent=S.ready?'No accounts yet':'Loading your data';
     $('flow-in').textContent='–';$('flow-out').textContent='–';clear($('hero-spark'));
@@ -948,6 +950,7 @@ function _renderHome(){
   {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
     chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),168,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,pad:[30,26,0,30],marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
   const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
+  if(S.headOnly)return;
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
   for(const a of S.accounts){const k=useG?(a.grp||'Other'):a.ccy+' accounts';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
@@ -1547,24 +1550,26 @@ let heroSw=0;
 /* the header cards move like a stack of widgets: the whole card, with its currency and gear, slides and turns away while the next one turns in beside it */
 (function(){const hero=document.querySelector('.hero');let g=null,busy=false;
   function place(dx){const p=Math.min(1,Math.abs(dx)/g.W);
-    g.ghost.style.transform='perspective(900px) translate3d('+dx.toFixed(1)+'px,0,0) rotateY('+(g.dir*p*18).toFixed(2)+'deg) scale('+(1-.1*p).toFixed(3)+')';g.ghost.style.opacity=String(1-.7*p);
-    hero.style.transform='perspective(900px) translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0) rotateY('+(-g.dir*(1-p)*18).toFixed(2)+'deg) scale('+(.9+.1*p).toFixed(3)+')';hero.style.opacity=String(.3+.7*p)}
-  function begin(dx){const l=hcards(),i=Math.max(0,l.indexOf(S.hcard||'nw')),dir=dx<0?1:-1,to=l[i+dir];g.on=true;g.dir=dir;g.from=l[i];g.to=to||null;hero.style.transition='none';
+    /* only position and a touch of scale change while the finger moves: both are free for the phone to draw, so the cards keep up with the thumb */
+    g.ghost.style.transform='translate3d('+dx.toFixed(1)+'px,0,0) scale('+(1-.06*p).toFixed(3)+')';
+    hero.style.transform='translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0) scale('+(.94+.06*p).toFixed(3)+')'}
+  const head=()=>{S.headOnly=true;try{renderHome()}finally{S.headOnly=false}};
+  function begin(dx){const l=hcards(),n=l.length,i=Math.max(0,l.indexOf(S.hcard||'nw')),dir=dx<0?1:-1,to=n>1?l[(i+dir+n)%n]:null;g.on=true;g.dir=dir;g.from=l[i];g.to=to||null;hero.style.transition='none';
     if(!to)return;const r=hero.getBoundingClientRect(),gh=hero.cloneNode(true);g.W=r.width+14;
-    gh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:2;pointer-events:none;will-change:transform,opacity';hero.after(gh);g.ghost=gh;
-    S.hcard=to;heroShown=null;S.drawT0=performance.now()-9000;hero.style.willChange='transform,opacity';renderHome();place(0)}
+    gh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:2;pointer-events:none;will-change:transform';hero.after(gh);g.ghost=gh;
+    S.hcard=to;heroShown=null;S.drawT0=performance.now()-9000;head();place(0)}
   hero.addEventListener('touchstart',e=>{dotsWake();g=null;if(busy||e.touches.length!==1||!S.accounts.length||e.target.closest('button'))return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0}},{passive:true});
   hero.addEventListener('touchmove',e=>{if(!g)return;let dx=e.touches[0].clientX-g.x;const dy=e.touches[0].clientY-g.y;
     if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;g.x=e.touches[0].clientX;begin(dx);dx=0}
     if(e.cancelable)e.preventDefault();g.px=g.lx;g.pt=g.lt;g.lx=e.touches[0].clientX;g.lt=performance.now();
-    if(!g.to){const m=dx*.2;hero.style.transform='perspective(900px) translate3d('+m.toFixed(1)+'px,0,0) rotateY('+(-m/6).toFixed(2)+'deg)';g.dx=dx;return}
+    if(!g.to){hero.style.transform='translate3d('+(dx*.2).toFixed(1)+'px,0,0)';g.dx=dx;return}
     if(dx*g.dir>0)dx=0;g.dx=dx;place(dx)},{passive:false});
   const end=()=>{if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
     if(!s0.to){hero.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';hero.style.transform='';setTimeout(()=>{hero.style.transition=''},320);return}
-    busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.28||(Math.abs(s0.dx)>18&&v>.35),ms=300,tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1),opacity '+ms+'ms';
+    busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.25||(Math.abs(s0.dx)>14&&v>.3),left=yes?s0.W-Math.abs(s0.dx):Math.abs(s0.dx),ms=Math.round(Math.max(140,Math.min(260,v>.2?left/v:260))),tr='transform '+ms+'ms cubic-bezier(.2,.75,.25,1)';
     hero.style.transition=tr;s0.ghost.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes)tick();
-    setTimeout(()=>{s0.ghost.remove();hero.style.transition='';hero.style.transform='';hero.style.opacity='';hero.style.willChange='';
-      if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;S.drawT0=performance.now()-9000;renderHome()}
+    setTimeout(()=>{s0.ghost.remove();hero.style.transition='';hero.style.transform='';
+      if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;S.drawT0=performance.now()-9000;head()}
       dotsWake();busy=false},ms+20)};
   hero.addEventListener('touchend',end);hero.addEventListener('touchcancel',end)})();
 $('sum-more').addEventListener('click',()=>{closeSheet();go('insights')});
@@ -1764,7 +1769,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='84';let updAt=0;
+const APP_V='85';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
