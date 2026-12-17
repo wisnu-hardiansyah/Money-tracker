@@ -747,7 +747,7 @@ function _renderHome(){
   if(recent.length){const rc=S.gcol.has('__recent');
     body.append(h('div',{class:'sec gh'},h('h2',{role:'button','aria-label':(rc?'Expand':'Collapse')+' recent transactions',style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();foldGroup('__recent',e.currentTarget.parentNode)}},'Recent',h('i',{class:'ph ph-caret-'+(rc?'right':'down'),style:'font-size:11px;opacity:.6'})),
       h('button',{class:'sub',style:'padding:12px 0 12px 18px;margin:-12px 0',text:'See all',onclick:()=>{S.facc='';S.fcat='';location.hash='ledger'}})));
-    if(!rc)body.append(h('div',{class:'card'},recent.slice(0,6).map(txRow)))}
+    if(!rc)body.append(h('div',{class:'card'},recent.slice(0,6).map(txRow)))}}
 const RANGES={month:'By month','30':'Last 30 days','90':'Last 90 days',year:'This year',all:'All time'},TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
 function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='month'?'all':S.frange;let lo='';
   if(range==='30')lo=dayAgo(30);else if(range==='90')lo=dayAgo(90);else if(range==='year')lo=(+today().slice(0,4)-1)+'-12-31';
