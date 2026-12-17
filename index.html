@@ -1099,6 +1099,30 @@ function nwHero(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWo
   requestAnimationFrame(()=>{if(!svg.isConnected)return;const dn=dailyNw('nw'),few=dn.length>120,pts=dn.filter((q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
     chart(svg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.insT0,dur:700,fade:1,inset:14,marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})});
   return el}
+/* what the investments are worth against what went in: the same cards on Insights and in the Investments tray */
+function invParts(inSheet){
+  const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
+  if(!inv.length)body.append(h('p',{class:'note',text:'Tick "investment account" in an account\'s settings and it is measured here: what you put in, what it is worth, and the difference.'}));
+  else{const bal=balances();let val=0,put=0,ok=true;const rows=[];
+    for(const a of inv){const hs=holdOf(a.id);let v=bal.get(a.id)||0,cost,how;
+      if(hs.length){const st=invStat(a.id);v=st.val;cost=st.cost;how='paid'}else{const f=fundStat(a.id);cost=f.put;how='put in'}
+      const g=v-cost,cv=conv(v,a.ccy,S.disp),cc=conv(cost,a.ccy,S.disp);if(cv==null||cc==null)ok=false;else{val+=cv;put+=cc}
+      rows.push(h('button',{class:'row',onclick:()=>{tick();if(inSheet)closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(cost,a.ccy,{short:true})+' '+how+(hs.length?' · '+hs.length+(hs.length===1?' holding':' holdings'):'')})),
+        h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/cost*100).toFixed(1)+'%':'')}))))}
+    const gain=val-put,pc=Math.abs(put)>1?gain/put*100:0;
+    body.append(h('div',{class:'card in'},h('div',{class:'readout',style:'flex-direction:column;align-items:flex-start;gap:0'},h('b',{class:gain>=0?'pos':'neg',style:'white-space:nowrap',text:(gain>=0?'+':'−')+fmt(Math.abs(gain),S.disp)}),h('span',{text:(gain>=0?'up ':'down ')+Math.abs(pc).toFixed(1)+'% on what you put in'})),
+      h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(put)})),h('div',{},h('span',{text:'Worth now'}),h('b',{text:sh(val)})),h('div',{},h('span',{text:'Share of net worth'}),h('b',{text:netWorth()>0?Math.round(val/netWorth()*100)+'%':'–'})))),
+      h('div',{class:'card',style:'margin-top:10px'},rows));
+    const it=[],hl=S.hold.filter(x=>pxOf(x.s)!=null&&x.c>0).map(x=>[x.s,(pxOf(x.s)/x.c-1)*100,hVal(x)-x.u*x.c,accById(x.a)]).filter(x=>x[3]);
+    if(hl.length>1){hl.sort((a,b)=>b[1]-a[1]);const b=hl[0],w=hl[hl.length-1];
+      if(b[1]>0)it.push(['trend-up','pine',['Best holding: ',h('b',{text:b[0]}),', up '+b[1].toFixed(1)+'% on what you paid.']]);
+      if(w[1]<0)it.push(['trend-down','vermilion',['Weakest holding: ',h('b',{text:w[0]}),', down '+Math.abs(w[1]).toFixed(1)+'%, '+fmt(Math.abs(w[2]),w[3].ccy,{short:true})+' below cost.']]);
+      const up=hl.filter(x=>x[1]>=0).length;it.push(['chart-pie-slice','indigo',[h('b',{text:up+' of '+hl.length}),' holdings are above the price you paid.']])}
+    if(!ok)it.push(['globe','slate',['Some accounts are left out of the total: no exchange rate.']]);
+    it.push(['info','slate',['This compares today\'s value with what went in. It does not account for how long the money has been invested, or for dividends you logged elsewhere.']]);
+    const c=says(it);if(c)body.append(c)}
+
+  return out}
 function renderInsights(){
   const body=clear($('insights-body'));
   if(!S.accounts.length){body.append(h('div',{class:'empty',text:S.ready?'Insights appear once you have accounts and transactions.':'Loading your data'}));return}
@@ -1145,26 +1169,7 @@ function renderInsights(){
 
   /* 3. investments */
   body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('p',{class:'insq',text:'Are they actually working?'}));
-  const inv=invAccs();
-  if(!inv.length)body.append(h('p',{class:'note',text:'Tick "investment account" in an account\'s settings and it is measured here: what you put in, what it is worth, and the difference.'}));
-  else{const bal=balances();let val=0,put=0,ok=true;const rows=[];
-    for(const a of inv){const hs=holdOf(a.id);let v=bal.get(a.id)||0,cost,how;
-      if(hs.length){const st=invStat(a.id);v=st.val;cost=st.cost;how='paid'}else{const f=fundStat(a.id);cost=f.put;how='put in'}
-      const g=v-cost,cv=conv(v,a.ccy,S.disp),cc=conv(cost,a.ccy,S.disp);if(cv==null||cc==null)ok=false;else{val+=cv;put+=cc}
-      rows.push(h('button',{class:'row',onclick:()=>{tick();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(cost,a.ccy,{short:true})+' '+how+(hs.length?' · '+hs.length+(hs.length===1?' holding':' holdings'):'')})),
-        h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/cost*100).toFixed(1)+'%':'')}))))}
-    const gain=val-put,pc=Math.abs(put)>1?gain/put*100:0;
-    body.append(h('div',{class:'card in'},h('div',{class:'readout',style:'flex-direction:column;align-items:flex-start;gap:0'},h('b',{class:gain>=0?'pos':'neg',style:'white-space:nowrap',text:(gain>=0?'+':'−')+fmt(Math.abs(gain),S.disp)}),h('span',{text:(gain>=0?'up ':'down ')+Math.abs(pc).toFixed(1)+'% on what you put in'})),
-      h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(put)})),h('div',{},h('span',{text:'Worth now'}),h('b',{text:sh(val)})),h('div',{},h('span',{text:'Share of net worth'}),h('b',{text:netWorth()>0?Math.round(val/netWorth()*100)+'%':'–'})))),
-      h('div',{class:'card',style:'margin-top:10px'},rows));
-    const it=[],hl=S.hold.filter(x=>pxOf(x.s)!=null&&x.c>0).map(x=>[x.s,(pxOf(x.s)/x.c-1)*100,hVal(x)-x.u*x.c,accById(x.a)]).filter(x=>x[3]);
-    if(hl.length>1){hl.sort((a,b)=>b[1]-a[1]);const b=hl[0],w=hl[hl.length-1];
-      if(b[1]>0)it.push(['trend-up','pine',['Best holding: ',h('b',{text:b[0]}),', up '+b[1].toFixed(1)+'% on what you paid.']]);
-      if(w[1]<0)it.push(['trend-down','vermilion',['Weakest holding: ',h('b',{text:w[0]}),', down '+Math.abs(w[1]).toFixed(1)+'%, '+fmt(Math.abs(w[2]),w[3].ccy,{short:true})+' below cost.']]);
-      const up=hl.filter(x=>x[1]>=0).length;it.push(['chart-pie-slice','indigo',[h('b',{text:up+' of '+hl.length}),' holdings are above the price you paid.']])}
-    if(!ok)it.push(['globe','slate',['Some accounts are left out of the total: no exchange rate.']]);
-    it.push(['info','slate',['This compares today\'s value with what went in. It does not account for how long the money has been invested, or for dividends you logged elsewhere.']]);
-    const c=says(it);if(c)body.append(c)}
+  body.append(...invParts(false));
 
   /* the long view: net worth by month, as far back as the data goes */
   const pts=S.range?ser.slice(-S.range):ser;
@@ -1723,19 +1728,23 @@ function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),
     else{const k=r.c||'Uncategorised';if(cur){o.out-=c;o.cat.set(k,(o.cat.get(k)||0)-c);if(!r.c)o.uncat-=c}else{o.pout-=c;o.pcat.set(k,(o.pcat.get(k)||0)-c)}}}}
   return o}
 const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
-function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
+function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sh-sum').querySelector('h3').textContent=SC==='inv'?'Investments':'Summary';$('sum-more').textContent=SC==='inv'?'Insights':'Full insights';
+  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}}));
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
   const box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
-  box.append(h('div',{class:'big',text:fmt(o.nw,S.disp,{plus:true})}),h('div',{class:'lbl',text:'Net worth, '+(mo?'this month so far':'last '+per)}));
+  const dnS=dailyNw(SC),chg=SC==='inv'?nw-dnS[dnS.mi].v:o.nw;
+  box.append(h('div',{class:'big',text:fmt(chg,S.disp,{plus:true})}),h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':'last '+per)}));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
   const kept=o.inc-o.out,chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
-  box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
+  if(SC==='inv'){const f=hcFlow('inv',days),mkt=chg-(f[0]-f[1]);box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money added',sh(f[0])),chip('out','arrow-up-right','Money taken out',sh(f[1])),chip('kept','chart-line-up','Market change',(mkt<0?'−':'+')+sh(Math.abs(mkt)))),sumSvg)}
+  else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
   /* the very same series the header draws, so the two lines agree */
-  {const dn=dailyNw('nw'),few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
+  {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
     chart(sumSvg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+  if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
   if(o.inc>0&&kept>0)good.push(['piggy-bank','pine','You kept '+Math.round(kept/o.inc*100)+'% of what came in.']);
@@ -1751,9 +1760,9 @@ function drawSummary(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=
   const miss=missingFx();if(miss.length)watch.push(['globe','slate',miss.join(', ')+' accounts are left out: no exchange rate.']);
   const list=(title,items,none)=>{body.append(h('div',{class:'sumh',text:title}),h('div',{class:'card'},items.length?items.slice(0,3).map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{text:x[2]}))):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:none}))))};
   list('Going well',good,'Nothing stands out in this period.');list('Pay attention',watch,'Nothing needs attention in this period.')}
-function openSummary(){S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
+function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
 document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest('button')||!S.accounts.length||Date.now()-heroSw<400)return;tick();const c=S.hcard||'nw';
-  if(c==='nw'){openSummary();return}const a=c==='inv'?S.accounts.filter(x=>x.inv).sort((x,y)=>(conv(balances().get(y.id),y.ccy,'IDR')||0)-(conv(balances().get(x.id),x.ccy,'IDR')||0))[0]:accById(c.slice(4));
+  if(c==='nw'||c==='inv'){openSummary(c);return}const a=accById(c.slice(4));
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
 /* the header cards move like a stack of widgets: the whole card, with its currency and gear, slides and turns away while the next one turns in beside it */
@@ -1986,7 +1995,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='93';let updAt=0;
+const APP_V='94';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
