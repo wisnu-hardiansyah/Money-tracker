@@ -168,6 +168,20 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .sumhero .lbl{font-size:13px;opacity:.8;margin-top:1px}.sumhero .hchips{margin-top:11px;flex-wrap:wrap}.sumhero .hchip.kept i{background:rgba(var(--hov),.16);color:var(--hero-ink)}
 .sumhero svg{display:block;width:calc(100% + 28px);height:112px;margin:6px -14px 0;opacity:.95}.sumhero svg text{font:600 11.5px var(--fb);fill:var(--hline);font-variant-numeric:tabular-nums}
 #sum-top{animation:rise .34s cubic-bezier(.2,.8,.2,1)}
+/* every card on Insights is the home header's card: the same surface, edge and ink, with what is inside retuned to sit on it */
+#insights-body .card{position:relative;overflow:hidden;border-radius:26px;color:var(--hero-ink);background:linear-gradient(180deg,rgba(255,255,255,var(--sheen)),rgba(255,255,255,var(--lift)) 46%),radial-gradient(120% 90% at 85% 0%,var(--hbg2),var(--hbg1) 62%);box-shadow:0 10px 26px rgba(10,30,25,.1),var(--hedge)}
+#insights-body .card::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(var(--hov),.2) .8px,transparent 1.1px);background-size:20px 20px;-webkit-mask-image:linear-gradient(100deg,transparent 45%,#000);mask-image:linear-gradient(100deg,transparent 45%,#000);opacity:.4}
+#insights-body .card>*{position:relative;z-index:1}
+#insights-body .card .t1,#insights-body .card .amt,#insights-body .card .readout b,#insights-body .card p,#insights-body .card b{color:var(--hero-ink)}
+#insights-body .card .t2,#insights-body .card .readout span,#insights-body .card small,#insights-body .card .legend,#insights-body .card .invtot span,#insights-body .card .empty{color:var(--hero-ink);opacity:.66}
+#insights-body .card .pos,#insights-body .card .readout b.pos{color:var(--hin)}#insights-body .card .neg,#insights-body .card .readout b.neg,#insights-body .card .budrow.over .t2 b{color:var(--hout)}
+#insights-body .card .t2.pos,#insights-body .card .t2.neg{opacity:1}
+#insights-body .card .row+.row,#insights-body .card .say+.say,#insights-body .card .budrow+.budrow{border-top-color:rgba(var(--hov),.12)}
+#insights-body .card .bars .b{background:rgba(var(--hov),.2)}#insights-body .card .bars .on .b{background:var(--hline)}#insights-body .card .bars .inc{background:var(--hin)}#insights-body .card .bars .on small{color:var(--hero-ink);opacity:1}
+#insights-body .card .catbar,#insights-body .card .budbar{background:rgba(var(--hov),.13)}#insights-body .card .budbar u{background:var(--hero-ink)}
+#insights-body .card .invtot div{background:rgba(var(--hov),.09)}
+#insights-body .card .types{background:rgba(var(--hov),.1)!important}#insights-body .card .types button{color:var(--hero-ink);opacity:.62}#insights-body .card .types button.on{background:rgba(var(--hov),.22);box-shadow:none;color:var(--hero-ink);opacity:1}
+#insights-body .card .legend i[style*="hero2"]{background:var(--hline)!important}#insights-body .card .legend i[style*="pos"]{background:var(--hin)!important}
 .insq{font-size:13.5px;color:var(--mute);margin:-4px 16px 8px}
 .budrow{display:block;width:100%;text-align:left;padding:12px 14px}.budrow+.budrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .budrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budrow .t1{font-weight:600}.budrow .amt{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1182,12 +1196,12 @@ function renderInsights(){
   const wrap=h('div',{class:'chart'});
   if(pts.length>1){const W=340,H=150,pth=sparkPath(pts.map(p=>p.v),W,H,10);
     const svg=SVG('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none',role:'img','aria-label':'Net worth by month'});
-    for(let i=1;i<4;i++)svg.append(SVG('line',{x1:0,x2:W,y1:H*i/4,y2:H*i/4,stroke:'var(--line)','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+    for(let i=1;i<4;i++)svg.append(SVG('line',{x1:0,x2:W,y1:H*i/4,y2:H*i/4,stroke:'rgba(var(--hov),.14)','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
     const gid='g'+uid(),defs=SVG('defs',{}),lg=SVG('linearGradient',{id:gid,x1:0,x2:0,y1:0,y2:1});
-    lg.append(SVG('stop',{offset:'0','stop-color':'var(--hero2)','stop-opacity':'.32'}),SVG('stop',{offset:'1','stop-color':'var(--hero2)','stop-opacity':'0'}));defs.append(lg);svg.append(defs);
-    svg.append(SVG('path',{d:pth.d+' L'+(W-10)+' '+H+' L10 '+H+' Z',fill:'url(#'+gid+')'}),SVG('path',{d:pth.d,fill:'none',stroke:'var(--hero2)','stroke-width':'2.5','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
-    const guide=SVG('line',{y1:0,y2:H,stroke:'var(--mute)','stroke-width':1,'stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke',opacity:0});svg.append(guide);
-    const dot=h('span',{style:'position:absolute;width:12px;height:12px;border-radius:50%;background:var(--hero2);border:3px solid var(--card);box-shadow:0 0 0 1px var(--hero2);transform:translate(-50%,-50%);pointer-events:none'});
+    lg.append(SVG('stop',{offset:'0','stop-color':'var(--hline)','stop-opacity':'.32'}),SVG('stop',{offset:'1','stop-color':'var(--hline)','stop-opacity':'0'}));defs.append(lg);svg.append(defs);
+    svg.append(SVG('path',{d:pth.d+' L'+(W-10)+' '+H+' L10 '+H+' Z',fill:'url(#'+gid+')'}),SVG('path',{d:pth.d,fill:'none',stroke:'var(--hline)','stroke-width':'2.5','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
+    const guide=SVG('line',{y1:0,y2:H,stroke:'var(--hline)','stroke-width':1,'stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke',opacity:0});svg.append(guide);
+    const dot=h('span',{style:'position:absolute;width:12px;height:12px;border-radius:50%;background:var(--hline);border:3px solid var(--hbg1);box-shadow:0 0 0 1px var(--hline);transform:translate(-50%,-50%);pointer-events:none'});
     const place=i=>{dot.style.left=(pth.x(i)/W*100)+'%';dot.style.top=(pth.y(pts[i].v)/H*100)+'%';guide.setAttribute('x1',pth.x(i));guide.setAttribute('x2',pth.x(i))};
     let li=pts.length-1;place(li);
     const move=ev=>{const r=svg.getBoundingClientRect(),f=(ev.clientX-r.left)/r.width;const i=Math.max(0,Math.min(pts.length-1,Math.round((f*W-10)/(W-20)*(pts.length-1))));if(i!==li){li=i;place(i);setRd(i);tick()}guide.setAttribute('opacity',1)};
@@ -1999,7 +2013,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='95';let updAt=0;
+const APP_V='96';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
