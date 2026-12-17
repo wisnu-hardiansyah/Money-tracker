@@ -915,6 +915,8 @@ function _renderHome(){
     return}
   if(S.ready&&!hcards().includes(S.hcard))S.hcard='nw';const HC=S.hcard||'nw';$('hero-name').textContent=hcName(HC);hcDots();
   const nw=hcVal(HC);countTo($('hero-big'),nw,S.disp);
+  /* hidden amounts keep the tap area of the full number, so the same spot brings them back */
+  {const hb=$('hero-big');if(S.hide)hb.style.minWidth=Math.max(200,S.bigW||0)+'px';else{hb.style.minWidth='';setTimeout(()=>{if(!S.hide&&hb.offsetWidth)S.bigW=hb.offsetWidth},700)}}
   const ser=nwSeries(),last12=ser.slice(-13),miss=missingFx();
   let sub=S.accounts.length+' accounts';
   const dn=dailyNw(HC),base=dn[dn.mi].v,dv=nw-base;
@@ -1666,7 +1668,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='70';let updAt=0;
+const APP_V='71';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
