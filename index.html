@@ -277,10 +277,16 @@ nav .dock{pointer-events:auto;display:flex;align-items:center;gap:2px;padding:6p
 nav a{width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:23px;color:var(--mute);text-decoration:none;transition:background .25s,color .25s,transform .12s}
 nav a:active{transform:scale(.9)}
 nav a.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
-nav #add{width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:24px;color:var(--ink);background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 11%,transparent),color-mix(in srgb,var(--ink) 4%,transparent) 60%,transparent);transition:color .25s,transform .12s}
+nav #add{position:relative;z-index:1;width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:23px;color:color-mix(in srgb,var(--hero) 55%,var(--ink));background:none;transition:color .25s,transform .12s}
+nav #add::before{content:'';position:absolute;inset:5px 3px;border-radius:20px;background:color-mix(in srgb,var(--hero2) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 16%,transparent);transition:background .2s}
+nav #add::after{content:'';position:absolute;inset:-18px -11px -16px}
+nav #add i{position:relative}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav #add{color:var(--ink)}:root:not([data-theme="light"]) nav #add::before{background:color-mix(in srgb,var(--hero2) 46%,transparent)}}
+:root[data-theme="dark"] nav #add{color:var(--ink)}:root[data-theme="dark"] nav #add::before{background:color-mix(in srgb,var(--hero2) 46%,transparent)}
 nav .dock a:nth-child(2),nav .dock a:nth-child(4){color:color-mix(in srgb,var(--ink) 42%,var(--mute))}
 nav .dock a.on{color:var(--ink)}
-nav #add:active{transform:scale(.9);color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+nav #add:active{transform:scale(.9)}
+nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparent)}
 </style>
 <nav aria-label="Sections"><div class="dock">
   <a href="#home" data-v="home" aria-label="Home"><i class="ph ph-house"></i></a>
@@ -1418,7 +1424,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='54';let updAt=0;
+const APP_V='55';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
