@@ -409,14 +409,20 @@ table.rec th{color:var(--mute);font-weight:600}
 
 <div class="sheet" id="sh-trade" role="dialog" aria-label="Trade">
   <div class="grab"></div>
-  <div class="types" id="tr-types"><button data-t="buy">Buy</button><button data-t="sell">Sell</button></div>
-  <label for="tr-sym">Stock code</label><input class="field" id="tr-sym" list="tr-list" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="BBCA"><datalist id="tr-list"></datalist>
-  <div class="two"><div><label for="tr-lots" id="tr-lots-l">Lots</label><input class="field" id="tr-lots" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-    <div><label for="tr-tot" id="tr-tot-l">Total paid</label><input class="field" id="tr-tot" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
-  <p class="hintl" id="tr-hint"></p>
-  <div class="two"><div><label for="tr-date">Date</label><input class="field" id="tr-date" type="date"></div>
-    <div><label for="tr-cash" id="tr-cash-l">Cash from</label><select class="field" id="tr-cash"></select></div></div>
-  <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="tr-save">Save</button></div>
+  <div class="txhero">
+    <div class="types" id="tr-types"><button data-t="buy">Buy</button><button data-t="sell">Sell</button></div>
+    <div class="txamt"><span id="tr-ccy">Rp</span><input id="tr-tot" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Total"></div>
+    <div class="txsub" id="tr-hint"></div><span id="tr-tot-l" hidden></span>
+  </div>
+  <div class="card frm">
+    <label class="frow"><span id="tr-acc-mk"></span><span class="fl">Account</span><select id="tr-acc"></select><i class="ph ph-caret-up-down"></i></label>
+    <label class="frow"><span id="tr-sym-mk"></span><span class="fl">Stock code</span><input id="tr-sym" list="tr-list" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="BBCA"></label>
+    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-stack"></i></span><span class="fl" id="tr-lots-l">Lots</span><input id="tr-lots" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label class="frow"><span class="mk sm" style="--c:#4254C5"><i class="ph-fill ph-calendar-blank"></i></span><span class="fl">Date</span><input id="tr-date" type="date"></label>
+    <label class="frow"><span id="tr-cash-mk"></span><span class="fl" id="tr-cash-l">Cash from</span><select id="tr-cash"></select><i class="ph ph-caret-up-down"></i></label>
+  </div>
+  <datalist id="tr-list"></datalist>
+  <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tr-save">Save</button></div>
 </div>
 
 <div class="sheet" id="sh-hold" role="dialog" aria-label="Holding">
@@ -1141,9 +1147,11 @@ function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
   $('tx-cat').value=r&&r.c||'';$('tx-desc').value=r&&r.n||'';$('tx-payee').value=r&&r.p||'';$('tx-memo').value=r&&r.m||'';
   txLayout();openSheet('sh-tx');if(!r){try{$('tx-amt').focus({preventScroll:true})}catch(e){}}}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
-$('tx-acc').addEventListener('change',txLayout);$('tx-to').addEventListener('change',txLayout);
+$('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
+  if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',txLayout);
 $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
-  if(pa&&pa.inv&&(pa.invSet||pa.cash)){openTrade(pa.id,'buy');return}openTx(null)});
+  if(tradable(pa)){openTrade(pa.id,'buy');try{$('tr-tot').focus({preventScroll:true})}catch(e){}return}
+  if(pa&&location.hash==='#port'){const keep=S.facc;S.facc=pa.id;openTx(null);S.facc=keep;return}openTx(null)});
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}btn.disabled=false}
 $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
   const amt=Math.abs(parseAmt($('tx-amt').value)),d=$('tx-date').value,accId=$('tx-acc').value;
@@ -1526,7 +1534,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='62';let updAt=0;
+const APP_V='63';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1656,13 +1664,22 @@ function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='bu
   let t='';if(lots>0&&tot>0){const per=tot/(lots*lot);t=fmt(per,a.ccy,{show:true})+' a share, fees included';if(!buy&&x)t+=' · '+((per-x.c)>=0?'gain ':'loss ')+fmt(Math.abs(tot-lots*lot*x.c),a.ccy,{show:true})}
   else if(x)t='You hold '+r6(x.u/lot).toLocaleString('en-GB')+(lot>1?' lots':' units')+', paid '+fmt(x.c,a.ccy,{show:true})+' a share';
   else if(sym&&!buy)t='You do not hold '+sym;
-  hint.textContent=t}
+  if(!t)t=buy?'Total paid, fees included':'Total received, after fees';
+  hint.textContent=t;$('tr-ccy').textContent=(SYM[a.ccy]||a.ccy+' ').trim();
+  const mk=(id,m)=>{const o=$(id);clear(o);o.style.display='contents';o.append(m)};mk('tr-acc-mk',accMark(a,'sm'));mk('tr-sym-mk',okSym(sym)?(m=>{m.classList.add('sm');return m})(symMark(sym,'mute')):h('span',{class:'mk sm',style:'--c:var(--mute)'},ico('chart-line-up',true)));
+  const ca=accById($('tr-cash').value);if(ca)mk('tr-cash-mk',accMark(ca,'sm'))}
 function openTrade(accId,type,sym){const a=accById(accId);if(!a)return;TR={acc:accId,type};
-  $('tr-sym').value=sym||'';$('tr-lots').value='';$('tr-tot').value='';$('tr-date').value=today();
+  $('tr-sym').value=sym||'';$('tr-lots').value='';$('tr-tot').value='';$('tr-date').value=today();fillAccSel($('tr-acc'),accId);
   const dl=clear($('tr-list'));for(const k of [...new Set(holdOf(accId).map(x=>x.s).concat(Object.keys(S.feed||{})))].sort())dl.append(h('option',{value:k}));
   const cs=clear($('tr-cash'));for(const o of S.accounts)if(o.id!==accId&&!o.inv&&o.ccy===a.ccy)cs.append(h('option',{value:o.id,text:o.name}));if(a.cash&&accById(a.cash))cs.value=a.cash;
   if(!cs.options.length){toast('Add a cash account in '+a.ccy+' first, for the money to move through');return}
-  trLayout();openSheet('sh-trade');setTimeout(()=>{try{$(sym?'tr-lots':'tr-sym').focus()}catch(e){}},350)}
+  trLayout();openSheet('sh-trade')}
+const tradable=a=>!!(a&&a.inv&&(a.invSet||a.cash));
+/* one form for every account: choosing an investment account turns it into the buy and sell form, and choosing an ordinary one turns it back */
+$('tr-acc').addEventListener('change',()=>{const a=accById($('tr-acc').value),amt=$('tr-tot').value;if(!a)return;
+  if(tradable(a)){const t=TR.type,sy=$('tr-sym').value,l=$('tr-lots').value,d=$('tr-date').value;closeSheet();openTrade(a.id,t,sy);$('tr-lots').value=l;$('tr-tot').value=amt;$('tr-date').value=d;trLayout();return}
+  closeSheet();const keep=S.facc;S.facc=a.id;openTx(null);S.facc=keep;$('tx-amt').value=amt;txLayout()});
+$('tr-cash').addEventListener('change',trLayout);
 for(const b of $('tr-types').children)b.addEventListener('click',()=>{TR.type=b.dataset.t;tick();trLayout()});
 for(const id of ['tr-sym','tr-lots','tr-tot'])$(id).addEventListener('input',trLayout);
 $('tr-save').addEventListener('click',()=>busy($('tr-save'),async()=>{const a=accById(TR.acc);if(!a)return;
