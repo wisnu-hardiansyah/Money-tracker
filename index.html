@@ -1385,7 +1385,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='46';let updAt=0;
+const APP_V='47';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1603,7 +1603,11 @@ $('ps-save').addEventListener('click',()=>busy($('ps-save'),async()=>{const a=ac
   await afterHold(a);tick();closeSheet();toast(seen.size+' holdings saved')}));
 
 let qT;$('l-q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;renderLedger()},180)});
-addEventListener('hashchange',()=>{$('scroll').scrollTop=0;render()});
+/* coming back from an account lands on the same spot of the home page you left */
+let lastView=(location.hash||'#home').slice(1),homeY=0;
+addEventListener('hashchange',()=>{const sc=$('scroll'),to=(location.hash||'#home').slice(1);if(lastView==='home')homeY=sc.scrollTop;
+  const back=to==='home'&&(lastView==='port'||lastView==='ledger');lastView=to;sc.scrollTop=0;render();
+  if(back&&homeY>0){const v=$('v-home');v.style.animation='none';sc.scrollTop=homeY;requestAnimationFrame(()=>{sc.scrollTop=homeY;setTimeout(()=>{v.style.animation=''},400)})}});
 for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',tick);
 (async function start(){
   S.ym=today().slice(0,7);
