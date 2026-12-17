@@ -412,6 +412,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn del" id="hd-del" aria-label="Remove holding"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="hd-save">Save</button></div>
 </div>
 
+<input type="file" id="ico-file" accept=".json,application/json" style="position:fixed;left:-99px;width:1px;height:1px;opacity:0">
 <div class="sheet" id="sh-setup" role="dialog" aria-label="Investment setup">
   <div class="grab"></div><h3>Investment setup</h3>
   <p class="note" style="margin:0 2px 8px">Paste the setup text here. It marks the accounts as investments and fills in their holdings in one go.</p>
@@ -973,7 +974,7 @@ function renderMore(){
   const body=clear($('more-body'));
   if(!S.ready){body.append(h('div',{class:'empty',text:'Loading your data'}));return}
   const nTx=[...S.months.values()].reduce((t,m)=>t+m.rows.length,0);
-  if(S.accounts.length){body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup')))}
+  if(S.accounts.length){body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
   /* import */
   body.append(h('div',{class:'sec'},h('h2',{text:'Import from MoneyWiz'})));
   const imp=h('div',{class:'card in'});body.append(imp);
@@ -1406,7 +1407,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='48';let updAt=0;
+const APP_V='49';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -1597,6 +1598,10 @@ $('hd-del').addEventListener('click',async()=>{const a=accById(HD.acc),x=HD.x;if
 function parseHold(text){const out=[],bad=[];for(const line of String(text).split(/\n/)){const t=line.trim();if(!t)continue;const m=t.split(/[\s;|]+/),num=v=>v==null||v===''?NaN:Number(String(v).replace(/,/g,''));
     const s=(m[0]||'').toUpperCase(),lots=num(m[1]),avg=num(m[2]),px=num(m[3]);if(!okSym(s)||!/[A-Z]/.test(s)||!(lots>0)||!(avg>0)){bad.push(t);continue}out.push({s,lots,avg,px})}
   return {out,bad}}
+$('ico-file').addEventListener('change',async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+  try{if(f.size>3e6)throw 0;const j=JSON.parse(await f.text());if(!j||j.kind!=='money-tracker-icons'||!j.icons||typeof j.icons!=='object')throw 0;let n=0;
+    for(const k in j.icons){const v=j.icons[k];if(!okSym(k)||!okPic(v)||v.length>90000)continue;(S.sym[k]||(S.sym[k]={})).img=v;n++}
+    if(!n)throw 0;saveSym();tick();toast(n+' icons loaded');render()}catch(e){toast('That is not an icon file for this app.')}});
 function parseSetup(text){const blocks=[],errs=[];let cur=null;const nm=v=>String(v).replace(/\u00a0/g,' ').trim().toLowerCase(),find=n=>S.accounts.find(a=>nm(a.name)===nm(n));
   for(const raw of String(text).split(/\n/)){const t=raw.trim();if(!t)continue;
     if(t[0]==='@'){const parts=t.slice(1).split('|').map(x=>x.trim()),acc=find(parts[0]);cur={name:parts[0],acc,cash:null,lot:null,ccy:null,regular:false,lines:[]};blocks.push(cur);
