@@ -33,6 +33,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
 .num{font-family:var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -582,7 +584,18 @@ function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=net
 function applyTheme(){let c=THEMES[S.theme];if(c==='auto')c=ADAPT[adaptKey()];
   const r=document.documentElement.style;if(!c){r.removeProperty('--hero');r.removeProperty('--hero2')}else{r.setProperty('--hero',c[0]);r.setProperty('--hero2',c[1])}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c?c[0]:'#0E3B33')}
-async function setTheme(t){S.theme=t;try{localStorage.setItem('mt-theme',t)}catch(e){}tick();render();try{await tryW(()=>S.db.doc('meta/prefs').set({theme:t}))}catch(e){toast(errMsg(e))}}
+function themeCols(t){let c=THEMES[t];if(c==='auto')c=ADAPT[adaptKey()];return c||['#0E3B33','#15564A']}
+async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.clientX:innerWidth/2,y=ev&&ev.clientY?ev.clientY:innerHeight/2;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=()=>{S.theme=t;render()};
+  try{localStorage.setItem('mt-theme',t)}catch(e){}tick();
+  if(calm)go();
+  else{const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),col=themeCols(t)[1];
+    /* a soft ring in the new colour spreads from the fingertip, and the new theme is revealed inside it */
+    const d=r*2.3,w=h('div',{style:'position:fixed;left:'+x+'px;top:'+y+'px;width:'+d+'px;height:'+d+'px;margin:'+(-d/2)+'px 0 0 '+(-d/2)+'px;border-radius:50%;pointer-events:none;z-index:60;background:radial-gradient(closest-side,transparent 58%,color-mix(in srgb,'+col+' 55%,transparent) 80%,transparent 100%)'});
+    document.body.append(w);const an=w.animate([{transform:'scale(.03)',opacity:.75},{transform:'scale(1)',opacity:0}],{duration:950,easing:'cubic-bezier(.2,.7,.2,1)'});an.onfinish=an.oncancel=()=>w.remove();
+    if(document.startViewTransition){try{const vt=document.startViewTransition(go);vt.ready.then(()=>{document.documentElement.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+Math.ceil(r)+'px at '+x+'px '+y+'px)']},{duration:720,easing:'cubic-bezier(.3,.7,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{})}catch(e){go()}}
+    else go()}
+  try{await tryW(()=>S.db.doc('meta/prefs').set({theme:t}))}catch(e){toast(errMsg(e))}}
 
 /* ---------- rendering ---------- */
 function clear(e){while(e.firstChild)e.removeChild(e.firstChild);return e}
@@ -767,7 +780,7 @@ function renderMore(){
       h('label',{for:'imp-file',class:'btn',style:'display:grid;place-items:center;cursor:pointer',text:'Choose the CSV file'}),h('p',{id:'imp-prog',class:'note',style:'margin:10px 0 0'}))}
   /* theme */
   const sw=(t)=>{const c=THEMES[t],bg=c==='auto'?'conic-gradient(#15564A 0 33%,#6B5927 0 66%,#6D3933 0)':c?'linear-gradient(135deg,'+c[1]+','+c[0]+')':'linear-gradient(135deg,#15564A,#0E3B33)';
-    return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:()=>setTheme(t)},
+    return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:e=>setTheme(t,e)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+bg+';box-shadow:'+(S.theme===t?'0 0 0 3px var(--card),0 0 0 5px var(--ink)':'none')}),THEME_NAMES[t])};
   body.append(h('div',{class:'sec'},h('h2',{text:'Theme'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(THEMES).map(sw)),
     h('p',{class:'note',style:'margin:12px 0 0',text:'Adaptive follows your net worth over the last 30 days: green when it is up, amber when it is flat, a muted red when it is down.'})));
@@ -1107,7 +1120,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='22';let updAt=0;
+const APP_V='23';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
