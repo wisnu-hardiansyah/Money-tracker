@@ -142,7 +142,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hchip.out i{background:var(--houtb);color:var(--hout)}
 .hchip b{font:600 13.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcl{font-size:11.5px;opacity:.6;margin-left:2px;white-space:nowrap}
-.hsp .hgrid{position:absolute;inset:-46px 0 0;pointer-events:none;background-image:radial-gradient(circle,rgba(var(--hov),.6) .45px,transparent .8px),radial-gradient(circle,rgba(var(--hov),.6) .45px,transparent .8px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);opacity:.72}
+.sbwrap{position:relative;margin:0 -18px;padding:0 18px}.sbwrap .sbars{position:relative}.sbwrap .hgrid{inset:-18px 0 14px!important}
+.hsp .hgrid,.sbwrap .hgrid{position:absolute;inset:-46px 0 0;pointer-events:none;background-image:radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px),radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 52%,#000 0%,rgba(0,0,0,.45) 48%,transparent 100%);opacity:.72}
 .hsp svg{position:relative}
 .hero .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero .lbl{font-size:12.5px;opacity:.72;letter-spacing:.02em}
@@ -170,7 +171,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-top{animation:rise .34s cubic-bezier(.2,.8,.2,1)}
 /* every card on Insights is the home header's card: the same surface, edge and ink, with what is inside retuned to sit on it */
 #insights-body .card{position:relative;overflow:hidden;border-radius:26px;color:var(--hero-ink);background:linear-gradient(180deg,rgba(255,255,255,var(--sheen)),rgba(255,255,255,var(--lift)) 46%),radial-gradient(120% 90% at 85% 0%,var(--hbg2),var(--hbg1) 62%);box-shadow:0 10px 26px rgba(10,30,25,.1),var(--hedge)}
-#insights-body .card::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(var(--hov),.2) .8px,transparent 1.1px);background-size:20px 20px;-webkit-mask-image:linear-gradient(100deg,transparent 45%,#000);mask-image:linear-gradient(100deg,transparent 45%,#000);opacity:.4}
+#insights-body .card::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(var(--hov),.2) .8px,transparent 1.1px);background-size:20px 20px;-webkit-mask-image:linear-gradient(100deg,transparent 45%,#000);mask-image:linear-gradient(100deg,transparent 45%,#000);opacity:.32}
 #insights-body .card>*{position:relative;z-index:1}
 #insights-body .card .t1,#insights-body .card .amt,#insights-body .card .readout b,#insights-body .card p,#insights-body .card b{color:var(--hero-ink)}
 #insights-body .card .t2,#insights-body .card .readout span,#insights-body .card small,#insights-body .card .legend,#insights-body .card .invtot span,#insights-body .card .empty{color:var(--hero-ink);opacity:.66}
@@ -1226,7 +1227,7 @@ function renderInsights(){
   /* one card in the header's own form: label and period, the amount at the header's size, the reading under it, then the months */
   {const big=h('div',{class:'big'}),kt=fmt(kept,S.disp,{plus:true}),nt=fmt(netWorth(),S.disp);setBig(big,kt,kt.length>nt.length?kt:nt);
     body.append(h('div',{class:'hero ihero',style:'margin-top:14px'},h('div',{class:'top'},h('span',{class:'lbl',text:'Saving · '+ymLabel(S.insYm)})),big,
-      h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'Kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' that came in':'More went out than the '+sh(sel.inc)+' that came in'):'Nothing came in yet'}),bars,
+      h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'Kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' that came in':'More went out than the '+sh(sel.inc)+' that came in'):'Nothing came in yet'}),h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),
       h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Came in'),h('span',{},h('i',{class:'lg-out'}),'Spent'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Over'):null,h('span',{style:'margin-left:auto',text:m12.length>12?'Slide for earlier months':'Tap a month'}))))}
   {const it=[];if(prev.length>=2){const avgNet=prev.reduce((t,a)=>t+a.inc-a.out,0)/prev.length,avgInc=prev.reduce((t,a)=>t+a.inc,0)/prev.length;
       if(avgInc>0)it.push(['piggy-bank',avgNet>=0?'pine':'vermilion',['Over the last '+prev.length+' full months you kept ',h('b',{text:Math.round(avgNet/avgInc*100)+'%'}),' of what came in, about '+sh(avgNet)+' a month.']]);
@@ -2117,7 +2118,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='105';let updAt=0;
+const APP_V='106';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
