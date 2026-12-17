@@ -188,6 +188,20 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #tx-kb button.hit{background:color-mix(in srgb,var(--ink) 16%,var(--card));transform:scale(.94)}
 #tx-kb button.lock{background:color-mix(in srgb,var(--hero2) 40%,var(--card))}
 #tx-kb .half{flex:.5 1 0}
+.txtop{display:flex;gap:8px;align-items:stretch}.txtop .types{flex:1;min-width:0}
+.scanb{position:relative;flex:none;width:46px;border-radius:15px;display:grid;place-items:center;font-size:20px;color:var(--hero-ink);background:rgba(var(--hov),.1)}.scanb:active{transform:scale(.94)}
+.scanb[data-n]::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--hero-ink);color:var(--hbg1,#fff);font:700 10.5px/17px var(--fb);text-align:center}
+.attb{flex:none;width:36px;height:36px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:color-mix(in srgb,var(--hero) 60%,var(--ink));background:color-mix(in srgb,var(--hero2) 16%,transparent)}
+.attb:active{transform:scale(.92)}
+#tx-atts{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 14px;scrollbar-width:none}#tx-atts:empty{display:none}#tx-atts::-webkit-scrollbar{display:none}
+.att{position:relative;flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,var(--card));display:grid;place-items:center;color:var(--mute);font-size:22px}
+.att img{width:100%;height:100%;object-fit:cover;display:block}.att small{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;font-weight:600;letter-spacing:.03em}
+.att.busy{animation:blink 1s steps(2) infinite}
+#att-view{position:fixed;inset:0;z-index:60;background:rgba(8,12,11,.94);display:flex;flex-direction:column;opacity:0;transition:opacity .18s}#att-view.on{opacity:1}
+#att-view .pic{flex:1;min-height:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 14px) 10px 6px;color:#fff;text-align:center}
+#att-view .pic{overflow:hidden}#att-view img{max-width:100%;max-height:calc(100vh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;border-radius:10px}
+#att-view .bar{display:flex;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#att-view .bar button{flex:1;height:48px;border-radius:24px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:15px}#att-view .bar button.rm{color:#FFB4A6}
 </style>
 <section class="view" id="v-home">
   <div class="hero">
@@ -405,7 +419,7 @@ table.rec th{color:var(--mute);font-weight:600}
 <div class="sheet" id="sh-tx" role="dialog" aria-label="Transaction">
   <div class="grab"></div>
   <div class="txhero">
-    <div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button></div>
+    <div class="txtop"><button type="button" id="tx-scan" class="scanb" aria-label="Take a photo of a receipt, or choose a photo or file"><i class="ph ph-camera"></i></button><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button></div></div>
     <div class="txamt" id="tx-amtw" role="button" aria-label="Amount, opens the calculator"><span id="tx-ccy">Rp</span><input id="tx-amt" type="hidden"><b id="tx-disp" class="zero">0</b></div>
     <div class="txsub" id="tx-sub"></div>
   </div>
@@ -419,7 +433,8 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" inputmode="none" autocomplete="off" autocorrect="off" placeholder="None"></label>
     <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" inputmode="none" autocomplete="off" placeholder="Who or what"></label>
     <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" inputmode="none" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
-    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" inputmode="none" autocomplete="off" placeholder="Optional"></label>
+    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" inputmode="none" autocomplete="off" placeholder="Optional"><button type="button" id="tx-att" class="attb" aria-label="Attach a photo, screenshot or PDF"><i class="ph ph-paperclip"></i></button></label>
+    <div id="tx-atts"></div><input type="file" id="att-file" accept="image/*,application/pdf" multiple hidden>
   </div>
   <datalist id="cat-list"></datalist>
   <div class="acts"><button class="btn del" id="tx-del" aria-label="Delete transaction"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tx-save">Save</button></div>
@@ -763,6 +778,8 @@ async function loadAll(){
   S.cats=new Map();
   if(cs.exists)for(const c of (cs.data().list||[]))if(c&&c.n)S.cats.set(c.n,{i:c.i,c:c.c});
   if(fx.exists){const f=fx.data();S.fx={IDR:1};for(const k in (f.r||{}))if(+f.r[k]>0)S.fx[k]=+f.r[k];S.fx.IDR=1;S.fxAt=f.at||''}
+  S.files={};try{const fd=await db.doc('meta/files').get();if(fd.exists&&fd.data().m&&typeof fd.data().m==='object')S.files=fd.data().m}catch(e){}
+  setTimeout(()=>{attSweep().catch(()=>{})},4000);
   S.fresh=!ms.metadata.fromCache&&!as.metadata.fromCache;
   cache={}}
 async function fetchMonth(ym){
@@ -845,7 +862,7 @@ function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
   const other=r.x?(accById(r.x)||{name:r.x}).name:'';
   const sub=[r.x?(r.v<0?'to ':'from ')+other:(r.j?'Balance adjustment':r.c||'Uncategorised'),a?a.name:''].filter(Boolean).join(' · ');
   const el=h('button',{class:'row','data-tx':r.id,onclick:()=>{if(Date.now()-dragJust<500)return;if(txSw){closeTxSw();return}openTx(r)}},mark(m.i,m.c),h('span',{class:'tx'},h('div',{class:'t1',text:title}),h('div',{class:'t2',text:sub})),
-    h('span',{class:'amt '+(r.x||r.j?'':(r.v<0?'neg':'pos')),text:fmt(r.v,ccy,{plus:!r.x&&!r.j})}));TXR.set(el,r);return el}
+    h('span',{class:'amt '+(r.x||r.j?'':(r.v<0?'neg':'pos')),text:fmt(r.v,ccy,{plus:!r.x&&!r.j})}));TXR.set(el,r);if(Array.isArray(r.f)&&r.f.length){const t1=el.querySelector('.t1');if(t1)t1.append(' ',h('i',{class:'ph ph-paperclip','aria-label':'Has an attachment',style:'font-size:12px;opacity:.55;vertical-align:-1px'}))}return el}
 const TXR=new WeakMap();
 function sparkPath(vals,W,H,pad){if(vals.length<2)return null;let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
   const x=i=>pad+i*(W-2*pad)/(vals.length-1),y=v=>H-pad-(v-lo)*(H-2*pad)/(hi-lo);
@@ -1136,7 +1153,7 @@ function renderMore(){
   let lastB='';try{lastB=localStorage.getItem('mt-backup')||''}catch(e){}
   const bf=h('input',{type:'file',id:'bk-file',style:'position:absolute;width:1px;height:1px;opacity:0',onchange:importBackup});
   body.append(h('div',{class:'sec'},h('h2',{text:'Backup'}),h('span',{class:'sub',text:lastB?'last saved '+lastB:'never saved'})),
-    h('div',{class:'card in'},h('p',{style:'margin:0 0 12px',text:S.accounts.length+' accounts and '+nTx.toLocaleString('en-GB')+' transactions are stored on this device only. Save a backup file to iCloud Drive or Files regularly: if the app is removed from the phone, the backup is the only copy.'}),
+    h('div',{class:'card in'},h('p',{style:'margin:0 0 12px',text:S.accounts.length+' accounts and '+nTx.toLocaleString('en-GB')+' transactions'+(attTotals().n?', with '+attTotals().n+(attTotals().n===1?' attachment':' attachments')+' taking '+attSize(attTotals().b)+',':'')+' are stored on this device only. Save a backup file to iCloud Drive or Files regularly: if the app is removed from the phone, the backup is the only copy.'}),
       h('div',{class:'acts',style:'margin-top:0'},bf,h('label',{for:'bk-file',class:'btn ghost',style:'display:grid;place-items:center;cursor:pointer',text:'Restore'}),h('button',{class:'btn',text:'Save a backup',onclick:()=>exportBackup().catch(e=>toast(errMsg(e)))}))),
     h('div',{class:'pad',style:'margin-top:12px'},h('button',{class:'pill warn',onclick:eraseAll},ico('trash'),'Erase everything')),
     h('p',{class:'note',style:'margin-top:16px',text:'Version '+APP_V+'. The app checks for a newer version each time you open it.'}))}
@@ -1160,7 +1177,51 @@ for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('cli
 function ask(title,msg,yes){return new Promise(res=>{$('ok-title').textContent=title;$('ok-msg').textContent=msg;$('ok-yes').textContent=yes||'OK';openSheet('sh-ok');
   const done=v=>{$('ok-yes').onclick=$('ok-no').onclick=null;closeSheet();res(v)};$('ok-yes').onclick=()=>done(true);$('ok-no').onclick=()=>done(false)})}
 
-let TX={row:null,type:'exp'};
+let TX={row:null,type:'exp',files:[],gone:[]};
+/* ---------- attachments: receipts, screenshots, invoices. Each file is kept on the phone as its own record, apart from the transactions, so the ledger stays quick to load.
+   A small index (meta/files) holds name, kind and size for every file. Photos are shrunk before they are stored. Files leave with their transaction, and anything
+   left without a transaction (a tray closed before saving) is swept away the next time the app opens. They travel inside the backup file. ---------- */
+const ATT={side:1500,q:.72,pdfMax:4e6,cache:new Map()};S.files={};
+const attSize=n=>n<1e5?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(1)+' MB';
+const attTotals=()=>{let n=0,b=0;for(const k in S.files){n++;b+=+S.files[k].s||0}return {n,b}};
+const attIdx=()=>S.db.doc('meta/files').set({m:S.files});
+const attRead=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+async function attShrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image'));i.src=url});
+    const k=Math.min(1,ATT.side/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),hh=Math.max(1,Math.round(img.naturalHeight*k)),c=document.createElement('canvas');c.width=w;c.height=hh;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,hh);x.drawImage(img,0,0,w,hh);return c.toDataURL('image/jpeg',ATT.q)}finally{URL.revokeObjectURL(url)}}
+async function attAdd(file){const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||''),pic=/^image\//.test(file.type||'');
+  if(!pdf&&!pic){toast('Only photos, screenshots and PDFs can be attached');return null}
+  if(pdf&&file.size>ATT.pdfMax){toast('That PDF is over 4 MB. Attach a smaller one');return null}
+  let data;try{data=pdf?await attRead(file):await attShrink(file)}catch(e){toast('That file could not be read');return null}
+  const id=uid(),size=Math.round((data.length-data.indexOf(',')-1)*.75),name=String(file.name||(pdf?'document.pdf':'photo.jpg')).slice(0,80);
+  await S.db.doc('files/'+id).set({name,type:pdf?'application/pdf':'image/jpeg',size,at:Date.now(),data});
+  S.files[id]={n:name,t:pdf?'pdf':'img',s:size};await attIdx();ATT.cache.set(id,data);
+  /* ask the phone not to clear this app's storage on its own */
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+  return id}
+async function attGet(id){if(ATT.cache.has(id))return ATT.cache.get(id);const d=await S.db.doc('files/'+id).get();if(!d.exists)return null;const v=d.data().data;if(ATT.cache.size>24)ATT.cache.delete(ATT.cache.keys().next().value);ATT.cache.set(id,v);return v}
+async function attDel(ids){ids=[...new Set(ids||[])].filter(Boolean);if(!ids.length)return;for(const id of ids){try{await S.db.doc('files/'+id).delete()}catch(e){}delete S.files[id];ATT.cache.delete(id)}try{await attIdx()}catch(e){}}
+async function attSweep(){if(openSheets.length)return;const used=new Set();for(const m of S.months.values())for(const r of m.rows)if(Array.isArray(r.f))for(const id of r.f)used.add(id);
+  await attDel(Object.keys(S.files).filter(id=>!used.has(id)))}
+function attDraw(){const host=clear($('tx-atts')),off=TX.row&&TX.row.s;$('tx-att').style.display=$('tx-scan').style.display=off?'none':'';if(TX.files.length)$('tx-scan').dataset.n=TX.files.length;else delete $('tx-scan').dataset.n;
+  for(const id of TX.files){const meta=S.files[id]||{t:'img',n:''},cell=h('button',{type:'button',class:'att','aria-label':'Open attachment '+(meta.n||''),onclick:()=>attOpen(id)});
+    if(meta.t==='pdf')cell.append(h('i',{class:'ph ph-file-pdf'}),h('small',{text:'PDF'}));else attGet(id).then(v=>{if(v&&cell.isConnected)cell.append(h('img',{src:v,alt:''}))});
+    host.append(cell)}}
+async function attShare(id){const meta=S.files[id]||{},v=await attGet(id);if(!v)return;const blob=await (await fetch(v)).blob(),name=meta.n||(meta.t==='pdf'?'document.pdf':'photo.jpg'),f=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
+async function attOpen(id){const meta=S.files[id]||{t:'img',n:''},pic=h('div',{class:'pic'}),close=()=>{v.classList.remove('on');setTimeout(()=>v.remove(),190)};
+  const v=h('div',{id:'att-view',role:'dialog','aria-label':'Attachment'},pic,h('div',{class:'bar'},
+    h('button',{class:'rm',text:'Remove',onclick:()=>{TX.files=TX.files.filter(x=>x!==id);TX.gone.push(id);attDraw();close()}}),
+    h('button',{text:meta.t==='pdf'?'Open':'Share',onclick:()=>attShare(id)}),h('button',{text:'Close',onclick:close})));
+  pic.addEventListener('click',close);document.body.append(v);requestAnimationFrame(()=>v.classList.add('on'));
+  if(meta.t==='pdf')pic.append(h('div',{},h('i',{class:'ph ph-file-pdf',style:'font-size:54px;display:block;margin-bottom:10px'}),h('div',{text:meta.n||'PDF'}),h('div',{style:'opacity:.6;font-size:13px;margin-top:4px',text:attSize(meta.s||0)})));
+  else{const d=await attGet(id);if(d)pic.append(h('img',{src:d,alt:meta.n||'Attachment'}));else pic.append('This attachment is no longer on the phone.')}}
+for(const id of ['tx-att','tx-scan'])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();$('att-file').value='';$('att-file').click()});
+$('att-file').addEventListener('change',async e=>{const fs=[...(e.target.files||[])].slice(0,6);if(!fs.length)return;
+  for(const f of fs){const ph=h('div',{class:'att busy'},h('i',{class:'ph ph-paperclip'}));$('tx-atts').append(ph);
+    try{const id=await attAdd(f);if(id)TX.files.push(id)}catch(err){toast(errMsg(err))}}
+  attDraw()});
 function fillAccSel(el,val){clear(el);for(const a of S.accounts)el.append(h('option',{value:a.id,text:a.name+' ('+a.ccy+')'}));if(val)el.value=val}
 function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   for(const b of $('tx-types').children)b.classList.toggle('on',b.dataset.t===TX.type);
@@ -1309,6 +1370,7 @@ function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
   fillAccSel($('tx-acc'),r?r.a:(S.facc||S.accounts[0].id));fillAccSel($('tx-to'),(S.accounts.find(a=>a.id!==$('tx-acc').value)||S.accounts[0]).id);
   $('tx-amt').value=r?String(Math.abs(r.v)):'';$('tx-toamt').value='';$('tx-date').value=r?r.d:today();
   $('tx-cat').value=r&&r.c||'';$('tx-desc').value=r&&r.n||'';$('tx-payee').value=r&&r.p||'';$('tx-memo').value=r&&r.m||'';
+  TX.files=(r&&Array.isArray(r.f)?r.f:[]).filter(id=>S.files[id]);TX.gone=[];attDraw();
   CALC.s=r?String(Math.abs(r.v)):'';txLayout();calcShow(!r);openSheet('sh-tx')}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
 $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
@@ -1323,7 +1385,7 @@ $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
   const text=$('tx-payee').value.trim(),desc=$('tx-desc').value.trim(),memo=$('tx-memo').value.trim(),cat=$('tx-cat').value.trim(),ym=d.slice(0,7),now=new Date(),tm=p2(now.getHours())+':'+p2(now.getMinutes());
   const put=(o,k,v)=>{if(v)o[k]=v;else delete o[k]};
   if(TX.row){const old=TX.row,nr=Object.assign({},old);nr.d=d;nr.a=accId;
-    nr.v=old.x||old.j?(old.v<0?-amt:amt):(TX.type==='exp'?-amt:amt);put(nr,'p',text);put(nr,'n',desc);put(nr,'m',memo);if(!old.x&&!old.j)put(nr,'c',cat);
+    nr.v=old.x||old.j?(old.v<0?-amt:amt):(TX.type==='exp'?-amt:amt);put(nr,'p',text);put(nr,'n',desc);put(nr,'m',memo);if(!old.x&&!old.j)put(nr,'c',cat);put(nr,'f',TX.files.length?TX.files.slice():null);
     const oym=old.d.slice(0,7);
     if(oym===ym)await mutateMonth(ym,rows=>rows.map(r=>r.id===old.id?nr:r));
     else{await mutateMonth(ym,rows=>rows.concat([nr]));await mutateMonth(oym,rows=>rows.filter(r=>r.id!==old.id))}}
@@ -1331,14 +1393,16 @@ $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
     if(toId===accId){toast('Choose two different accounts');return}
     let got=amt;if(a.ccy!==b.ccy){got=Math.abs(parseAmt($('tx-toamt').value));if(!(got>0)){const c=conv(amt,a.ccy,b.ccy);if(c==null){toast('Enter the amount received');return}got=round2(c)}}
     const k=uid(),o1={id:uid(),d,t:tm,a:accId,v:-amt,x:toId,k},o2={id:uid(),d,t:tm,a:toId,v:got,x:accId,k};
-    for(const o of [o1,o2]){put(o,'p',text);put(o,'n',desc);put(o,'m',memo)}
+    for(const o of [o1,o2]){put(o,'p',text);put(o,'n',desc);put(o,'m',memo)}put(o1,'f',TX.files.length?TX.files.slice():null);
     await mutateMonth(ym,rows=>rows.concat([o1,o2]))}
-  else{const o={id:uid(),d,t:tm,a:accId,v:TX.type==='exp'?-amt:amt};put(o,'p',text);put(o,'n',desc);put(o,'m',memo);put(o,'c',cat);
+  else{const o={id:uid(),d,t:tm,a:accId,v:TX.type==='exp'?-amt:amt};put(o,'p',text);put(o,'n',desc);put(o,'m',memo);put(o,'c',cat);put(o,'f',TX.files.length?TX.files.slice():null);
     await mutateMonth(ym,rows=>rows.concat([o]))}
+  if(TX.gone.length)attDel(TX.gone.filter(id=>!TX.files.includes(id))).catch(()=>{});
   if(cat&&!S.cats.has(cat)){const g=guess(CATG,cat,{i:'tag',c:'slate'});S.cats.set(cat,g);saveCats().catch(()=>{})}
   S.ym=ym;tick();closeSheet();toast('Saved');render()}));
-async function delTx(old){const ids=new Set([old.id]),yms=new Set([old.d.slice(0,7)]);
-  if(old.k)for(const [ym,m] of S.months)for(const r of m.rows)if(r.k===old.k){ids.add(r.id);yms.add(ym)}
+async function delTx(old){const ids=new Set([old.id]),yms=new Set([old.d.slice(0,7)]),fs=(old.f||[]).slice();
+  if(old.k)for(const [ym,m] of S.months)for(const r of m.rows)if(r.k===old.k){ids.add(r.id);yms.add(ym);if(r.f)fs.push(...r.f)}
+  if(fs.length)attDel(fs).catch(()=>{});
   const invId=old.s&&old.u?undoTrade(old):null;
   for(const ym of yms)await mutateMonth(ym,rows=>rows.filter(r=>!ids.has(r.id)));
   if(invId){await saveHold();await syncInv(invId)}}
@@ -1778,7 +1842,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='88';let updAt=0;
+const APP_V='89';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
