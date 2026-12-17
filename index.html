@@ -1688,7 +1688,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 /* ---------- in Activity, a pull to the left on a transaction brings out Delete; pressing it deletes. The page turns to the left from anywhere that is not a transaction ---------- */
 let txSw=null,TXS=0;
 function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
-(function(){const host=$('v-ledger'),W=76;let g=null;
+(function(){const host=$('v-ledger'),W=76,FAR=150;let g=null;
   function begin(row){const r=TXR.get(row);if(!r)return null;const card=row.parentNode;card.style.position='relative';
     /* the same block as Edit and Archive on an account, in red */
     const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex'},
@@ -1703,6 +1703,8 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
       /* open already: either way moves the row. Closed: a pull to the left on a transaction is always Delete, whatever the speed; only a move to the right belongs to the page */
       if(!g.s){if(dx>0){g=null;TXS=0;return}g.s=begin(g.row);if(!g.s){g=null;TXS=0;return}}
       g.on=true;TXS=2;g.x=x;g.s.row.style.transition='none';return}
+    /* by distance: a short pull stops at Delete; keep pulling well past it and the row lets go and the page turns instead */
+    if(g.base===0&&dx<-FAR){const s0=g.s;g=null;TXS=0;txSw=null;s0.row.style.transition='transform .18s';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},190);return}
     if(e.cancelable)e.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)'},{passive:false});
   const end=()=>{TXS=0;if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();txSw=s0.s;
     const vel=s0.pt?(s0.cx-s0.pv)/Math.max(1,s0.lt-s0.pt):0,wasOpen=s0.base<0,open=wasOpen?!(s0.cx>-W+20||vel>.25):(s0.cx<-W*.4||vel<-.3);
@@ -1724,7 +1726,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
     try{RENDER[to]()}catch(e){}
     cv.classList.remove('rise');nx.classList.remove('rise');cv.style.transition='none';cv.style.willChange='transform';sc.style.overflowY='hidden';return true}
   function place(dx){/* the marker in the bottom bar travels with the page, the same fraction of the way */pillTo(g.p0+(g.p1-g.p0)*Math.min(1,Math.abs(dx)/g.W),g.tr||'none');g.cv.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)';g.nx.style.transform='translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0)'}
-  function move(x,y,ev){if(!g)return;if(TXS===2){g=null;return}if(TXS===1&&!g.on)return;let dx=x-g.x;const dy=y-g.y;
+  function move(x,y,ev){if(!g)return;if(TXS&&!g.on)return;let dx=x-g.x;const dy=y-g.y;
     if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6)return;if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
     if(ev.cancelable)ev.preventDefault();if(dx*g.dir>0)dx=0;g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.dx=dx;place(dx)}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;busy=true;
@@ -1762,7 +1764,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='83';let updAt=0;
+const APP_V='84';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
