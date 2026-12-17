@@ -1091,14 +1091,18 @@ $('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
 $('bud-see').addEventListener('click',()=>{const c=$('bud-cat').value;closeSheet();S.fcat=c;S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
-function nwHero(){const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true}),kept=o.inc-o.out;
-  const seg=h('div',{class:'types'},[['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']].map(([n,l])=>h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.insT0=performance.now();renderHome();renderInsights()}})));
+function nwHero(){/* Insights keeps its own period: changing it here leaves the home header as it was */
+  const home=S.span;if(S.ispan==null){let v=null;try{v=localStorage.getItem('mt-ispan')}catch(e){}S.ispan=v==='30'||v==='90'||v==='365'?+v:v==='m'?'m':home}
+  S.span=S.ispan;try{
+  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true}),kept=o.inc-o.out;
+  const seg=h('div',{class:'types'},[['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']].map(([n,l])=>h('button',{class:n===S.ispan?'on':'',text:l,onclick:()=>{S.ispan=n;try{localStorage.setItem('mt-ispan',String(n))}catch(e){}tick();S.insT0=performance.now();renderInsights()}})));
   const chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v})),svg=SVG('svg',{'aria-hidden':'true'});
   const el=h('div',{class:'txhero sumhero',style:'margin:0 12px'},seg,h('div',{class:'big',text:fmt(nw,S.disp)}),h('div',{class:'lbl',text:'Net worth · '+(o.nw>=0?'up ':'down ')+sh(Math.abs(o.nw))+(mo?' this month':' in '+per)}),
     h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),svg);
-  requestAnimationFrame(()=>{if(!svg.isConnected)return;const dn=dailyNw('nw'),few=dn.length>120,pts=dn.filter((q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    chart(svg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.insT0,dur:700,fade:1,inset:14,marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})});
-  return el}
+  const dn=dailyNw('nw'),few=dn.length>120,pts=dn.filter((q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,
+    marks=[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}];
+  requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.insT0,dur:700,fade:1,inset:14,marks})});
+  return el}finally{S.span=home}}
 /* what the investments are worth against what went in: the same cards on Insights and in the Investments tray */
 function invParts(inSheet){
   const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
@@ -1995,7 +1999,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='94';let updAt=0;
+const APP_V='95';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
