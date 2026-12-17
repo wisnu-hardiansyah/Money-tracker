@@ -155,7 +155,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hero .flow div+div{padding-left:0;text-align:right}
 .hero .flow span{display:block;font-size:11.5px;opacity:.68;letter-spacing:.02em}
 .hero .flow b{font:600 15.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
-.hero svg{display:block;width:100%;height:136px;margin-top:0;opacity:.95}
+.hero svg{display:block;width:100%;height:168px;margin-top:0;opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 91%,rgba(0,0,0,.25) 100%),linear-gradient(180deg,#000 62%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 91%,rgba(0,0,0,.25) 100%),linear-gradient(180deg,#000 62%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero svg text{font:600 11.5px var(--fb);fill:#fff;font-variant-numeric:tabular-nums}
 .tiles{display:flex;gap:8px;margin-top:12px}
 .tiles div{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;min-width:0}
@@ -836,7 +836,7 @@ function _renderHome(){
   $('hero-sub').textContent=sub;
   if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
   {const dn=dailyNw(),mi=Math.max(0,dn.findIndex(p=>p.d===today().slice(0,7)+'-01')-1),base=dn[mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    chart($('hero-spark'),dn.map(p=>p.v),136,{line:'rgba(255,255,255,.95)',t0:S.drawT0,pad:[30,12,0,18],marks:[{i:mi,label:'1 '+new Date(today()+'T00:00').toLocaleDateString('en-GB',{month:'short'}),dim:true},{i:dn.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+    chart($('hero-spark'),dn.map(p=>p.v),168,{line:'rgba(255,255,255,.95)',t0:S.drawT0,pad:[30,26,0,30],marks:[{i:mi,label:'1 '+new Date(today()+'T00:00').toLocaleDateString('en-GB',{month:'short'}),dim:true},{i:dn.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
   const g=agg(today().slice(0,7));$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
   if(useG)for(const g of groupNames())groups.set(g,[]);
@@ -1407,7 +1407,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='49';let updAt=0;
+const APP_V='50';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
