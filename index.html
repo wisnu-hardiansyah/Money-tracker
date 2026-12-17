@@ -862,7 +862,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
   /* inset: an inner border for the header chart. The last point with its glow, the markers and every label stay inside it, in line with the gear and the label above */
-  const IN=o.inset||0,[pt,pb,pl,pr]=o.npad||(IN?[8,6,IN+6,IN+8]:[8,6,2,9]),X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
+  const IN=o.inset||0,[pt,pb,pl,pr]=o.npad||(IN?[8,6,2,IN+8]:[8,6,2,9]),X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
   const st=(el,css)=>{el.style.cssText=css;return el},defs=SVG('defs',{});
   const rg=SVG('radialGradient',{id:id+'r',cx:.5,cy:.45,r:.62});[[0,1],[.55,.9],[1,0]].forEach(([f,a])=>rg.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
   const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H});mk.append(SVG('rect',{x:0,y:0,width:W,height:H,fill:'url(#'+id+'r)'}));
@@ -877,7 +877,8 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   body.append(SVG('path',{d:d+(o.npad?' L'+W+' '+last[1].toFixed(1)+' L'+W+' '+H:' L'+last[0].toFixed(1)+' '+H)+' L'+pts[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
     st(SVG('path',{d,fill:'none','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'}),'stroke:'+o.line));
   if(o.fade){/* the line and its fill fade out toward the left edge and the bottom; markers and labels stay crisp */
-    const gx=SVG('linearGradient',{id:id+'fx',x1:0,x2:1,y1:0,y2:0});[[0,0],[.16,1],[1,1]].forEach(([f,a])=>gx.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
+    const gx=SVG('linearGradient',{id:id+'fx',x1:0,x2:1,y1:0,y2:0});/* with an inner border the line runs on past it to the card's edge on the left, solid inside the border and fading away outside it */
+    (IN?[[0,0],[(IN+6)/W,1],[1,1]]:[[0,0],[.16,1],[1,1]]).forEach(([f,a])=>gx.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
     const gy=SVG('linearGradient',{id:id+'fy',x1:0,x2:0,y1:0,y2:1});[[0,1],[.66,1],[1,0]].forEach(([f,a])=>gy.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
     const mx=SVG('mask',{id:id+'mx',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20}),my=SVG('mask',{id:id+'my',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20});
     mx.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fx)'}));my.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fy)'}));defs.append(gx,gy,mx,my);
@@ -1770,7 +1771,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='86';let updAt=0;
+const APP_V='87';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
