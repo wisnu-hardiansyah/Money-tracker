@@ -182,6 +182,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #insights-body .card .invtot div{background:rgba(var(--hov),.09)}
 #insights-body .card .types{background:rgba(var(--hov),.1)!important}#insights-body .card .types button{color:var(--hero-ink);opacity:.62}#insights-body .card .types button.on{background:rgba(var(--hov),.22);box-shadow:none;color:var(--hero-ink);opacity:1}
 #insights-body .card .legend i[style*="hero2"]{background:var(--hline)!important}#insights-body .card .legend i[style*="pos"]{background:var(--hin)!important}
+/* the actions behind a swiped row: frosted tiles, each keeping its own colour as a tint */
+.swb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;border-radius:16px;color:color-mix(in srgb,var(--c) 80%,var(--ink));background:color-mix(in srgb,var(--c) 20%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);transition:transform .1s}
+.swb:active{transform:scale(.94)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
+:root[data-theme="dark"] .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
 .insq{font-size:13.5px;color:var(--mute);margin:-4px 16px 8px}
 .budrow{display:block;width:100%;text-align:left;padding:12px 14px}.budrow+.budrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .budrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budrow .t1{font-weight:600}.budrow .amt{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1877,8 +1882,8 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   cache={};tick();render();try{await saveAcc(a);await saveGroups()}catch(e){toast(errMsg(e));return}toast(on?'Moved to '+name:'Restored')}
 (function(){const host=$('home-body'),W=152;let g=null;
   function begin(row){const a=accById(row.dataset.acc);if(!a)return null;const card=row.parentNode;card.style.position='relative';
-    const btn=(icon,label,bg,fn)=>h('button',{style:'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:#fff;background:'+bg,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon,style:'font-size:19px'}),label);
-    const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
+    const btn=(icon,label,bg,fn)=>h('button',{class:'swb',style:'--c:'+bg,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon,style:'font-size:19px'}),label);
+    const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
     card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.background='var(--card)';row.style.transition='none';return {row,acts}}
   /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
@@ -1940,8 +1945,8 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
 (function(){const host=$('v-ledger'),W=76,FAR=150;let g=null;
   function begin(row){const r=TXR.get(row);if(!r)return null;const card=row.parentNode;card.style.position='relative';
     /* the same block as Edit and Archive on an account, in red */
-    const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex'},
-      h('button',{'aria-label':'Delete this transaction',style:'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:#fff;background:#C2452D',
+    const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;padding:5px 5px 5px 0;box-sizing:border-box'},
+      h('button',{'aria-label':'Delete this transaction',class:'swb',style:'--c:#C2452D',
         onclick:async e=>{e.stopPropagation();tick();const sw=txSw;txSw=null;row.style.transition='transform .2s,opacity .2s';row.style.transform='translate3d(-100%,0,0)';row.style.opacity='0';
           try{await delTx(r);toast(r.k?'Transfer deleted, both sides':'Deleted')}catch(err){toast(errMsg(err))}if(sw)sw.acts.remove();cache={};render()}},h('i',{class:'ph ph-minus-circle',style:'font-size:19px'}),'Delete'));
     card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.background='var(--card)';row.style.transition='none';return {row,acts}}
@@ -2013,7 +2018,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='97';let updAt=0;
+const APP_V='98';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
