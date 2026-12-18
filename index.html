@@ -377,14 +377,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* light through water: soft beams of the account's colour fall from the top edge and thin out with depth, each one swaying, widening and brightening on its own time, as the surface above it moves */
 .aglow u{position:absolute;left:-12%;right:-12%;top:-24px;height:400px;display:none;text-decoration:none;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent)}.aglow.on u{display:block}
 /* the softness of each beam is drawn into it as a gradient that fades to nothing at both sides, so the phone no longer has to blur anything while it moves */
-.aglow s{position:absolute;top:0;height:100%;margin-left:-3%;padding:0 3%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;background:linear-gradient(90deg,transparent 0,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 34%,transparent) 22%,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 78%,transparent) 50%,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 34%,transparent) 78%,transparent 100%);animation:ray1 5.2s ease-in-out infinite alternate}
-.aglow s:nth-child(1){left:2%;width:11%;animation-duration:4.6s}
-.aglow s:nth-child(2){left:17%;width:6%;animation-name:ray2;animation-duration:3.4s;animation-delay:-1.2s}
-.aglow s:nth-child(3){left:30%;width:14%;animation-duration:6.1s;animation-delay:-2.5s}
-.aglow s:nth-child(4){left:49%;width:7%;animation-name:ray2;animation-duration:4.1s;animation-delay:-.6s}
-.aglow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:5.4s;animation-delay:-3.1s}
-.aglow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:3.8s;animation-delay:-2s}
-.aglow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:6.6s;animation-delay:-1s}
+.aglow s{position:absolute;top:0;height:100%;margin-left:-3%;padding:0 3%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;background:linear-gradient(90deg,transparent 0,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 34%,transparent) 22%,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 78%,transparent) 50%,color-mix(in srgb,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 34%,transparent) 78%,transparent 100%);animation:ray1 8.8s ease-in-out infinite alternate}
+.aglow s:nth-child(1){left:2%;width:11%;animation-duration:7.8s}
+.aglow s:nth-child(2){left:17%;width:6%;animation-name:ray2;animation-duration:5.8s;animation-delay:-1.2s}
+.aglow s:nth-child(3){left:30%;width:14%;animation-duration:10.4s;animation-delay:-2.5s}
+.aglow s:nth-child(4){left:49%;width:7%;animation-name:ray2;animation-duration:7s;animation-delay:-.6s}
+.aglow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:9.2s;animation-delay:-3.1s}
+.aglow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:6.5s;animation-delay:-2s}
+.aglow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:11.2s;animation-delay:-1s}
 @keyframes ray1{0%{transform:skewX(-17deg) translateX(-14px) scaleX(.7);opacity:.1}45%{opacity:var(--ro,.44)}100%{transform:skewX(-8deg) translateX(20px) scaleX(1.3);opacity:.22}}
 @keyframes ray2{0%{transform:skewX(-10deg) translateX(16px) scaleX(1.2);opacity:var(--ro,.44)}55%{opacity:.08}100%{transform:skewX(-19deg) translateX(-18px) scaleX(.75);opacity:.4}}
 @keyframes ray3{0%{transform:skewX(-13deg) translateX(-8px) scaleX(1);opacity:.28}35%{opacity:.06}70%{opacity:var(--ro,.44)}100%{transform:skewX(-6deg) translateX(24px) scaleX(1.4);opacity:.16}}
@@ -1381,9 +1381,9 @@ const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 const AMB_NAMES=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','edgem','edgeb','lg1','lg2','lg3','lgb','ray1','ray2','ray3','heroamb']),AMB_IDLE=6000;
 let ambTouch=performance.now(),ambHoldT=0,ambRest=false,ambTimer=0,ambRamp=0;
 const ambAnims=()=>{try{return document.getAnimations().filter(a=>AMB_NAMES.has(a.animationName))}catch(e){return []}};
-function ambSleep(){if(ambRest)return;ambRest=true;const list=ambAnims(),t0=performance.now(),D=900;cancelAnimationFrame(ambRamp);
-  /* it slows over the best part of a second, then is stopped outright so nothing is left running */
-  (function step(){if(!ambRest)return;const k=Math.min(1,(performance.now()-t0)/D),r=Math.max(.02,1-k);for(const a of list)try{a.updatePlaybackRate(r)}catch(e){}
+function ambSleep(){if(ambRest)return;ambRest=true;const list=ambAnims(),t0=performance.now(),D=2400;cancelAnimationFrame(ambRamp);
+  /* it glides to a halt over a couple of seconds, quickly at first and then ever more gently, and only then is stopped outright so nothing is left running */
+  (function step(){if(!ambRest)return;const k=Math.min(1,(performance.now()-t0)/D),r=Math.max(.02,(1-k)*(1-k));for(const a of list)try{a.updatePlaybackRate(r)}catch(e){}
     if(k<1)ambRamp=requestAnimationFrame(step);else{document.documentElement.classList.add('amb-rest');for(const a of list)try{a.updatePlaybackRate(1)}catch(e){}}})()}
 function ambWake(){ambTouch=performance.now();clearTimeout(ambTimer);ambTimer=setTimeout(ambSleep,AMB_IDLE);if(!ambRest)return;ambRest=false;cancelAnimationFrame(ambRamp);document.documentElement.classList.remove('amb-rest');for(const a of ambAnims())try{a.updatePlaybackRate(1)}catch(e){}}
 function ambHold(ms){const until=performance.now()+ms;if(until<=ambHoldT)return;ambHoldT=until;document.documentElement.classList.add('amb-hold');setTimeout(()=>{if(performance.now()>=ambHoldT-8)document.documentElement.classList.remove('amb-hold')},ms)}
@@ -2894,7 +2894,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='207';let updAt=0;
+const APP_V='208';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
