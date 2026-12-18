@@ -48,18 +48,18 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #amb i:nth-child(n+3){display:none}
 /* the Living theme: five soft lights in different colours drift across the page all the time, and a band of light breathes along the bottom edge of the screen */
 :root[data-live] #amb i{display:block;width:95vmax;height:95vmax}
-:root[data-live] #amb i:nth-child(1){left:-50vmax;top:-30vmax;right:auto;bottom:auto;background:radial-gradient(closest-side,rgba(47,107,255,.34),transparent);animation:lv1 19s ease-in-out infinite alternate}
-:root[data-live] #amb i:nth-child(2){right:-55vmax;top:-5vmax;left:auto;bottom:auto;background:radial-gradient(closest-side,rgba(138,91,255,.30),transparent);animation:lv2 23s ease-in-out infinite alternate}
-:root[data-live] #amb i:nth-child(3){left:-35vmax;bottom:-45vmax;top:auto;right:auto;background:radial-gradient(closest-side,rgba(53,214,194,.30),transparent);animation:lv3 17s ease-in-out infinite alternate}
-:root[data-live] #amb i:nth-child(4){right:-40vmax;bottom:-50vmax;left:auto;top:auto;background:radial-gradient(closest-side,rgba(255,111,168,.26),transparent);animation:lv4 21s ease-in-out infinite alternate}
-:root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.22),transparent);animation:lv5 27s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(1){left:-50vmax;top:-30vmax;right:auto;bottom:auto;background:radial-gradient(closest-side,rgba(47,107,255,.29),transparent);animation:lv1 19s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(2){right:-55vmax;top:-5vmax;left:auto;bottom:auto;background:radial-gradient(closest-side,rgba(138,91,255,.255),transparent);animation:lv2 23s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(3){left:-35vmax;bottom:-45vmax;top:auto;right:auto;background:radial-gradient(closest-side,rgba(53,214,194,.255),transparent);animation:lv3 17s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(4){right:-40vmax;bottom:-50vmax;left:auto;top:auto;background:radial-gradient(closest-side,rgba(255,111,168,.22),transparent);animation:lv4 21s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.19),transparent);animation:lv5 27s ease-in-out infinite alternate}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, slightly grey white, whatever colour is passing behind them */
 :root[data-live] .view .card{background:color-mix(in srgb,color-mix(in srgb,var(--card) 94%,#7d8590) 93%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent),0 8px 24px rgba(20,25,50,.06)}
 #edge i{position:absolute;left:0;top:0;bottom:0;width:400%;will-change:transform;background:linear-gradient(90deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF);animation:edgem 16s linear infinite}
-@keyframes edgem{to{transform:translate3d(-50%,0,0)}}@keyframes edgeb{from{opacity:.4}to{opacity:.85}}
+@keyframes edgem{to{transform:translate3d(-50%,0,0)}}@keyframes edgeb{from{opacity:.34}to{opacity:.72}}
 @media (prefers-reduced-motion:reduce){:root[data-live] #amb i,#edge,#edge i{animation:none}}
 #amb i:nth-child(1){left:-45vmax;top:-10vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--hero2) 20%,transparent),transparent);animation:amb1 47s ease-in-out infinite alternate}
 #amb i:nth-child(2){right:-50vmax;top:22vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 15%,transparent),transparent);animation:amb2 61s ease-in-out infinite alternate}
@@ -266,8 +266,21 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px}
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 #hero-edit{display:none;justify-content:center;gap:8px;margin:10px 0 2px}#v-home.hedit #hero-edit{display:flex}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
-#v-home.hedit .hero{animation:herowig .3s ease-in-out infinite alternate;cursor:default}
-@keyframes herowig{from{rotate:-.55deg}to{rotate:.55deg}}
+#v-home.hedit .hero{cursor:default}
+/* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+#v-home{position:relative}
+#hero-ring{position:absolute;left:6px;right:6px;border-radius:28px;pointer-events:none;opacity:0;transform:scale(.985);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 14px 36px rgba(10,30,25,.10),inset 0 0 0 1px rgba(var(--hov),.10)}
+#v-home.hedit #hero-ring{opacity:1;transform:none}
+#hero-ring::before,#hero-ring::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C);
+  background:conic-gradient(from var(--ang),transparent 0 52%,color-mix(in srgb,var(--c1) 50%,transparent) 66%,var(--c1) 78%,var(--c3) 88%,var(--c2) 95%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#hero-ring::after{padding:0;inset:-5px;filter:blur(9px);opacity:.55;-webkit-mask:none;mask:none;z-index:-1;background:conic-gradient(from var(--ang),transparent 0 60%,var(--c1) 80%,var(--c3) 90%,var(--c2) 96%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:12px}
+#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:ringgo 3.6s linear infinite}
+@keyframes ringgo{to{--ang:360deg}}
+:root[data-live] #hero-ring::before,:root[data-live] #hero-ring::after{--c1:#2F6BFF;--c3:#FF6FA8;--c2:#35D6C2}
+#greet-row,#home-body{transition:opacity .3s}#v-home.hedit #greet-row,#v-home.hedit #home-body{opacity:.4}
+@media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:none;--ang:140deg}}
 #he-del{color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,var(--card))}#he-del[disabled]{opacity:.4}
 
 .hero.ihero{margin:0 12px 6px;cursor:default}.sheet .hero.ihero{margin:0 0 6px}.sheet .saycard{margin:12px 0 0}
@@ -339,6 +352,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="view" id="v-home">
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
     <button type="button" id="me-btn" aria-label="Menu: currency, hide amounts, theme, header cards, settings" aria-haspopup="true"></button></div>
+  <div id="hero-ring" aria-hidden="true"></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:none"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
@@ -1964,7 +1978,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
       h('div',{class:'irows'},t.rows.sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).slice(0,2).map(r=>h('button',{class:'row',onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();tick();openPort(r.a.id)}},accMark(r.a),h('span',{class:'tx'},h('div',{class:'t1',text:r.a.name})),
         h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(r.v,r.a.ccy,{short:true})}),h('div',{class:'t2 '+(r.g>=0?'pos':'neg'),style:'font-weight:600',text:(r.g>=0?'+':'−')+(Math.abs(r.cost)>1?Math.abs(r.g/r.cost*100).toFixed(1)+'%':fmt(Math.abs(r.g),r.a.ccy,{short:true}))}))))))}}
 /* arranging the header */
-function heroEdit(on){S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);if(on)tick();heroArrows();dotsWake()}
+function heroEdit(on){{const hr=document.querySelector('#v-home .hero'),rg=$('hero-ring');rg.style.top=(hr.offsetTop-8)+'px';rg.style.height=(hr.offsetHeight+14)+'px'}S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);if(on)tick();heroArrows();dotsWake()}
 $('he-done').addEventListener('click',()=>{tick();heroEdit(false)});
 /* the arrows carry the card you are looking at one place earlier or later; the dots show where it now sits */
 function heroMove(d){const l=hcards(),i=l.indexOf(S.hcard||l[0]),j=i+d;if(i<0||j<0||j>=l.length)return;tick();l.splice(j,0,l.splice(i,1)[0]);hcSave(l);heroArrows();dotsWake();
@@ -2280,7 +2294,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='120';let updAt=0;
+const APP_V='121';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
