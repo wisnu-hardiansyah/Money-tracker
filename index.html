@@ -343,6 +343,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .budrow .t2{font-size:12.5px;color:var(--mute);margin-top:5px}.budrow.over .t2 b{color:var(--neg)}
 .invtot{display:flex;gap:8px;margin-top:10px}.invtot div{flex:1;min-width:0;border-radius:14px;padding:9px 11px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .invtot span{display:block;font-size:11.5px;color:var(--mute)}.invtot b{display:block;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmix{margin:0 2px 14px}.kbar{display:flex;gap:3px;height:8px}.kbar i{background:var(--ink);border-radius:4px;min-width:4px}.kleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--mute)}.kleg span{display:inline-flex;align-items:center;gap:6px}.kleg i{width:8px;height:8px;border-radius:50%;background:var(--ink)}.kleg b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#acc-ist button,#hd-kind button{font-size:13.5px;height:36px}
+#sp-body .card{margin-left:0;margin-right:0}#sp-body .sumh{margin-left:4px}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
 #sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
@@ -589,7 +592,8 @@ textarea.field{height:auto;padding:10px 12px}
 #sug button small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 @keyframes navL{from{opacity:.35;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
 @keyframes navR{from{opacity:.35;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
-#sh-sum{max-height:66%}
+/* every tray that opens from the home header is the same height, whatever it holds; the content scrolls inside and the buttons stay at the foot */
+#sh-sum,#sh-spend{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*{flex:none}#sh-sum>.acts,#sh-spend>.acts{margin-top:auto;padding-top:14px}
 #sh-sum .types button{font-size:13.5px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s}
 #port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
@@ -791,13 +795,15 @@ table.rec th{color:var(--mute);font-weight:600}
   <label><input type="checkbox" id="acc-nw" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Count in net worth</label>
   <label><input type="checkbox" id="acc-pin" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Show as a card in the home header</label>
   <label><input type="checkbox" id="acc-inv" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Investment account, shows growth and holdings</label>
-  <div class="two" id="acc-inv-w"><div><label for="acc-cash">Cash moves through</label><select class="field" id="acc-cash"></select></div>
-    <div><label for="acc-lot">Shares in one lot</label><input class="field" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></div></div>
+  <div id="acc-inv-w"><label id="acc-ist-l">How you track it</label><div class="types" id="acc-ist" role="group" aria-labelledby="acc-ist-l"><button type="button" data-s="hold">Holdings, one by one</button><button type="button" data-s="bal">One balance</button></div>
+    <p class="hintl" id="acc-ist-h" style="margin:8px 2px 0"></p>
+    <div class="two"><div><label for="acc-cash">Cash moves through</label><select class="field" id="acc-cash"></select></div>
+    <div id="acc-lot-w"><label for="acc-lot">Shares in one lot</label><input class="field" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></div></div></div>
   <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
 </div>
 
 <div class="sheet" id="sh-spend" role="dialog" aria-label="Spending this month">
-  <div class="grab"></div><h3>Spending</h3>
+  <div class="grab"></div><h3>Summary</h3>
   <div class="txhero sumhero"><div id="sp-top"></div></div>
   <div id="sp-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sp-more">All activity</button></div>
@@ -838,10 +844,11 @@ table.rec th{color:var(--mute);font-weight:600}
 
 <div class="sheet" id="sh-hold" role="dialog" aria-label="Holding">
   <div class="grab"></div><h3 id="hd-title">Holding</h3>
-  <div id="hd-sym-w"><label for="hd-sym">Stock code</label><input class="field" id="hd-sym" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="BBCA"></div>
+  <div id="hd-sym-w"><label for="hd-sym">Code or ticker</label><input class="field" id="hd-sym" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="BBCA"></div>
   <div class="two"><div><label for="hd-lots" id="hd-lots-l">Lots</label><input class="field" id="hd-lots" inputmode="decimal" autocomplete="off"></div>
     <div><label for="hd-avg">Average price</label><input class="field" id="hd-avg" inputmode="decimal" autocomplete="off"></div></div>
   <label for="hd-px">Price now</label><input class="field" id="hd-px" inputmode="decimal" autocomplete="off">
+  <label id="hd-kind-l">Type</label><div class="types" id="hd-kind" role="group" aria-labelledby="hd-kind-l"><button type="button" data-k="stock">Stock</button><button type="button" data-k="fund">Fund</button><button type="button" data-k="gold">Gold</button><button type="button" data-k="bond">Bond</button></div>
   <div id="hd-ico-w"><label for="hd-site">Icon, from the company website</label>
     <div style="display:flex;gap:8px;align-items:center"><span id="hd-mk"></span><input class="field" id="hd-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="company.co.id" style="flex:1;min-width:0"><label class="pill" for="hd-pic" style="cursor:pointer;margin:0;color:var(--ink)"><i class="ph ph-image"></i>Photo</label></div>
     <input type="file" id="hd-pic" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></div>
@@ -2029,8 +2036,11 @@ function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.c
   const gl=clear($('grp-list'));for(const g of [...new Set(groupNames().concat(['Cash','Bank accounts','E-wallets','Savings','Investments']))])gl.append(h('option',{value:g}));
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
   $('acc-inv').checked=!!(a&&a.inv);const cs=clear($('acc-cash'));cs.append(h('option',{value:'',text:'Choose an account'}));for(const o of S.accounts)if(o!==a&&!o.inv)cs.append(h('option',{value:o.id,text:o.name+' ('+o.ccy+')'}));cs.value=a&&a.cash&&accById(a.cash)?a.cash:'';
-  $('acc-lot').value=a&&+a.lot>0?String(a.lot):'';$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';
+  $('acc-lot').value=a&&+a.lot>0?String(a.lot):'';$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';AC.ist=a&&a.inv?(a.ist==='bal'||a.ist==='hold'?a.ist:S.hold.some(x=>x.a===a.id)?'hold':'bal'):'hold';istPaint();
   $('acc-del').style.display=a?'':'none';accPrev();openSheet('sh-acc')}
+function istPaint(){for(const b of $('acc-ist').children){b.classList.toggle('on',b.dataset.s===AC.ist);b.setAttribute('aria-pressed',b.dataset.s===AC.ist)}
+  $('acc-ist-h').textContent=AC.ist==='bal'?'For a fund or a savings product you see as one number. You type the new value now and then, and the change is saved as growth.':'For a broker where you own several things. Each one is listed with its own amount and price, and the account adds them up.';$('acc-lot-w').style.display=AC.ist==='bal'?'none':''}
+$('acc-ist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===AC.ist)return;AC.ist=b.dataset.s;tick();istPaint()});
 $('acc-inv').addEventListener('change',()=>{$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';if($('acc-inv').checked&&!$('acc-lot').value)$('acc-lot').value=$('acc-ccy').value.trim().toUpperCase()==='IDR'?'100':'1'});
 let siteT;$('acc-site').addEventListener('input',()=>{clearTimeout(siteT);siteT=setTimeout(()=>{AC.img='';accPrev()},450)});
 $('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').value),g=cur||guessSite($('acc-name').value);
@@ -2049,12 +2059,13 @@ $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   if(!a&&AC.icon==='bank'&&AC.col==='indigo'){const g=guess(ACCG,name,null);if(g){AC.icon=g.i;AC.col=g.c}}
   const site=AC.img?'':cleanSite($('acc-site').value),grp=$('acc-grp').value.trim().slice(0,40);
   const doc={name,ccy,open,mw:a&&a.mw!=null?a.mw:null,icon:AC.icon,col:AC.col,grp,site,img:AC.img||'',nw:$('acc-nw').checked,ord:a?a.ord||0:S.accounts.length};
-  if($('acc-inv').checked){doc.inv=true;doc.cash=$('acc-cash').value||'';const l=parseAmt($('acc-lot').value);doc.lot=l>0?l:(ccy==='IDR'?100:1);if(a&&a.invSet)doc.invSet=true}else if(a){delete a.inv;delete a.cash;delete a.lot;delete a.invSet}
+  if($('acc-inv').checked){doc.inv=true;doc.cash=$('acc-cash').value||'';const l=parseAmt($('acc-lot').value);doc.lot=l>0?l:(ccy==='IDR'?100:1);doc.ist=AC.ist==='bal'?'bal':'hold';if(doc.ist==='hold'&&((a&&a.invSet)||S.hold.some(x=>x.a===id)))doc.invSet=true;else if(a)delete a.invSet}else if(a){delete a.inv;delete a.cash;delete a.lot;delete a.invSet;delete a.ist}
   if($('acc-pin').checked)doc.pin=true;else if(a)delete a.pin;
   if(a&&okFav(a.fav,site))doc.fav=a.fav;else if(a)delete a.fav;
   if(a&&a.pgrp&&isArch(grp))doc.pgrp=a.pgrp;else if(a)delete a.pgrp;
   await tryW(()=>S.db.doc('accounts/'+id).set(doc));
   if(a)Object.assign(a,doc);else S.accounts.push(Object.assign({id},doc));
+  if(a&&doc.inv&&doc.invSet)await syncInv(id);
   if(grp&&!S.groups.includes(grp)){S.groups.push(grp);await saveGroups()}
   cache={};closeSheet();toast('Saved');render();
   if(a&&location.hash==='#port'&&PT===a.id){if(a.inv)drawPort();else{while(openSheets.length)closeSheet();goAccount(a.id)}}}));
@@ -2121,7 +2132,7 @@ async function commitImport(){const p=S.preview,btn=$('imp-go'),pr=$('imp-prog')
   btn.disabled=true;
   try{
     const ids=new Map(),accounts=p.accts.map((a,i)=>{const id='a'+i.toString(36)+uid().slice(-4);ids.set(a.name,id);const old=S.accounts.find(x=>x.name===a.name),g=old?{i:old.icon,c:old.col}:guess(ACCG,a.name,{i:'bank',c:Object.keys(PAL)[i%8]});
-      const o={id,name:a.name,ccy:a.hint||!old?a.ccy:old.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,site:old?old.site||'':guessSite(a.name),img:old&&okPic(old.img)?old.img:'',fav:old&&old.fav?old.fav:null,grp:old?old.grp||'':'',nw:old?old.nw!==false:true,ord:i};if(old&&old.inv){o.inv=true;o.lot=old.lot||1;o._cash=old.cash||'';if(old.invSet)o.invSet=true}return o});
+      const o={id,name:a.name,ccy:a.hint||!old?a.ccy:old.ccy,open:a.open,mw:a.mw,icon:g.i,col:g.c,site:old?old.site||'':guessSite(a.name),img:old&&okPic(old.img)?old.img:'',fav:old&&old.fav?old.fav:null,grp:old?old.grp||'':'',nw:old?old.nw!==false:true,ord:i};if(old&&old.inv){o.inv=true;o.lot=old.lot||1;o._cash=old.cash||'';if(old.invSet)o.invSet=true;if(old.ist)o.ist=old.ist}return o});
     const remap=new Map();for(const o of S.accounts){const nid=ids.get(o.name);if(nid)remap.set(o.id,nid)}
     for(const o of accounts)if(o.inv){o.cash=remap.get(o._cash)||'';delete o._cash}
     const byM=new Map();
@@ -2258,7 +2269,7 @@ function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),
     else{const k=r.c||'Uncategorised';if(cur){o.out-=c;o.cat.set(k,(o.cat.get(k)||0)-c);if(!r.c)o.uncat-=c}else{o.pout-=c;o.pcat.set(k,(o.pcat.get(k)||0)-c)}}}}
   return o}
 const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
-function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sh-sum').querySelector('h3').textContent=SC==='inv'?'Investments':'Summary';$('sum-more').textContent=SC==='inv'?'Insights':'Full insights';
+function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sh-sum').querySelector('h3').textContent='Summary';$('sum-more').textContent=SC==='inv'?'Insights':'Full insights';
   const days=spanDays(),mo=S.span==='m',o=summary(days),nw=hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}}));
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
@@ -2576,7 +2587,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='165';let updAt=0;
+const APP_V='166';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2599,7 +2610,17 @@ $('m-next').addEventListener('click',()=>{S.ym=ymAdd(S.ym,1);tick();renderLedger
 
 /* ---------- investments: holdings, trades, prices ---------- */
 const invAccs=()=>S.accounts.filter(a=>a.inv);
-const holdOf=id=>S.hold.filter(x=>x.a===id);
+/* an investment account is tracked one of two ways: 'hold' lists what is inside, each with its amount and price; 'bal' is one number the owner updates. Holdings of a 'bal' account stay stored but are not shown or counted, so switching back loses nothing */
+const isBal=a=>!!(a&&a.ist==='bal');
+const holdOf=id=>isBal(accById(id))?[]:S.hold.filter(x=>x.a===id);
+/* the kind of thing a holding is. It belongs to the code, not the account, because one broker can hold shares, gold and bonds together */
+const KINDS={stock:['Stock','Stocks'],fund:['Fund','Funds'],gold:['Gold','Gold'],bond:['Bond','Bonds']};
+function guessKind(sym){const t=String(sym||'').toUpperCase().split('.')[0];
+  if(/^(SGLN|SGLD|SGLP|IGLN|PHAU|PHGP|GLD|GLDM|IAU|IAUM|SGOL|AAAU|XAU|XAUUSD|GOLD|4GLD|EGLN|XGLD|GBS|GBSS)$/.test(t))return 'gold';
+  if(/^(IBTA|IBTM|IBTS|IBTL|IBTU|IDTM|IDTL|IDTG|CBU[0-9]|TLT|IEF|IEI|SHY|SHV|BIL|SGOV|BND|BNDX|AGG|AGGG|AGGU|AGBP|VGOV|IGLT|IGLS|IGLO|GILS|VAGP|VAGS|VUTY|VDTY|TRS[0-9]|TIP|TIPS|ITPS|LQD|LQDE|HYG|IHYG|SLXX|ERNS|ERNU|CSH2|XSTR|ORI\d+.*|SBR\d+.*|SR\d{3}.*|ST\d{3}.*|FR\d{4}|PBS\d+)$/.test(t))return 'bond';
+  if(/^(VWRL|VWRP|VWRA|VUSA|VUAG|VUSD|VOO|VTI|VT|VEA|VWO|VXUS|VEVE|VHVG|VFEM|VFEG|VMID|VUKE|VERX|VEUR|VJPN|VAPX|VHYL|CSPX|CSP1|SPY|SPXP|SPXS|IVV|QQQ|QQQM|EQQQ|CNDX|ISF|SWDA|IWDA|IWDG|IWRD|EIMI|EMIM|HMWO|SSAC|ACWI|FWRG|INRG|IUSA|IITU|XDWD|XD9U|SMT|R-LQ45X|XIIT|XISC|XIJI|XPLQ|XBNI)$/.test(t)||/^X[A-Z]{3}$/.test(t)&&/\.JK$/i.test(String(sym)))return 'fund';
+  return 'stock'}
+const kindOf=sym=>{const q=S.sym[sym];return q&&KINDS[q.k]?q.k:guessKind(sym)};
 const lotOf=a=>+a.lot>0?+a.lot:1;
 const pxOf=s=>{const x=S.px[s];return x&&+x.p>0?+x.p:null};
 const hVal=x=>{const p=pxOf(x.s);return x.u*(p==null?x.c:p)};
@@ -2677,28 +2698,33 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
   const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>{const p=keyf(x),q=keyf(y),c=typeof p==='string'?p.localeCompare(q):p-q;return (PS.d*c)||x.s.localeCompare(y.s)}),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
   let sold=0,div=0;for(const [ym,m] of S.months){if(ym.slice(0,4)!==yr)continue;for(const r of m.rows){if(r.a===a.id&&r.g)sold+=+r.g;if(a.cash&&r.a===a.cash&&!r.x&&!r.j&&r.v>0&&/^divid/i.test(r.p||r.n||''))div+=r.v}}
-  const bal=balances().get(a.id),val=a.invSet?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
+  const bl=isBal(a),hs=a.ist==='hold';
+  const bal=balances().get(a.id),val=a.invSet&&!bl?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
   const add=(...k)=>body.append(...k.filter(Boolean));
   add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),accMark(a,'sm'),h('b',{style:'flex:1;min-width:0;font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:a.name}),gearBtn(a)),
     h('div',{class:'pbig',text:fmt(val,a.ccy)}),
     list.length?h('div',{class:st.gain>=0?'pos':'neg',style:'font-weight:600;font-size:14px',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy)+(S.hide?'':' ('+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%)')+' on what you paid'}):null,
     list.length?h('p',{class:'hintl',style:'margin:4px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
-    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null,
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},bl?[h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]:[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null,
       h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add by hand'),h('button',{class:'pill',onclick:()=>{$('ps-text').value=holdOf(a.id).map(x=>[x.s,r6(x.u/lot),r6(x.c),pxOf(x.s)||''].join(' ').trim()).join('\n');$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste list'),
-      h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')));
+      h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]));
+  if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase, Add by hand for something you already own, or Paste list to bring in everything at once.'})));return}
   if(!list.length){const fs=fundStat(a.id);
     body.append(h('div',{class:'tiles',style:'margin-top:0'},h('div',{},h('span',{text:'Put in, net'}),h('b',{text:fmt(fs.put,a.ccy,{short:true})})),h('div',{},h('span',{text:'Growth in '+yr}),h('b',{class:fs.gy>=0?'pos':'neg',text:fmt(fs.gy,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Last updated'}),h('b',{text:fs.last?new Date(fs.last+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–'}))),
       h('div',{class:'acts',style:'margin-top:14px'},h('button',{class:'btn',onclick:()=>{$('val-amt').value='';$('val-hint').textContent='Now '+fmt(bal,a.ccy,{show:true})+'. The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)}},'Update value')),
-      h('p',{class:'hintl',text:'Money you add or take out goes in as a transfer, so it never counts as growth. This account has no list of holdings; use the buttons above if you want one with prices.'}));return}
+      h('p',{class:'hintl',text:(bl?'Money you add or take out goes in as a transfer, so it never counts as growth. This account is kept as one balance. To list what is inside it, change how you track it in the account settings.':'Money you add or take out goes in as a transfer, so it never counts as growth. This account has no list of holdings; use the buttons above if you want one with prices.')}));return}
   body.append(h('div',{class:'chips',style:'padding:0 0 10px'},Object.keys(PSORT).map(k=>{const o=PSORT[k],on=PS.k===k,first=PS.d===o[3];return h('button',{class:'chip'+(on?' on':''),'aria-label':'Sort by '+o[0]+(on?', now '+(first?o[1]:o[2]):''),onclick:()=>{PS=on?{k,d:-PS.d}:{k,d:o[3]};try{localStorage.setItem('mt-psort',JSON.stringify(PS))}catch(e){}tick();drawPort()}},k==='lots'&&lot===1?'Units':o[0],on?ico(PS.d<0?'arrow-down':'arrow-up'):null)})),
     h('p',{class:'hintl',style:'margin:-4px 2px 8px',text:'Sorted by '+PSORT[PS.k][0].toLowerCase()+': '+(PS.d===PSORT[PS.k][3]?PSORT[PS.k][1]:PSORT[PS.k][2]).toLowerCase()+'. Tap again to reverse.'}));
+  /* the split by kind, shown once the account holds more than one kind */
+  const mix=new Map();for(const x of list)mix.set(kindOf(x.s),(mix.get(kindOf(x.s))||0)+hVal(x));const kinds=Object.keys(KINDS).filter(k=>mix.get(k)>0),mt=kinds.reduce((t,k)=>t+mix.get(k),0);
+  if(kinds.length>1&&mt>0)body.append(h('div',{class:'kmix',role:'img','aria-label':'Split: '+kinds.map(k=>KINDS[k][1]+' '+Math.round(mix.get(k)/mt*100)+' percent').join(', ')},h('div',{class:'kbar'},kinds.map((k,i)=>h('i',{style:'flex:'+(mix.get(k)/mt).toFixed(4)+';opacity:'+[1,.58,.34,.18][i]}))),h('div',{class:'kleg'},kinds.map((k,i)=>h('span',{},h('i',{style:'opacity:'+[1,.58,.34,.18][i]}),KINDS[k][1]+' ',h('b',{text:Math.round(mix.get(k)/mt*100)+'%'}))))));
   const card=h('div',{class:'card',style:'margin:0'}),nf=v=>v.toLocaleString('en-GB',{maximumFractionDigits:a.ccy==='IDR'?0:2});
   for(const x of list){const p=pxOf(x.s),v=hVal(x),g=v-x.u*x.c,gp=x.c>0?g/(x.u*x.c)*100:0,lots=r6(x.u/lot);
     card.append(h('button',{class:'row',onclick:()=>openHold(a.id,x)},symMark(x.s,p==null?'mute':g>=0?'pos':'neg'),
-      h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
+      h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:(kinds.length>1?KINDS[kindOf(x.s)][0]+' · ':'')+lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
       h('span',{class:'amt',style:'text-align:right'},fmt(v,a.ccy),p==null||S.hide?null:h('div',{class:'t2',style:'color:var(--'+(g>=0?'pos':'neg')+')',text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))))}
   body.append(card,h('div',{class:'tiles'},h('div',{},h('span',{text:'You paid'}),h('b',{text:fmt(st.cost,a.ccy,{short:true})})),h('div',{},h('span',{text:'Sold in '+yr}),h('b',{class:sold>=0?'pos':'neg',text:fmt(sold,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Dividends '+yr}),h('b',{class:'pos',text:fmt(div,a.ccy,{short:true})}))),
-    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Tap the plus button below to buy or sell. Tap a stock to correct it or type a price.'}))}
+    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Tap the plus button below to buy or sell. Tap a row to correct it, set its type or type a price.'}))}
 
 let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
@@ -2718,7 +2744,7 @@ function openTrade(accId,type,sym){const a=accById(accId);if(!a)return;TR={acc:a
   const cs=clear($('tr-cash'));for(const o of S.accounts)if(o.id!==accId&&!o.inv&&o.ccy===a.ccy)cs.append(h('option',{value:o.id,text:o.name}));if(a.cash&&accById(a.cash))cs.value=a.cash;
   if(!cs.options.length){toast('Add a cash account in '+a.ccy+' first, for the money to move through');return}
   trLayout();openSheet('sh-trade')}
-const tradable=a=>!!(a&&a.inv&&(a.invSet||a.cash));
+const tradable=a=>!!(a&&a.inv&&!isBal(a)&&(a.invSet||a.cash));
 /* one form for every account: choosing an investment account turns it into the buy and sell form, and choosing an ordinary one turns it back */
 $('tr-acc').addEventListener('change',()=>{const a=accById($('tr-acc').value),amt=$('tr-tot').value;if(!a)return;
   if(tradable(a)){const t=TR.type,sy=$('tr-sym').value,l=$('tr-lots').value,d=$('tr-date').value;closeSheet();openTrade(a.id,t,sy);$('tr-lots').value=l;$('tr-tot').value=amt;$('tr-date').value=d;trLayout();return}
@@ -2744,9 +2770,9 @@ $('tr-save').addEventListener('click',()=>busy($('tr-save'),async()=>{const a=ac
 
 let HD={acc:null,x:null};
 function openHold(accId,x){const a=accById(accId);if(!a)return;HD={acc:accId,x};const lot=lotOf(a);
-  $('hd-title').textContent=x?x.s:'Add a stock';$('hd-sym-w').style.display=x?'none':'';$('hd-sym').value='';$('hd-lots-l').textContent=lot>1?'Lots':'Units';
+  $('hd-title').textContent=x?x.s:'Add a holding';HD.k=x?kindOf(x.s):'stock';HD.kset=false;kindPaint();$('hd-sym-w').style.display=x?'none':'';$('hd-sym').value='';$('hd-lots-l').textContent=lot>1?'Lots':'Units';
   $('hd-lots').value=x?String(r6(x.u/lot)):'';$('hd-avg').value=x?String(r6(x.c)):'';const p=x?pxOf(x.s):null;$('hd-px').value=p==null?'':String(p);
-  const q=x&&S.px[x.s];$('hd-hint').textContent=x?(q?(q.m?'Price typed by hand on ':'Closing price of ')+new Date(q.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'. Type a new one to override it.':'No price yet. Type one, or wait for the next price update.'):'Use this for shares you already own. For a new purchase use Buy, so the cash moves too.';
+  const q=x&&S.px[x.s];$('hd-hint').textContent=x?(q?(q.m?'Price typed by hand on ':'Closing price of ')+new Date(q.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'. Type a new one to override it.':'No price yet. Type one, or wait for the next price update.'):'Use this for something you already own. For a new purchase use Buy, so the cash moves too.';
   HD.img=x&&S.sym[x.s]&&okPic(S.sym[x.s].img)?S.sym[x.s].img:'';$('hd-site').value=x?symSite(x.s):'';$('hd-pic').value='';hdPrev();
   $('hd-del').style.display=x?'':'none';const hist=clear($('hd-hist'));
   if(x){const re=new RegExp('(^|[^A-Z0-9])'+x.s.replace(/\./g,'\\.')+'([^A-Z0-9]|$)','i'),rows=[];for(const m of S.months.values())for(const r of m.rows)if(r.a===accId&&(r.s===x.s||(!r.s&&re.test((r.p||'')+' '+(r.n||'')))))rows.push(r);
@@ -2755,6 +2781,9 @@ function openHold(accId,x){const a=accById(accId);if(!a)return;HD={acc:accId,x};
       h('div',{style:'display:flex;gap:8px;margin-top:12px'},h('button',{class:'pill solid',onclick:()=>{closeSheet();openTrade(accId,'buy',x.s)}},ico('plus'),'Buy more'),h('button',{class:'pill solid',onclick:()=>{closeSheet();openTrade(accId,'sell',x.s)}},ico('minus'),'Sell')));
     else hist.append(h('div',{style:'display:flex;gap:8px;margin-top:12px'},h('button',{class:'pill solid',onclick:()=>{closeSheet();openTrade(accId,'buy',x.s)}},ico('plus'),'Buy more'),h('button',{class:'pill solid',onclick:()=>{closeSheet();openTrade(accId,'sell',x.s)}},ico('minus'),'Sell')))}
   openSheet('sh-hold')}
+function kindPaint(){for(const b of $('hd-kind').children){b.classList.toggle('on',b.dataset.k===HD.k);b.setAttribute('aria-pressed',b.dataset.k===HD.k)}}
+$('hd-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HD.k=b.dataset.k;HD.kset=true;tick();kindPaint()});
+$('hd-sym').addEventListener('input',()=>{if(HD.x||HD.kset)return;const sym=$('hd-sym').value.trim().toUpperCase();HD.k=okSym(sym)?kindOf(sym):'stock';kindPaint()});
 function hdPrev(){const o=$('hd-mk');clear(o);const sym=HD.x?HD.x.s:$('hd-sym').value.trim().toUpperCase(),m=h('span',{class:'mk tk',style:'--c:var(--mute)'},(sym||'?').slice(0,4));
   if(okPic(HD.img))paintLogo(m,HD.img,'',true);else{const site=cleanSite($('hd-site').value)||(!HD.x&&SYMSITE[sym]?SYMSITE[sym]:'');if(site)findFav(site).then(f=>{if(f&&(cleanSite($('hd-site').value)||SYMSITE[sym]||'')===site&&!okPic(HD.img))paintLogo(m,f.data||f.url,f.bg,f.full)}).catch(()=>{})}
   o.append(m)}
@@ -2766,10 +2795,10 @@ $('hd-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.fi
 async function afterHold(a){if(!a.invSet){a.invSet=true;await saveAcc(a)}await saveHold();await savePx();await syncInv(a.id);cache={};render();if(location.hash==='#port')drawPort()}
 $('hd-save').addEventListener('click',()=>busy($('hd-save'),async()=>{const a=accById(HD.acc);if(!a)return;const lot=lotOf(a);let x=HD.x;
   const sym=x?x.s:$('hd-sym').value.trim().toUpperCase(),lots=parseAmt($('hd-lots').value),avg=parseAmt($('hd-avg').value),px=parseAmt($('hd-px').value);
-  if(!okSym(sym)){toast('Type the stock code, for example BBCA');return}if(!(lots>0)){toast('Enter how many '+(lot>1?'lots':'units'));return}if(!(avg>0)){toast('Enter the average price you paid');return}
+  if(!okSym(sym)){toast('Type the code, for example BBCA');return}if(!(lots>0)){toast('Enter how many '+(lot>1?'lots':'units'));return}if(!(avg>0)){toast('Enter the average price you paid');return}
   if(!x)x=S.hold.find(q=>q.a===a.id&&q.s===sym);if(!x){x={a:a.id,s:sym,u:0,c:0};S.hold.push(x)}
   x.u=r6(lots*lot);x.c=avg;
-  {const q=S.sym[sym]||(S.sym[sym]={}),site=cleanSite($('hd-site').value);if(okPic(HD.img))q.img=HD.img;else delete q.img;if(site!==cleanSite(SYMSITE[sym]||''))q.site=site;else delete q.site;if(q.fav&&q.fav.site!==site)delete q.fav;if(q.tone&&q.tone.site!==site)delete q.tone;saveSym()}
+  {const q=S.sym[sym]||(S.sym[sym]={}),site=cleanSite($('hd-site').value);if(okPic(HD.img))q.img=HD.img;else delete q.img;if(site!==cleanSite(SYMSITE[sym]||''))q.site=site;else delete q.site;if(q.fav&&q.fav.site!==site)delete q.fav;if(q.tone&&q.tone.site!==site)delete q.tone;if(KINDS[HD.k]&&HD.k!==guessKind(sym))q.k=HD.k;else delete q.k;saveSym()}
   if(px>0&&px!==pxOf(sym))S.px[sym]={p:px,at:today(),m:1};else if(pxOf(sym)==null){const f=feedPx(sym);if(f)S.px[sym]=f}
   await afterHold(a);tick();closeSheet();toast('Saved')}));
 $('hd-del').addEventListener('click',async()=>{const a=accById(HD.acc),x=HD.x;if(!a||!x)return;
@@ -2793,10 +2822,10 @@ function parseSetup(text){const blocks=[],errs=[];let cur=null;const nm=v=>Strin
 $('su-text').addEventListener('input',()=>{const p=parseSetup($('su-text').value),n=p.blocks.reduce((t,b)=>t+b.hold.length,0);$('su-hint').textContent=p.errs.length?p.errs[0]:p.blocks.length+(p.blocks.length===1?' account, ':' accounts, ')+n+' holdings read'});
 $('su-save').addEventListener('click',()=>busy($('su-save'),async()=>{const p=parseSetup($('su-text').value);if(p.errs.length){toast(p.errs[0]);return}if(!p.blocks.length){toast('Paste the setup text first');return}
   for(const b of p.blocks){const a=b.acc;if(b.ccy)a.ccy=b.ccy;
-    if(b.regular){delete a.inv;delete a.cash;delete a.lot;delete a.invSet;S.hold=S.hold.filter(x=>x.a!==a.id);await saveAcc(a);continue}
+    if(b.regular){delete a.inv;delete a.cash;delete a.lot;delete a.invSet;delete a.ist;S.hold=S.hold.filter(x=>x.a!==a.id);await saveAcc(a);continue}
     a.inv=true;a.lot=b.lot>0?b.lot:(+a.lot>0?+a.lot:(a.ccy==='IDR'&&b.hold.length?100:1));if(b.cash)a.cash=b.cash.id;else if(!a.cash)a.cash='';
     if(b.hold.length){const lot=lotOf(a),seen=new Map();for(const o of b.hold)seen.set(o.s,o);S.hold=S.hold.filter(x=>x.a!==a.id);
-      for(const o of seen.values()){S.hold.push({a:a.id,s:o.s,u:r6(o.lots*lot),c:o.avg});if(o.px>0)S.px[o.s]={p:o.px,at:today(),m:1}}a.invSet=true}
+      for(const o of seen.values()){S.hold.push({a:a.id,s:o.s,u:r6(o.lots*lot),c:o.avg});if(o.px>0)S.px[o.s]={p:o.px,at:today(),m:1}}a.invSet=true;a.ist='hold'}
     await saveAcc(a)}
   cache={};await saveHold();await savePx();await syncAllInv();cache={};tick();closeSheet();toast('Investments are set up');render();refreshPrices().then(()=>render()).catch(()=>{})}));
 $('val-save').addEventListener('click',()=>busy($('val-save'),async()=>{const a=accById(PT);if(!a)return;const v=parseAmt($('val-amt').value);if(isNaN(v)||v<0){toast('Enter the value now');return}
