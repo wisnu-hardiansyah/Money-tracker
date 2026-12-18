@@ -328,6 +328,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* Edit is blue and Archive is amber, each a bare icon, on a faint wash of the same two colours that fades out towards the row, the way Delete sits on its coral. Paler in the dark so they glow on the navy, deeper in the light so they hold on white */
 /* the wash runs a little past the two icons, so the amber reaches toward the account's own icon and fades out there; the icons sit on top of it */
 .swacts.l{--se:#1F6FB8;--sa:#B5721A;background:none}.swacts.l::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(100% + 18px);background:linear-gradient(90deg,color-mix(in srgb,var(--se) 22%,transparent) 0,color-mix(in srgb,var(--se) 14%,transparent) 26%,color-mix(in srgb,var(--sa) 14%,transparent) 52%,color-mix(in srgb,var(--sa) 13%,transparent) 80%,color-mix(in srgb,var(--sa) 5%,transparent) 93%,transparent);pointer-events:none;z-index:0}.swacts.l .swb{position:relative;z-index:1}
+.swacts.buy{--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.buy{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.buy{--sb:#5FE8A2}:root[data-theme="light"] .swacts.buy{--sb:#1E8A55}.swacts.l.buy::before{width:calc(100% + 14px);background:linear-gradient(90deg,color-mix(in srgb,var(--sb) 22%,transparent) 0,color-mix(in srgb,var(--sb) 12%,transparent) 62%,transparent)}.swacts.l.buy .swb{color:var(--sb)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}}
 :root[data-theme="dark"] .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}:root[data-theme="light"] .swacts.l{--se:#1F6FB8;--sa:#B5721A}
 .swacts.l .swb:nth-of-type(1){color:var(--se)!important}.swacts.l .swb:nth-of-type(2){color:var(--sa)!important}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
@@ -363,12 +364,12 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .aglow{position:absolute;z-index:-1;left:0;right:0;top:0;height:600px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
 .aglow.on{opacity:1}
 .aglow i{position:absolute;border-radius:50%;will-change:transform;display:none}.aglow.on i{display:block}
-.aglow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 8s ease-in-out infinite alternate}
-.aglow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 10s ease-in-out infinite alternate}
-.aglow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 6s ease-in-out infinite alternate}
+.aglow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,45%),transparent),transparent);animation:lg1 8s ease-in-out infinite alternate}
+.aglow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,34%),transparent),transparent);animation:lg2 10s ease-in-out infinite alternate}
+.aglow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,23%),transparent),transparent);animation:lg3 6s ease-in-out infinite alternate}
 /* and a stronger band of the same colour along the top edge of the screen, in the manner of the glow at the foot of the app, breathing slowly */
 .aglow b{position:absolute;left:0;right:0;top:0;height:170px;display:none;background:linear-gradient(90deg,color-mix(in oklab,var(--g) 86%,#fff),var(--g) 30%,color-mix(in oklab,var(--g) 80%,#fff) 62%,var(--g));-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);animation:lgb 4s ease-in-out infinite alternate}.aglow.on b{display:block}
-@keyframes lgb{from{opacity:.62}to{opacity:1}}@media (prefers-reduced-motion:reduce){.aglow b{animation:none}}
+@keyframes lgb{from{opacity:.46}to{opacity:.78}}@media (prefers-reduced-motion:reduce){.aglow b{animation:none}}
 /* light through water: soft beams of the account's colour fall from the top edge and thin out with depth, each one swaying, widening and brightening on its own time, as the surface above it moves */
 .aglow u{position:absolute;left:-12%;right:-12%;top:-24px;height:400px;display:none;text-decoration:none;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent)}.aglow.on u{display:block}
 .aglow s{position:absolute;top:0;height:100%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;filter:blur(10px);background:linear-gradient(to bottom,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 0,color-mix(in srgb,var(--g) 55%,transparent) 55%,transparent 96%);animation:ray1 5.2s ease-in-out infinite alternate}
@@ -379,15 +380,15 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .aglow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:5.4s;animation-delay:-3.1s}
 .aglow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:3.8s;animation-delay:-2s}
 .aglow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:6.6s;animation-delay:-1s}
-@keyframes ray1{0%{transform:skewX(-17deg) translateX(-14px) scaleX(.7);opacity:.1}45%{opacity:var(--ro,.55)}100%{transform:skewX(-8deg) translateX(20px) scaleX(1.3);opacity:.22}}
-@keyframes ray2{0%{transform:skewX(-10deg) translateX(16px) scaleX(1.2);opacity:var(--ro,.55)}55%{opacity:.08}100%{transform:skewX(-19deg) translateX(-18px) scaleX(.75);opacity:.4}}
-@keyframes ray3{0%{transform:skewX(-13deg) translateX(-8px) scaleX(1);opacity:.28}35%{opacity:.06}70%{opacity:var(--ro,.55)}100%{transform:skewX(-6deg) translateX(24px) scaleX(1.4);opacity:.16}}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--rm:30%;--ro:.7}}:root[data-theme="light"] .aglow{--rm:30%;--ro:.7}
+@keyframes ray1{0%{transform:skewX(-17deg) translateX(-14px) scaleX(.7);opacity:.1}45%{opacity:var(--ro,.44)}100%{transform:skewX(-8deg) translateX(20px) scaleX(1.3);opacity:.22}}
+@keyframes ray2{0%{transform:skewX(-10deg) translateX(16px) scaleX(1.2);opacity:var(--ro,.44)}55%{opacity:.08}100%{transform:skewX(-19deg) translateX(-18px) scaleX(.75);opacity:.4}}
+@keyframes ray3{0%{transform:skewX(-13deg) translateX(-8px) scaleX(1);opacity:.28}35%{opacity:.06}70%{opacity:var(--ro,.44)}100%{transform:skewX(-6deg) translateX(24px) scaleX(1.4);opacity:.16}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--rm:30%;--ro:.56}}:root[data-theme="light"] .aglow{--rm:30%;--ro:.56}
 @media (prefers-reduced-motion:reduce){.aglow s{animation:none;opacity:.3}}
 @keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
 @keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
 @keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--ga:40%;--gb:34%;--gc:22%}}:root[data-theme="light"] .aglow{--ga:40%;--gb:34%;--gc:22%}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--ga:32%;--gb:27%;--gc:18%}}:root[data-theme="light"] .aglow{--ga:32%;--gb:27%;--gc:18%}
 @media (prefers-reduced-motion:reduce){.aglow i{animation:none}}
 .lacc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}.lacc[hidden]{display:none}
 #v-ledger.acc #l-chips{display:none}#v-ledger.acc .search{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .24s,margin-top .32s cubic-bezier(.2,.8,.2,1)}#v-ledger.acc.findon .search{max-height:60px;margin-top:0;margin-bottom:8px;opacity:1}
@@ -2114,8 +2115,12 @@ function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
 $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
   if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',txLayout);
+/* money into or out of an investment account is a transfer, never spending or income: the tray opens on Transfer with this account already on the right side */
+function fundMove(a,dir){const o=a.cash&&accById(a.cash)?accById(a.cash):(S.accounts.find(x=>x.id!==a.id&&!x.inv&&x.ccy===a.ccy)||S.accounts.find(x=>x.id!==a.id&&!x.inv)||S.accounts.find(x=>x.id!==a.id));if(!o){toast('Add another account first, to move money from');return}
+  openTx(null);TX.type='xfer';$('tx-acc').value=dir>0?o.id:a.id;$('tx-to').value=dir>0?a.id:o.id;txLayout()}
 $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
   if(tradable(pa)){openTrade(pa.id,'buy');try{$('tr-tot').focus({preventScroll:true})}catch(e){}return}
+  if(pa&&pa.inv){fundMove(pa,1);return}
   if(pa&&location.hash==='#port'){const keep=S.facc;S.facc=pa.id;openTx(null);S.facc=keep;return}openTx(null)});
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}btn.disabled=false}
 $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
@@ -2403,20 +2408,26 @@ function heroLine(svg,sc,now,t0){const dn=dailyNw(sc),base=dn[dn.mi].v,dv=now-ba
   chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
+/* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
+function ringDot(svg,x,y){const c=(r,st)=>{const e=SVG('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r,class:'m2'});e.style.cssText=st;svg.append(e)};c(6,'fill:var(--hring);stroke:var(--hline);stroke-width:1.4');c(2,'fill:var(--hline)')}
 function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   /* the same order as the net worth line: the line draws with its end point riding the tip, and the names fade in once it has arrived */
-  const id='ci'+uid(),lines=SVG('g',{}),dots=SVG('g',{}),names=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
-  for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'?dots:t==='text'?names:lines).append(c)}
-  lines.setAttribute('clip-path','url(#'+id+')');names.style.opacity=0;names.style.transition='opacity .5s';svg.append(defs,lines,dots,names);
-  const main=[...lines.querySelectorAll('path')].filter(p=>p.getAttribute('fill')==='none'&&!p.getAttribute('stroke-dasharray')).pop(),cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
+  const id='ci'+uid(),lines=SVG('g',{}),rest=SVG('g',{}),dots=SVG('g',{}),names=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20}),cp2=SVG('clipPath',{id:id+'b'}),rc2=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);cp2.append(rc2);defs.append(cp,cp2);
+  const kids=[...svg.children].filter(c=>c.tagName.toLowerCase()!=='defs'),paths=kids.flatMap(c=>c.tagName.toLowerCase()==='g'?[...c.querySelectorAll('path')]:[c]).filter(c=>c.tagName.toLowerCase()==='path');
+  const main=paths.filter(p=>p.getAttribute('fill')==='none'&&!p.getAttribute('stroke-dasharray')).pop(),own=new Set(paths.filter(p=>p===main||(p.getAttribute('fill')||'').startsWith('url(')));
+  /* the main line and the haze under it are uncovered exactly up to the travelling point, so the point is always the line's tip; anything else, such as a longer comparison line, is uncovered across the full width in the same time */
+  for(const c of kids){const t=c.tagName.toLowerCase();if(t==='circle'&&!c.classList.contains('m2'))dots.append(c);else if(t==='text'||t==='circle')names.append(c);else if(t==='g'){lines.append(c)}else (own.has(c)?lines:rest).append(c)}
+  /* a group brought over whole keeps its comparison line inside it; that line is lifted out so it can run on its own clip */
+  for(const p of [...lines.querySelectorAll('path')])if(!own.has(p))rest.append(p);
+  lines.setAttribute('clip-path','url(#'+id+')');rest.setAttribute('clip-path','url(#'+id+'b)');names.style.opacity=0;names.style.transition='opacity .5s';svg.append(defs,rest,lines,dots,names);
+  const cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
   let len=0,x0=0,x1=W;try{if(main){len=main.getTotalLength();x0=main.getPointAtLength(0).x;x1=main.getPointAtLength(len).x}}catch(e){}
   const at=x=>{let lo=0,hi=len;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(main.getPointAtLength(m).x<x)lo=m;else hi=m}return main.getPointAtLength((lo+hi)/2)};
   if(!len)dots.style.opacity=0;
-  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    /* the clip follows the main line's tip; whatever lies beyond its end, such as a longer comparison line, is uncovered at the same pace */
-    const tip=x0+(x1-x0)*e,wide=x1+(W-x1)*e;rc.setAttribute('width',(Math.max(tip,len?0:W*e)+.5+(wide-tip)*e).toFixed(1));
-    if(len){const p=at(tip);for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}
-    if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');names.style.opacity=1;dots.style.opacity=1;if(end)for(const c of cs){c.setAttribute('cx',end[0]);c.setAttribute('cy',end[1])}}})()}
+  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,tip=len?x0+(x1-x0)*e:W*e;
+    rc2.setAttribute('width',(x0+(W-x0)*e).toFixed(1));
+    if(len){const p=at(tip);rc.setAttribute('width',(p.x+.5).toFixed(1));for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}else rc.setAttribute('width',tip.toFixed(1));
+    if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');rest.removeAttribute('clip-path');names.style.opacity=1;dots.style.opacity=1;if(end)for(const c of cs){c.setAttribute('cx',end[0]);c.setAttribute('cy',end[1])}}})()}
 function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
   const big=h('div',{class:'big'});setBig(big,fmt(is.val,S.disp));big.style.fontSize='';const up=is.gain>=0,pc=Math.abs(is.put)>1?is.gain/is.put*100:null;
   box.append(big,h('div',{class:'lbl'},sh(is.put)+' invested · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
@@ -2444,7 +2455,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
   let vy=ey-10,gy=py+(py>=ey?15:-8);if(Math.abs(vy-gy)<13){if(py>=ey){vy=Math.min(vy,ey-10);gy=Math.max(gy,vy+26)}else{gy=ey-22;vy=ey+17}}
-  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-2).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0);
+  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-10).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};ringDot(svg,ex,py);tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0);
   const bal=balances(),rows=is.rows.slice().sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).map(o=>{const a=o.a,n=holdOf(a.id).length,g=o.g;
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
@@ -2508,7 +2519,7 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   const X=d=>IN+(d/dims)*(W-2*IN-26),Y=v=>pt+(1-v/mx)*(H-pt-pb),path=(cum,n)=>{let d='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1);for(let i=0;i<n;i++)d+=' L'+X(i+1).toFixed(1)+' '+Y(cum[i]).toFixed(1);return d};
   const id='sp'+Date.now().toString(36),defs=SVG('defs',{}),g=SVG('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});g.append(SVG('stop',{offset:'0','stop-color':'var(--hline)','stop-opacity':'.26'}),SVG('stop',{offset:'1','stop-color':'var(--hline)','stop-opacity':'0'}));defs.append(g);svg.append(defs);
   if(prev.total>0){const gp=SVG('path',{d:path(prev.cum,prev.dim),fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'});svg.append(gp);
-    const t=SVG('text',{x:(X(prev.dim)+6).toFixed(1),y:(Y(prev.total)+4).toFixed(1),opacity:'.6'});t.textContent=mName(pym).slice(0,3);svg.append(t)}
+    ringDot(svg,X(prev.dim),Y(prev.total));const t=SVG('text',{x:(X(prev.dim)+11).toFixed(1),y:(Y(prev.total)+4).toFixed(1),opacity:'.75'});t.textContent=mName(pym).slice(0,3);svg.append(t)}
   if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
     SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
     const t=SVG('text',{x:Math.min(W-IN,ex+2).toFixed(1),y:Math.max(11,ey-11).toFixed(1),'text-anchor':ex>W*.7?'end':'start'});t.textContent='Today';svg.append(t)}
@@ -2547,7 +2558,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
   const lab=(x,y,t,o,anchor)=>{const e=SVG('text',{x:x.toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':anchor||'start',opacity:o});e.textContent=t;svg.append(e)};
   const ex=vp[vp.length-1][0],ey=vp[vp.length-1][1];
   if(prev){const pp=PT(prev);svg.append(SVG('path',{d:smoothD(pp),fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'}));
-    let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);lab(pp[12][0]+6,gy,String(yr-1),'.6')}
+    let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);ringDot(svg,pp[12][0],pp[12][1]);lab(pp[12][0]+11,gy,String(yr-1),'.75')}
   if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0);
@@ -2704,6 +2715,25 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   $('scroll').addEventListener('scroll',()=>{if(swipe&&!g)closeSwipe()},{passive:true});
 })();
 
+/* ---------- a holding slides both ways, in the manner of the account and transaction rows: to the right it uncovers Buy, to the left Sell ---------- */
+(function(){const host=$('port-body'),W=66;let g=null;
+  function begin(row,dir){const sym=row.dataset.sym,card=row.parentNode;card.style.position='relative';
+    const b=h('button',{class:'swb'+(dir>0?'':' del'),'aria-label':(dir>0?'Buy more ':'Sell ')+sym,onclick:e=>{e.stopPropagation();closeSwipe();openTrade(PT,dir>0?'buy':'sell',sym)}},h('i',{class:'ph ph-'+(dir>0?'plus':'minus')+'-circle'}));
+    const acts=h('div',{style:'position:absolute;'+(dir>0?'left:0':'right:0')+';top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;padding:5px;box-sizing:border-box',class:'swacts '+(dir>0?'l buy':'r')},b);
+    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient('+(dir>0?90:270)+'deg,transparent,#000 12px)';row.style.transition='none';return {row,acts,dir}}
+  function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target),row=inActs?swipe.row:target.closest&&target.closest('[data-sym]'),same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
+    g=row?{x,y,row,on:false,base:same?W*swipe.dir:0,s:same?swipe:null,cx:same?W*swipe.dir:0}:null}
+  function move(x,y,ev){if(!g)return;const dx=x-g.x,dy=y-g.y;
+    if(!g.on){if(Math.abs(dx)>(g.s?5:10)&&Math.abs(dx)>Math.abs(dy)*(g.s?1:1.4)){if(!g.s){g.s=begin(g.row,dx>0?1:-1);if(!g.s){g=null;return}}g.on=true;g.s.row.style.transition='none'}else{if(Math.abs(dy)>10)g=null;return}}
+    if(ev.cancelable)ev.preventDefault();const d=g.s.dir;let v=(g.base+dx)*d;if(v<0)v=0;if(v>W)v=W+(v-W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+(v*d)+'px,0,0)';swFade(g.s.acts,Math.min(1,Math.pow(v/W,2.2)))}
+  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();swipe=s0.s;const vel=s0.pt?(s0.cx-s0.pv)/Math.max(1,s0.lt-s0.pt):0,wasOpen=s0.base!==0;
+    const open=wasOpen?!(s0.cx<W-20||vel<-.25):(s0.cx>W*.4||vel>.3);
+    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+(W*s0.s.dir)+'px,0,0)';swFade(s0.s.acts,1,220);if(!wasOpen)tick()}else closeSwipe()}
+  host.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+  host.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+  host.addEventListener('touchend',end);host.addEventListener('touchcancel',end);
+})();
+
 /* ---------- pull a sheet down to close it: from the handle, or from anywhere on it while it is scrolled to its top ---------- */
 (function(){let g=null,eat=0;
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
@@ -2816,7 +2846,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='201';let updAt=0;
+const APP_V='204';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2942,15 +2972,13 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg)].filter(Boolean));
     requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0)})}
   add(list.length?h('p',{class:'hintl',style:'margin:10px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
-    bl||fundLike?null:h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null,
-      fundLike?null:h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add by hand'),/* an account kept as one updated value, with nothing listed in it, has no use for pasting a list of holdings */fundLike?null:h('button',{class:'pill',onclick:()=>{$('ps-text').value=holdOf(a.id).map(x=>[x.s,r6(x.u/lot),r6(x.c),pxOf(x.s)||''].join(' ').trim()).join('\n');$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste list'),
-      /* an account kept as one updated value has no Entries button; its entries are still kept */fundLike?null:h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]));
-  if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase, Add by hand for something you already own, or Paste list to bring in everything at once.'})));return}
+    bl||fundLike?null:h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null]));
+  /* with nothing listed, the two ways to bring in what is already owned are offered here, since they are needed once and then never again */
+  if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0 0 12px;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase. If you already own things here, bring them in once:'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add one'),h('button',{class:'pill',onclick:()=>{$('ps-text').value='';$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste a list'))));return}
   if(!list.length){
     /* an account kept as one value: money goes in, money comes out, and now and then the value is brought up to date. Three buttons for the three, and the latest of them listed underneath */
     const upd=()=>{$('val-amt').value='';$('val-hint').textContent='Now '+fmt(bal,a.ccy,{show:true})+'. The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)};
-    const move=dir=>{const o=a.cash&&accById(a.cash)?accById(a.cash):(S.accounts.find(x=>x.id!==a.id&&!x.inv&&x.ccy===a.ccy)||S.accounts.find(x=>x.id!==a.id&&!x.inv)||S.accounts.find(x=>x.id!==a.id));if(!o){toast('Add another account first, to move money from');return}
-      openTx(null);TX.type='xfer';$('tx-acc').value=dir>0?o.id:a.id;$('tx-to').value=dir>0?a.id:o.id;txLayout()};
+    const move=dir=>fundMove(a,dir);
     const B=(ic,label,fn,solid)=>h('button',{class:'fbtn'+(solid?' solid':''),onclick:()=>{tick();fn()}},ico(ic),h('span',{text:label}));
     const hist=[];for(const [ym,m] of S.months)for(const r of m.rows)if(r.a===a.id)hist.push(r);hist.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);
     const kind=r=>r.j?['arrows-clockwise','Value updated','slate']:r.x?(r.v>=0?['arrow-down-left','Top up','pine']:['arrow-up-right','Withdrawal','vermilion']):[r.v>=0?'plus':'minus',r.n||r.p||(r.v>=0?'Money in':'Money out'),'slate'];
@@ -2965,11 +2993,11 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   if(kinds.length>1&&mt>0)body.append(h('div',{class:'kmix',role:'img','aria-label':'Split: '+kinds.map(k=>KINDS[k][1]+' '+Math.round(mix.get(k)/mt*100)+' percent').join(', ')},h('div',{class:'kbar'},kinds.map((k,i)=>h('i',{style:'flex:'+(mix.get(k)/mt).toFixed(4)+';opacity:'+[1,.58,.34,.18][i]}))),h('div',{class:'kleg'},kinds.map((k,i)=>h('span',{},h('i',{style:'opacity:'+[1,.58,.34,.18][i]}),KINDS[k][1]+' ',h('b',{text:Math.round(mix.get(k)/mt*100)+'%'}))))));
   const card=h('div',{class:'card',style:'margin:0'}),nf=v=>v.toLocaleString('en-GB',{maximumFractionDigits:a.ccy==='IDR'?0:2});
   for(const x of list){const p=pxOf(x.s),v=hVal(x),g=v-x.u*x.c,gp=x.c>0?g/(x.u*x.c)*100:0,lots=r6(x.u/lot);
-    card.append(h('button',{class:'row',onclick:()=>openHold(a.id,x)},symMark(x.s,p==null?'mute':g>=0?'pos':'neg'),
+    card.append(h('button',{class:'row','data-sym':x.s,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}openHold(a.id,x)}},symMark(x.s,p==null?'mute':g>=0?'pos':'neg'),
       h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:(kinds.length>1?KINDS[kindOf(x.s)][0]+' · ':'')+lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
       h('span',{class:'amt',style:'text-align:right'},fmt(v,a.ccy),p==null||S.hide?null:h('div',{class:'t2',style:'color:var(--'+(g>=0?'pos':'neg')+')',text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))))}
   body.append(card,h('div',{class:'tiles'},h('div',{},h('span',{text:'You paid'}),h('b',{text:fmt(st.cost,a.ccy,{short:true})})),h('div',{},h('span',{text:'Sold in '+yr}),h('b',{class:sold>=0?'pos':'neg',text:fmt(sold,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Dividends '+yr}),h('b',{class:'pos',text:fmt(div,a.ccy,{short:true})}))),
-    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Tap the plus button below to buy or sell. Tap a row to correct it, set its type or type a price.'}))}
+    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Slide a row right to buy more of it, or left to sell. Tap a row to correct it, set its type or type a price.'}))}
 
 let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
