@@ -279,27 +279,28 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}/* the spending bars begin where the account icons begin and end where the account amounts end */
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 /* the row of buttons opens and closes by easing its own height, so the accounts under it glide down and back up; the buttons rise in a moment after */
-#hero-edit{display:flex;justify-content:center;align-items:center;gap:8px;height:0;margin:0;opacity:0;overflow:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:height .32s cubic-bezier(.3,.85,.25,1),margin .32s cubic-bezier(.3,.85,.25,1),opacity .2s ease,transform .32s cubic-bezier(.3,.85,.25,1)}
-#v-home.hedit #hero-edit{height:52px;margin:10px 0 0;opacity:1;pointer-events:auto;transform:none;transition:height .32s cubic-bezier(.3,.85,.25,1),margin .32s cubic-bezier(.3,.85,.25,1),opacity .26s ease .06s,transform .34s cubic-bezier(.3,.85,.25,1) .03s}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
+#hero-edit{display:flex;justify-content:center;align-items:center;gap:8px;height:0;margin:0;opacity:0;overflow:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.3,.85,.25,1)}
+#v-home.hbar #hero-edit{height:52px;margin:10px 0 0}
+#v-home.hedit #hero-edit{opacity:1;pointer-events:auto;transform:none;transition:opacity .26s ease .06s,transform .34s cubic-bezier(.3,.85,.25,1) .03s}
+#home-body{will-change:transform}
 #v-home.hedit .hero{cursor:default}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 #v-home{position:relative}
 #hero-ring{position:absolute;left:6px;right:6px;border-radius:30px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.85,.25,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 26px 70px rgba(10,20,40,.20),0 4px 14px rgba(10,20,40,.08),inset 0 0 0 1px rgba(var(--hov),.10);--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C)}
 #v-home.hedit #hero-ring{opacity:1;transform:none}
-/* the colours travel round the card's edge as one long gradient, each running into the next with no head or tail: a fine line, with a wider and much fainter band of the same colours just inside it */
-#hero-ring::before,#hero-ring::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;
-  background:conic-gradient(from var(--ang),color-mix(in srgb,var(--c1) 22%,transparent) 0%,var(--c1) 18%,var(--c3) 40%,var(--c2) 58%,var(--c1) 78%,color-mix(in srgb,var(--c1) 22%,transparent) 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#hero-ring::after{padding:9px;opacity:.2}
+/* the colours travel round the card's edge as one long gradient, each running into the next with no head or tail: a fine line, with a wider and much fainter band of the same colours just inside it. A wheel of colour turns behind a fixed cut-out of the edge, so the phone only has to turn a picture it has already drawn */
+#hero-ring .rg{position:absolute;inset:0;border-radius:inherit;padding:2px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#hero-ring .rg.b{padding:9px;opacity:.2}
+#hero-ring .rg i{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;will-change:transform;background:conic-gradient(color-mix(in srgb,var(--c1) 22%,transparent) 0%,var(--c1) 18%,var(--c3) 40%,var(--c2) 58%,var(--c1) 78%,color-mix(in srgb,var(--c1) 22%,transparent) 100%)}
 #hero-ring .gl{display:none}
-#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:ringgo 6s linear infinite}
+#v-home.hedit #hero-ring .rg i{animation:ringturn 6s linear infinite}
 @keyframes ringgo{to{--ang:360deg}}@keyframes ringturn{to{transform:rotate(360deg)}}
 :root[data-live] #hero-ring{--c1:#2F6BFF;--c3:#FF6FA8;--c2:#35D6C2}
 /* the header's own content draws in a little, as if the card had grown a margin round it */
 #v-home .hero{transition:scale .6s cubic-bezier(.2,.85,.25,1)}#v-home.hedit .hero{scale:.94}
 #hero-edit{position:relative;z-index:2}
-@media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring .rg i{animation:none}}
 nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #greet-row,#home-body{transition:opacity .3s}#v-home.hedit #greet-row,#v-home.hedit #home-body{opacity:.4}
 @media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:none;--ang:140deg}}
@@ -374,7 +375,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 <section class="view" id="v-home">
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
     <button type="button" id="me-btn" aria-label="Menu: currency, theme, hide amounts, settings" aria-haspopup="true"></button></div>
-  <div id="hero-ring" aria-hidden="true"><span class="gl"><i></i></span></div>
+  <div id="hero-ring" aria-hidden="true"><span class="rg"><i></i></span><span class="rg b"><i></i></span></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:none"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
@@ -1158,7 +1159,13 @@ async function foldGroup(gname,hdr){if(folding)return;folding=true;const calm=ma
     saveGroups().catch(err=>toast(errMsg(err)))}
   finally{folding=false}}
 /* the greeting follows the clock: morning until noon, afternoon until six, then evening. The name is the user's own, set by tapping it */
-function greetDraw(){const hr=new Date().getHours(),hi=hr<4?'Good evening':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';let n='';try{n=(localStorage.getItem('mt-name')||'').trim()}catch(e){}
+/* the line over the name changes with the hour and the day, and a different one is drawn each time the app is opened; it holds still while the app stays open, so it never flickers between phrases */
+const GREET={night:['Night owl hours','Still up','Burning the midnight oil','Late one tonight','Quiet hours'],early:['Up before the sun','Early start','First light','Ahead of the day'],morning:['Good morning','Morning','Rise and shine','Fresh start','Coffee first'],noon:['Good afternoon','Afternoon','Back at it','Midday check-in'],late:['Afternoon stretch','Back at it','Good afternoon','Nearly there'],evening:['Good evening','Evening','Welcome back','Day well spent'],wind:['Winding down','Late evening','Almost done for the day','One last look']};
+let greetSeed=Math.random(),greetAway=0;
+function greetLine(d){const hr=d.getHours(),day=d.getDay(),slot=hr<4?'night':hr<6?'early':hr<12?'morning':hr<15?'noon':hr<18?'late':hr<21?'evening':'wind';let l=GREET[slot].slice();
+  if(day===5&&hr>=6)l.push('Happy Friday');if((day===6||day===0)&&hr>=6&&hr<21)l.push('Happy weekend','Easy weekend');if(day===1&&hr>=6&&hr<12)l.push('New week');
+  return l[Math.floor(greetSeed*l.length)%l.length]}
+function greetDraw(){const hi=greetLine(new Date());let n='';try{n=(localStorage.getItem('mt-name')||'').trim()}catch(e){}
   {const mb=clear($('me-btn'));if(n)mb.textContent=n[0].toUpperCase();else mb.append(h('i',{class:'ph ph-user'}))}
   $('greet-hi').textContent=hi;const b=clear($('greet-name'));if(n)b.textContent=n;else b.append(h('span',{class:'add',text:'Add your name'}))}
 $('greet').addEventListener('click',()=>{tick();let n='';try{n=localStorage.getItem('mt-name')||''}catch(e){}$('name-in').value=n;openSheet('sh-name');setTimeout(()=>{try{$('name-in').focus()}catch(e){}},350)});
@@ -2009,8 +2016,16 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
       h('div',{class:'irows'},t.rows.sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).slice(0,2).map(r=>h('button',{class:'row',onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();tick();openPort(r.a.id)}},accMark(r.a),h('span',{class:'tx'},h('div',{class:'t1',text:r.a.name})),
         h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(r.v,r.a.ccy,{short:true})}),h('div',{class:'t2 '+(r.g>=0?'pos':'neg'),style:'font-weight:600',text:(r.g>=0?'+':'−')+(Math.abs(r.cost)>1?Math.abs(r.g/r.cost*100).toFixed(1)+'%':fmt(Math.abs(r.g),r.a.ccy,{short:true}))}))))))}}
 /* arranging the header */
-function heroEdit(on){{const hr=document.querySelector('#v-home .hero'),rg=$('hero-ring');rg.style.top=(hr.offsetTop-8)+'px';rg.style.height=(hr.offsetHeight+14)+'px'}S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);document.body.classList.toggle('hedit',S.hEdit);if(on)tick();heroArrows();dotsWake()}
+function heroEdit(on){{const hr=document.querySelector('#v-home .hero'),rg=$('hero-ring');rg.style.top=(hr.offsetTop-8)+'px';rg.style.height=(hr.offsetHeight+14)+'px'}const was=!!S.hEdit;S.hEdit=!!on;const vh=$('v-home'),hb=$('home-body'),D=62,E={duration:320,easing:'cubic-bezier(.3,.85,.25,1)'};vh.classList.toggle('hedit',S.hEdit);document.body.classList.toggle('hedit',S.hEdit);
+  /* the row takes or gives up its room in one step, and the accounts are carried across the gap by position alone: nothing is laid out again while it moves, which is what keeps it smooth on the phone */
+  if(heroEdit.an){heroEdit.an.onfinish=null;heroEdit.an.cancel();heroEdit.an=null}
+  if(S.hEdit&&!was){vh.classList.add('hbar');try{heroEdit.an=hb.animate([{transform:'translate3d(0,-'+D+'px,0)'},{transform:'translate3d(0,0,0)'}],E)}catch(e){}}
+  else if(!S.hEdit&&was){let a=null;try{a=hb.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,-'+D+'px,0)'}],E)}catch(e){}if(a){heroEdit.an=a;a.onfinish=()=>{vh.classList.remove('hbar');a.cancel();heroEdit.an=null}}else vh.classList.remove('hbar')}
+  else vh.classList.toggle('hbar',S.hEdit);
+  if(on)tick();heroArrows();dotsWake()}
 $('he-done').addEventListener('click',()=>{tick();heroEdit(false)});
+/* the greeting keeps the hour: it is looked at again every minute, and the moment the app comes back to the front */
+setInterval(()=>{if(!document.hidden)greetDraw()},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden){greetAway=Date.now();return}/* back after a real break: a fresh line */if(greetAway&&Date.now()-greetAway>10*60000)greetSeed=Math.random();greetDraw()});
 /* leaving Home ends the arranging, so the bottom bar is never left dimmed on another page */
 addEventListener('hashchange',()=>{if(S.hEdit&&location.hash&&location.hash!=='#home')heroEdit(false)});
 /* the arrows carry the card you are looking at one place earlier or later; the dots show where it now sits */
@@ -2327,7 +2342,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='134';let updAt=0;
+const APP_V='135';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
