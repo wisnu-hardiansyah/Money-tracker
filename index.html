@@ -114,6 +114,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] .sbars .on .out{background:color-mix(in srgb,var(--hero-ink) 34%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 :root[data-live] .sbars .over{border-radius:5px}
 :root[data-live] .legend .lg-in{background:color-mix(in srgb,var(--hero-ink) 7%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero-ink) 34%,transparent)!important;border:0!important}:root[data-live] .legend .lg-out{background:color-mix(in srgb,var(--hero-ink) 20%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
+/* a month that spent more than it earned is still one bar in one outline. The part above what was earned warms to coral, and the colour runs down into the rest of the bar with no edge between them; the top of the pale income bar behind shows where earning stopped */
+:root[data-live] .sbars .out.ovr{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 46%,transparent) 0,color-mix(in srgb,var(--neg) 30%,transparent) calc(var(--ovp)*.7),color-mix(in srgb,var(--hero-ink) 14%,transparent) calc(var(--ovp) + 22%),color-mix(in srgb,var(--hero-ink) 20%,transparent) 100%)!important}
+:root[data-live] .sbars button:not(.on) .out.ovr{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 36%,transparent) 0,color-mix(in srgb,var(--neg) 22%,transparent) calc(var(--ovp)*.7),color-mix(in srgb,var(--hero-ink) 9%,transparent) calc(var(--ovp) + 22%),color-mix(in srgb,var(--hero-ink) 12%,transparent) 100%)!important}
+:root[data-live] .sbars .on .out.ovr{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 60%,transparent) 0,color-mix(in srgb,var(--neg) 40%,transparent) calc(var(--ovp)*.7),color-mix(in srgb,var(--hero-ink) 26%,transparent) calc(var(--ovp) + 22%),color-mix(in srgb,var(--hero-ink) 34%,transparent) 100%)!important}
+:root[data-live] .legend .lg-ov{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 50%,transparent),color-mix(in srgb,var(--hero-ink) 18%,transparent))!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -516,6 +521,9 @@ textarea.field{height:auto;padding:10px 12px}
 :root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.hit{background:#A9AEB8}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op.hit{background:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go.hit{background:#0759BD}
 /* the tray for a transaction is one fixed height, whatever it is showing: Expense, Income or Transfer, pad up or keyboard up. Its top edge never moves; a longer form scrolls inside it */
 #sh-tx{height:min(724px,89%);max-height:none;box-sizing:border-box}
+/* the row above the amount is lower: the three types sit in a slimmer bar, and the camera is a circle of the same height */
+#sh-tx .txtop{align-items:center}#sh-tx .txhero .types{padding:2px;border-radius:17px}#sh-tx .txhero .types button{height:30px;border-radius:15px;font-size:13.5px}
+#sh-tx .scanb{width:34px;height:34px;border-radius:50%;font-size:18px}
 /* the amount at the top of the tray stands a little lower than it did */
 #sh-tx .txhero{padding:10px 14px 12px}#sh-tx .txamt{margin-top:10px}#sh-tx .txamt b,#sh-tx .txamt input{font-size:36px;line-height:42px;height:42px}#sh-tx .txamt b.wrap{white-space:normal;height:auto;line-height:1.3;overflow:visible;overflow-wrap:anywhere;padding:4px 0}
 /* the plain number pad: the same keys without the sums */
@@ -1464,7 +1472,7 @@ function renderInsights(){
   /* one shape per month: the outline is what came in, the fill rising inside it is what went out, so the empty part at the top is what was kept. Spending past the outline shows above it in red */
   const bars=h('div',{class:'sbars'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
     return h('button',{class:(ym===S.insYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym)+': '+sh(a.inc)+' in, '+sh(a.out)+' out',onclick:()=>{S.insYm=ym;tick();renderInsights()}},
-      h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,ovH>0?h('i',{class:'over',style:'bottom:'+inH+'%;height:'+ovH+'%'}):null),/* in a long row each January carries its year in place of its name */h('small',{style:m12.length>12&&ym.slice(5)==='01'?'font-weight:700;opacity:.9':null,text:m12.length>12&&ym.slice(5)==='01'?ym.slice(0,4):ymLabel(ym,true)}))}));
+      h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,(outH+ovH)>0?h('i',{class:'out'+(ovH>0?' ovr':''),style:'height:'+(outH+ovH)+'%'+(ovH>0?';--ovp:'+(ovH/(outH+ovH)*100).toFixed(1)+'%':'')}):null,false?h('i',{class:'over'}):null),/* in a long row each January carries its year in place of its name */h('small',{style:m12.length>12&&ym.slice(5)==='01'?'font-weight:700;opacity:.9':null,text:m12.length>12&&ym.slice(5)==='01'?ym.slice(0,4):ymLabel(ym,true)}))}));
   if(m12.length>12){bars.classList.add('wide');const keepX=oldX!=null&&S.sbN===m12.length?oldX:null;S.sbN=m12.length;
     requestAnimationFrame(()=>{bars.scrollLeft=keepX!=null?keepX:bars.scrollWidth})}
   /* one card in the header's own form: label and period, the amount at the header's size, the reading under it, then the months */
@@ -2144,7 +2152,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
   if(c==='save'){if(!S.hYm||!months.includes(S.hYm))S.hYm=nowYm;const sel=agg(S.hYm),kept=sel.inc-sel.out,m12=months.slice(-12),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
     $('hero-name').textContent='Saving · '+ymLabel(S.hYm);B(fmt(kept,S.disp,{plus:true}));
     const bars=h('div',{class:'sbars',style:'height:164px'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
-      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,ovH>0?h('i',{class:'over',style:'bottom:'+inH+'%;height:'+ovH+'%'}):null),h('small',{text:ymLabel(ym,true)}))}));
+      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,(outH+ovH)>0?h('i',{class:'out'+(ovH>0?' ovr':''),style:'height:'+(outH+ovH)+'%'+(ovH>0?';--ovp:'+(ovH/(outH+ovH)*100).toFixed(1)+'%':'')}):null,false?h('i',{class:'over'}):null),h('small',{text:ymLabel(ym,true)}))}));
     host.append(big,h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'You kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' you earned':'You spent '+sh(-kept)+' more than you earned'):(sel.out>0?'You spent '+sh(sel.out)+' and earned nothing yet':'Nothing earned or spent yet')}),
       h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Income'),h('span',{},h('i',{class:'lg-out'}),'Spending'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Overspent'):null));return}
   if(c==='spend'){const sel=agg(nowYm),cats=[...sel.cats].sort((a,b)=>b[1]-a[1]).slice(0,4),buds=Object.keys(S.budget).map(k=>({lim:budLimit(k),sp:budSpent(k,sel.cats)})).filter(b=>b.lim!=null),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
@@ -2485,7 +2493,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='156';let updAt=0;
+const APP_V='158';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
