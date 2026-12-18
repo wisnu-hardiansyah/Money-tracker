@@ -254,6 +254,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #me-pop .opts button{height:30px;padding:0 11px;border-radius:15px;font:600 12.5px var(--fb);color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 #me-pop .opts button.on{color:#fff;background:var(--hero2)}
 #me-pop .opts button.sw{width:30px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}#me-pop .opts button.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+/* the menu is small and wordless: currencies, the theme swatches behind a palette mark, then two round buttons. Its surface is the same washed white as the account cards */
+#me-pop{width:auto;min-width:0;padding:12px;display:flex;flex-direction:column;gap:12px;border-radius:24px;background:color-mix(in srgb,var(--card) 66%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 16px 40px rgba(10,20,40,.2),inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent)}
+#me-pop .opts{padding-left:0;width:auto;align-items:center;gap:8px;flex-wrap:nowrap}#me-pop .opts .lead{font-size:20px;opacity:.7;width:30px;text-align:center;color:var(--ink)}
+#me-pop .opts button{height:32px;padding:0 13px;border-radius:16px;font-size:13px}#me-pop .opts button.sw{width:32px;padding:0}
+#me-pop .opts button.mic{width:44px;height:38px;padding:0;border-radius:19px;display:grid;place-items:center;font-size:20px;color:var(--ink)}#me-pop .opts:last-child{justify-content:flex-end}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #me-pop{background:linear-gradient(180deg,rgba(var(--hov),.18),rgba(var(--hov),.12));box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(var(--hov),.12)}:root:not([data-theme="light"]) #me-pop .opts button:not(.on):not(.sw){background:rgba(var(--hov),.10);color:var(--ink)}}
+:root[data-theme="dark"] #me-pop{background:linear-gradient(180deg,rgba(var(--hov),.18),rgba(var(--hov),.12));box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(var(--hov),.12)}:root[data-theme="dark"] #me-pop .opts button:not(.on):not(.sw){background:rgba(var(--hov),.10);color:var(--ink)}
 #me-pop hr{border:0;height:1px;margin:4px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #greet span{display:block;font:500 14px/18px var(--fb);color:var(--mute)}
 #greet b{display:block;font:700 26px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -366,7 +373,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 </style>
 <section class="view" id="v-home">
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
-    <button type="button" id="me-btn" aria-label="Menu: currency, hide amounts, theme, header cards, settings" aria-haspopup="true"></button></div>
+    <button type="button" id="me-btn" aria-label="Menu: currency, theme, hide amounts, settings" aria-haspopup="true"></button></div>
   <div id="hero-ring" aria-hidden="true"><span class="gl"><i></i></span></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
@@ -1944,13 +1951,11 @@ let segLP=0;
 function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();return}const r=bt.getBoundingClientRect(),ccys=allCcys(),SW={green:'#1F5A4A',graphite:'#2A3037',ink:'#28478C',plum:'#5C3667',adaptive:'conic-gradient(#1F5A4A,#28478C,#5C3667,#2A3037,#1F5A4A)',living:'conic-gradient(from 200deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF)'};
   const pop=h('div',{id:'me-pop',role:'menu',style:'top:'+(r.bottom+8)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'}),shut=e=>{if(e&&(pop.contains(e.target)||bt.contains(e.target)))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   const row=(icon,label,fn)=>h('button',{class:'mrow',role:'menuitem',onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}),h('span',{text:label}));
+  const ib=(icon,label,fn)=>h('button',{class:'mic',role:'menuitem','aria-label':label,onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}));
   pop.append(
-    h('div',{class:'mrow col'},h('i',{class:'ph ph-coins'}),h('span',{text:'Display currency'}),h('div',{class:'opts'},ccys.length?ccys.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false',text:c,onclick:()=>{shut();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}})):h('button',{class:'on',text:S.disp}))),
-    h('div',{class:'mrow col'},h('i',{class:'ph ph-palette'}),h('span',{text:'Theme'}),h('div',{class:'opts'},Object.keys(THEMES).map(t=>h('button',{class:'sw'+(t===S.theme?' on':''),style:'--c:'+SW[t],'aria-label':(typeof THEME_NAMES!=='undefined'&&THEME_NAMES[t])||t,onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setTheme(t,e)}})))),
-    h('hr'),
-    row(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),
-    S.accounts.length?row('squares-four','Edit header cards',()=>{window.scrollTo({top:0,behavior:'smooth'});heroEdit(true)}):null,
-    row('gear-six','Settings',()=>go('more')));
+    h('div',{class:'opts'},ccys.length?ccys.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false','aria-label':'Show amounts in '+c,text:c,onclick:()=>{shut();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}})):h('button',{class:'on',text:S.disp})),
+    h('div',{class:'opts'},h('i',{class:'ph ph-palette lead','aria-hidden':'true'}),Object.keys(THEMES).map(t=>h('button',{class:'sw'+(t===S.theme?' on':''),style:'--c:'+SW[t],'aria-label':((typeof THEME_NAMES!=='undefined'&&THEME_NAMES[t])||t)+' theme',onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setTheme(t,e)}}))),
+    h('div',{class:'opts'},ib(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),ib('gear-six','Settings',()=>go('more'))));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 $('me-btn').addEventListener('click',()=>{tick();meMenu()});
 function curPop(){const old=$('cur-pop');if(old){old.remove();return}const bt=$('disp-seg'),r=bt.getBoundingClientRect();
@@ -2322,7 +2327,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='133';let updAt=0;
+const APP_V='134';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
