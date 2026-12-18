@@ -127,9 +127,23 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] .mk:not(.logo){--mkc:var(--c);background:color-mix(in srgb,var(--mkc) 15%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 78%,transparent)!important;color:var(--mkc)!important}
 @media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}}
 :root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}:root[data-live][data-theme="light"] .mk:not(.logo){--mkc:var(--c)}
+/* in the dark each icon takes a pale, bright tint of its own colour, the same lightness as the blue and amber icons a swipe uncovers, with no glow added */
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 42%,#fff);background:color-mix(in srgb,var(--mkc) 16%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 82%,transparent)!important}}
+:root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 42%,#fff);background:color-mix(in srgb,var(--mkc) 16%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 82%,transparent)!important}:root[data-live][data-theme="light"] .mk:not(.logo){text-shadow:none}
 /* in the light, the In, Out and Net tiles on Activity are the same hazy white as the transaction cards under them */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}}
 :root[data-theme="light"] .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}
+/* the saving bars stand a little narrower, with more air between months. Income has the same solid outline as spending. A month that overspent has a coral bar for the part above what was earned; it is tucked a little way under the ordinary spending bar, which lies on top, so the two read as one shape and the coral never tints the spending */
+.sbars .col{margin:0 7%}
+:root[data-live] .sbars .inc{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}:root[data-live] .sbars button:not(.on) .inc{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 55%,transparent)!important}:root[data-live] .sbars .on .inc{box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
+:root[data-live] .legend .lg-in{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
+:root[data-live] .sbars .over{border-radius:5px 5px 0 0!important;opacity:1!important;background:color-mix(in srgb,var(--neg) 26%,transparent)!important;box-shadow:none!important;border:1.3px solid color-mix(in srgb,var(--neg) 85%,transparent);border-bottom:0;box-sizing:border-box}
+:root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;border-color:var(--neg);border-width:1.5px 1.5px 0}
+/* the spending bar is laid over the foot of the coral one and is not see-through where they meet, so no coral shows inside it */
+:root[data-live] .sbars .out{-webkit-backdrop-filter:none}
+:root[data-live] .legend .lg-ov{background:color-mix(in srgb,var(--neg) 30%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--neg) 85%,transparent)!important}
+/* no rules between the accounts on the investment view */
+#hero-alt .irows,#hero-alt .irows .row{border:0!important;box-shadow:none!important}#hero-alt .irows .row::before,#hero-alt .irows .row::after{display:none!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -587,6 +601,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 .chip{flex:none;height:34px;padding:0 13px;border-radius:17px;background:var(--card);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:transform .12s,background .2s,color .2s}
 .chip:active{transform:scale(.94)}
 .chip.on{background:var(--ink);color:var(--bg)}
+.chip.ico{width:34px;padding:0;justify-content:center}.chip.ico i{font-size:17px;opacity:.85}
 .chip i{font-size:12px;opacity:.7}
 .day{display:flex;justify-content:space-between;margin:16px 18px 6px;font-size:12.5px;color:var(--mute);font-weight:600}
 </style>
@@ -1369,7 +1384,9 @@ function renderLedger(){
   $('m-lbl').textContent=ymLabel(S.ym);$('l-month').style.display=S.frange==='month'&&!q?'':'none';
   const chips=clear($('l-chips')),chip=(label,on,kind)=>h('button',{class:'chip'+(on?' on':''),onclick:()=>{tick();openFilter(kind)}},label,ico('caret-down'));
   const amt=S.fmin!=null||S.fmax!=null,any=S.ftype!=='all'||S.facc||S.fcat||amt||S.frange!=='month';
-  chips.append(chip(S.frange==='month'?(q?'All time':ymLabel(S.ym)):RANGES[S.frange],S.frange!=='month','period'),chip(S.ftype==='all'?'Type':TYPES[S.ftype],S.ftype!=='all','type'),
+  /* the month is named once, on the wide bar with its arrows. While that bar is showing, the period chip is only a small calendar mark that opens the other periods; it carries words only when another period is chosen */
+  const per=S.frange==='month'&&!q?h('button',{class:'chip ico','aria-label':'Period: '+ymLabel(S.ym)+'. Choose another period',onclick:()=>{tick();openFilter('period')}},ico('calendar-blank')):chip(S.frange==='month'?'All time':RANGES[S.frange],S.frange!=='month','period');
+  chips.append(per,chip(S.ftype==='all'?'Type':TYPES[S.ftype],S.ftype!=='all','type'),
     chip(fa?fa.name:'Account',!!fa,'account'),chip(S.fcat||'Category',!!S.fcat,'category'),
     chip(amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Amount',amt,'amount'));
   if(any)chips.append(h('button',{class:'chip',onclick:()=>{S.ftype='all';S.facc='';S.fcat='';S.fmin=S.fmax=null;S.frange='month';tick();renderLedger()}},ico('x'),'Clear'));
@@ -1486,7 +1503,7 @@ function renderInsights(){
   /* one shape per month: the outline is what came in, the fill rising inside it is what went out, so the empty part at the top is what was kept. Spending past the outline shows above it in red */
   const bars=h('div',{class:'sbars'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
     return h('button',{class:(ym===S.insYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym)+': '+sh(a.inc)+' in, '+sh(a.out)+' out',onclick:()=>{S.insYm=ym;tick();renderInsights()}},
-      h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,(outH+ovH)>0?h('i',{class:'out'+(ovH>0?' ovr':''),style:'height:'+(outH+ovH)+'%'+(ovH>0?';--ovp:'+(ovH/(outH+ovH)*100).toFixed(1)+'%':'')}):null,false?h('i',{class:'over'}):null),/* in a long row each January carries its year in place of its name */h('small',{style:m12.length>12&&ym.slice(5)==='01'?'font-weight:700;opacity:.9':null,text:m12.length>12&&ym.slice(5)==='01'?ym.slice(0,4):ymLabel(ym,true)}))}));
+      h('span',{class:'col'},ovH>0?h('i',{class:'over',style:'bottom:calc('+inH+'% - 1.3px);height:calc('+ovH+'% + 1.3px)'}):null,a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,false?h('i',{class:'x'}):null),/* in a long row each January carries its year in place of its name */h('small',{style:m12.length>12&&ym.slice(5)==='01'?'font-weight:700;opacity:.9':null,text:m12.length>12&&ym.slice(5)==='01'?ym.slice(0,4):ymLabel(ym,true)}))}));
   if(m12.length>12){bars.classList.add('wide');const keepX=oldX!=null&&S.sbN===m12.length?oldX:null;S.sbN=m12.length;
     requestAnimationFrame(()=>{bars.scrollLeft=keepX!=null?keepX:bars.scrollWidth})}
   /* one card in the header's own form: label and period, the amount at the header's size, the reading under it, then the months */
@@ -2169,7 +2186,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
   if(c==='save'){if(!S.hYm||!months.includes(S.hYm))S.hYm=nowYm;const sel=agg(S.hYm),kept=sel.inc-sel.out,m12=months.slice(-12),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
     $('hero-name').textContent='Saving · '+ymLabel(S.hYm);B(fmt(kept,S.disp,{plus:true}));
     const bars=h('div',{class:'sbars',style:'height:164px'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
-      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,(outH+ovH)>0?h('i',{class:'out'+(ovH>0?' ovr':''),style:'height:'+(outH+ovH)+'%'+(ovH>0?';--ovp:'+(ovH/(outH+ovH)*100).toFixed(1)+'%':'')}):null,false?h('i',{class:'over'}):null),h('small',{text:ymLabel(ym,true)}))}));
+      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},ovH>0?h('i',{class:'over',style:'bottom:calc('+inH+'% - 1.3px);height:calc('+ovH+'% + 1.3px)'}):null,a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,false?h('i',{class:'x'}):null),h('small',{text:ymLabel(ym,true)}))}));
     host.append(big,h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'You kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' you earned':'You spent '+sh(-kept)+' more than you earned'):(sel.out>0?'You spent '+sh(sel.out)+' and earned nothing yet':'Nothing earned or spent yet')}),
       h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Income'),h('span',{},h('i',{class:'lg-out'}),'Spending'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Overspent'):null));return}
   if(c==='spend'){const sel=agg(nowYm),cats=[...sel.cats].sort((a,b)=>b[1]-a[1]).slice(0,4),buds=Object.keys(S.budget).map(k=>({lim:budLimit(k),sp:budSpent(k,sel.cats)})).filter(b=>b.lim!=null),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
@@ -2510,7 +2527,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='161';let updAt=0;
+const APP_V='163';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
