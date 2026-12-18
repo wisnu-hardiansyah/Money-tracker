@@ -346,7 +346,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* header cards that are not a number with a line: the usual parts step aside for the card's own content */
 #hero-alt{display:none}.hero.alt #hero-alt{display:block}.hero.alt #hero-big,.hero.alt #hero-sub,.hero.alt>.hchips,.hero.alt>.hsp{display:none}
 #hero-alt .big{margin-top:6px}#hero-alt .hrow{display:block;padding:14px 0 0}#hero-alt .hrow .top2{display:flex;justify-content:space-between;gap:10px;font-size:14px}#hero-alt .hrow .top2 b{font:600 14px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
-#hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}/* the spending bars begin where the account icons begin and end where the account amounts end */
+#hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}
+/* each category on the spending view carries its own icon at the left, bare and in its colour, drawn like the icons a swipe uncovers */
+#hero-alt .hrow.ic{position:relative;padding-left:36px}#hero-alt .hrow .hic{position:absolute;left:0;bottom:5px;width:24px;text-align:center;font-size:23px;line-height:1;color:var(--k)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #hero-alt .hrow .hic{color:color-mix(in srgb,var(--k) 52%,#fff)}}:root[data-theme="dark"] #hero-alt .hrow .hic{color:color-mix(in srgb,var(--k) 52%,#fff)}:root[data-theme="light"] #hero-alt .hrow .hic{color:var(--k)}/* the spending bars begin where the account icons begin and end where the account amounts end */
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 /* the row of buttons opens and closes by easing its own height, so the accounts under it glide down and back up; the buttons rise in a moment after */
 #hero-edit{display:flex;justify-content:center;align-items:center;gap:8px;height:0;margin:0;opacity:0;overflow:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:opacity .2s ease,transform .32s cubic-bezier(.3,.85,.25,1)}
@@ -2141,7 +2144,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
     const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),avg=prev.length?prev.reduce((t,a)=>t+a.out,0)/prev.length:0;
     $('hero-name').textContent='Spending · '+ymLabel(nowYm);B(fmt(sel.out,S.disp));
     host.append(big,h('div',{class:'lbl',text:buds.length?(ts>tl?sh(ts-tl)+' over your budgets of '+sh(tl):sh(tl-ts)+' left of your '+sh(tl)+' in budgets'):avg>0?'Your usual month is about '+sh(avg):'So far this month'}),
-      h('div',{class:'hrows'},cats.length?cats.map(([n,v])=>{const m=catMeta(n);return h('div',{class:'hrow'},h('div',{class:'top2'},h('span',{text:n.split('►').pop().trim()}),h('b',{text:sh(v)})),h('div',{class:'catbar',style:'--c:'+(PAL[m.c]||PAL.slate)},h('i',{style:'width:'+(v/cats[0][1]*100)+'%'})))}):h('div',{class:'lbl',style:'margin-top:18px',text:'No spending recorded yet this month.'})));return}
+      h('div',{class:'hrows'},cats.length?cats.map(([n,v])=>{const m=catMeta(n);return h('div',{class:'hrow ic',style:'--k:'+(PAL[m.c]||PAL.slate)},h('i',{class:'ph ph-'+(m.i||'tag')+' hic','aria-hidden':'true'}),h('div',{class:'top2'},h('span',{text:n.split('►').pop().trim()}),h('b',{text:sh(v)})),h('div',{class:'catbar',style:'--c:'+(PAL[m.c]||PAL.slate)},h('i',{style:'width:'+(v/cats[0][1]*100)+'%'})))}):h('div',{class:'lbl',style:'margin-top:18px',text:'No spending recorded yet this month.'})));return}
   if(c==='hold'){const t=invSum(),pc=Math.abs(t.put)>1?t.gain/t.put*100:0;$('hero-name').textContent='Investments';B(fmt(t.val,S.disp));
     host.append(big,h('div',{class:'lbl',text:(t.gain>=0?'Up ':'Down ')+sh(Math.abs(t.gain))+(Math.abs(t.put)>1?', '+Math.abs(pc).toFixed(1)+'%,':'')+' on the '+sh(t.put)+' you put in'}),
       h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(t.put)})),h('div',{},h('span',{text:t.gain>=0?'Gain':'Loss'}),h('b',{class:t.gain>=0?'pos':'neg',text:(t.gain>=0?'+':'−')+sh(Math.abs(t.gain))})),h('div',{},h('span',{text:'Of net worth'}),h('b',{text:netWorth()>0?Math.round(t.val/netWorth()*100)+'%':'–'}))),
@@ -2475,7 +2478,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='154';let updAt=0;
+const APP_V='155';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
