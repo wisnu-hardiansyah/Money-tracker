@@ -142,6 +142,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 /* the spending bar is laid over the foot of the coral one and is not see-through where they meet, so no coral shows inside it */
 :root[data-live] .sbars .out{-webkit-backdrop-filter:none}
+/* in the dark the saving columns on the home header are drawn stronger: fuller white fills, full white outlines, and the chosen month close to solid */
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .out{background:rgba(255,255,255,.34)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .out{background:rgba(255,255,255,.86)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .inc{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.8)!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .inc{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .over{background:rgba(255,150,138,.5)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .over{background:rgba(255,150,138,.85)!important;box-shadow:inset 0 0 0 1.6px #fff!important}}
+:root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .out{background:rgba(255,255,255,.34)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .out{background:rgba(255,255,255,.86)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .inc{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.8)!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .inc{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .over{background:rgba(255,150,138,.5)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .over{background:rgba(255,150,138,.85)!important;box-shadow:inset 0 0 0 1.6px #fff!important}
 :root[data-live] .legend .lg-ov{background:color-mix(in srgb,var(--neg) 30%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
 /* no rules between the accounts on the investment view */
 #hero-alt .irows,#hero-alt .irows .row{border:0!important;box-shadow:none!important}#hero-alt .irows .row::before,#hero-alt .irows .row::after{display:none!important}
@@ -2767,7 +2770,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='185';let updAt=0;
+const APP_V='186';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
