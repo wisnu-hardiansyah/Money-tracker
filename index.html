@@ -343,6 +343,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .budrow .t2{font-size:12.5px;color:var(--mute);margin-top:5px}.budrow.over .t2 b{color:var(--neg)}
 .invtot{display:flex;gap:8px;margin-top:10px}.invtot div{flex:1;min-width:0;border-radius:14px;padding:9px 11px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .invtot span{display:block;font-size:11.5px;color:var(--mute)}.invtot b{display:block;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
+#sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
@@ -794,6 +796,12 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
 </div>
 
+<div class="sheet" id="sh-spend" role="dialog" aria-label="Spending this month">
+  <div class="grab"></div><h3>Spending</h3>
+  <div class="txhero sumhero"><div id="sp-top"></div></div>
+  <div id="sp-body"></div>
+  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sp-more">All activity</button></div>
+</div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
   <div class="grab"></div><h3>Summary</h3>
   <div class="txhero sumhero"><div class="types" id="sum-seg"></div><div id="sum-top"></div></div>
@@ -2283,10 +2291,51 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   const miss=missingFx();if(miss.length)watch.push(['globe','slate',miss.join(', ')+' accounts are left out: no exchange rate.']);
   const list=(title,items,none)=>{body.append(h('div',{class:'sumh',text:title}),h('div',{class:'card'},items.length?items.slice(0,3).map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{text:x[2]}))):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:none}))))};
   list('Going well',good,'Nothing stands out in this period.');list('Pay attention',watch,'Nothing needs attention in this period.')}
+/* ---------- the spending tray answers one thing: am I on track this month? The month's spending adds up day by day as a line, with last month's as a ghost behind it; then every category with its bar and its budget; then the biggest purchases ---------- */
+function spendDays(ym){const m=S.months.get(ym),dim=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),day=new Array(dim).fill(0),rows=[];
+  if(m)for(const r of m.rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const c=conv(r.v,a.ccy,S.disp);if(c==null||c>=0)continue;const d=Math.min(dim,Math.max(1,+String(r.d).slice(8,10)||1));day[d-1]-=c;rows.push({r,v:-c,ym})}
+  const cum=[];let t=0;for(const v of day){t+=v;cum.push(t)}return {dim,day,cum,rows,total:t}}
+function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(ym),prev=spendDays(pym),dn=Math.min(cur.dim,+today().slice(8,10)),sh=v=>fmt(v,S.disp,{short:true}),a=agg(ym);
+  const mName=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'}),ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+  const box=clear($('sp-top')),big=h('div',{class:'big'});setBig(big,fmt(cur.total,S.disp));big.style.fontSize='';
+  const pAt=prev.cum[Math.min(dn,prev.dim)-1]||0,diff=cur.total-pAt;
+  const line=prev.total<=0?'Spent so far in '+mName(ym):Math.abs(diff)<Math.max(1,pAt*.03)?'About level with '+mName(pym)+' at this point':diff<0?sh(-diff)+' less than by the '+ord(dn)+' of '+mName(pym):sh(diff)+' more than by the '+ord(dn)+' of '+mName(pym);
+  box.append(big,h('div',{class:'lbl',text:line}));
+  const buds=Object.keys(S.budget).map(k=>({lim:budLimit(k),sp:budSpent(k,a.cats)})).filter(b=>b.lim!=null),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
+  const chip=(ic,lab,v,cls)=>h('span',{class:'hchip '+(cls||'kept'),'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
+  const chips=h('div',{class:'hchips'},chip('calendar-blank','A day, on average',sh(cur.total/Math.max(1,dn))+' a day'),prev.total>0?chip('clock-counter-clockwise','All of '+mName(pym),mName(pym).slice(0,3)+' '+sh(prev.total)):null,buds.length?chip('target',ts>tl?'Over your budgets by':'Left in your budgets',(ts>tl?'−':'')+sh(Math.abs(tl-ts))+(ts>tl?' over':' left'),ts>tl?'out':'kept'):null);
+  box.append(chips);
+  /* the two lines share one scale: days across, money up */
+  const svg=SVG('svg',{'aria-hidden':'true'});box.append(svg);const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=112,IN=14,pt=14,pb=18,dims=Math.max(cur.dim,prev.dim),mx=Math.max(1,cur.total,prev.total);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
+  const X=d=>IN+(d/dims)*(W-2*IN-26),Y=v=>pt+(1-v/mx)*(H-pt-pb),path=(cum,n)=>{let d='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1);for(let i=0;i<n;i++)d+=' L'+X(i+1).toFixed(1)+' '+Y(cum[i]).toFixed(1);return d};
+  const id='sp'+Date.now().toString(36),defs=SVG('defs',{}),g=SVG('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});g.append(SVG('stop',{offset:'0','stop-color':'var(--hline)','stop-opacity':'.26'}),SVG('stop',{offset:'1','stop-color':'var(--hline)','stop-opacity':'0'}));defs.append(g);svg.append(defs);
+  if(prev.total>0){const gp=SVG('path',{d:path(prev.cum,prev.dim),fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.5'});svg.append(gp);
+    const t=SVG('text',{x:(X(prev.dim)+6).toFixed(1),y:(Y(prev.total)+4).toFixed(1),opacity:'.6'});t.textContent=mName(pym).slice(0,3);svg.append(t)}
+  if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
+    SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
+    const t=SVG('text',{x:Math.min(W-IN,ex+2).toFixed(1),y:Math.max(11,ey-11).toFixed(1),'text-anchor':ex>W*.7?'end':'start'});t.textContent='Today';svg.append(t)}
+  const body=clear($('sp-body')),cats=[...a.cats].sort((x,y)=>y[1]-x[1]),see=(n)=>{closeSheet();S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=ym;S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')};
+  /* a budget set on a parent category covers everything under it, so budgets get their own short list first */
+  const bl=Object.keys(S.budget).map(k=>({k,lim:budLimit(k),sp:budSpent(k,a.cats)})).filter(b=>b.lim!=null).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
+  if(bl.length)body.append(h('div',{class:'sumh',text:'Budgets'}),h('div',{class:'card'},bl.map(b=>{const m=catMeta(b.k),over=b.sp>b.lim;return h('button',{class:'row sprow',onclick:()=>{tick();closeSheet();setTimeout(()=>openBudget(b.k),260)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('span',{class:'spl'},h('span',{class:'t1',text:b.k.split('►').pop().trim()}),h('b',{class:'amt',text:sh(b.sp)})),
+    h('div',{class:'budbar',style:'--c:'+(over?'var(--neg)':'var(--ink)')},h('i',{style:'width:'+Math.min(100,b.sp/b.lim*100)+'%'})),h('div',{class:'t2'+(over?' neg':''),text:over?sh(b.sp-b.lim)+' over the '+sh(b.lim)+' budget':sh(b.lim-b.sp)+' left of '+sh(b.lim)})))})));
+  body.append(h('div',{class:'sumh',text:'By category'}));
+  if(!cats.length)body.append(h('div',{class:'card'},h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:'Nothing spent yet this month.'}))));
+  else body.append(h('div',{class:'card'},cats.map(([n,v])=>{const m=catMeta(n),lim=budLimit(n),over=lim!=null&&v>lim;
+    return h('button',{class:'row sprow','aria-label':n+', '+fmt(v,S.disp)+(lim!=null?', budget '+fmt(lim,S.disp):'')+'. See its transactions',onclick:()=>{tick();see(n)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('span',{class:'spl'},h('span',{class:'t1',text:n.split('►').pop().trim()}),h('b',{class:'amt',text:sh(v)})),
+      lim!=null?h('div',{class:'budbar',style:'--c:'+(over?'var(--neg)':'var(--ink)')},h('i',{style:'width:'+Math.min(100,v/lim*100)+'%'})):h('div',{class:'catbar',style:'--c:'+(PAL[m.c]||PAL.slate)},h('i',{style:'width:'+(v/cats[0][1]*100)+'%'})),
+      lim!=null?h('div',{class:'t2'+(over?' neg':''),text:over?sh(v-lim)+' over the '+sh(lim)+' budget':sh(lim-v)+' left of '+sh(lim)}):null))})));
+  const bigs=cur.rows.sort((x,y)=>y.v-x.v).slice(0,5);
+  body.append(h('div',{class:'sumh',text:'Biggest purchases'}));
+  body.append(h('div',{class:'card'},bigs.length?bigs.map(o=>{const r=o.r,m=catMeta(r.c||''),acc=accById(r.a),when=new Date(r.d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    return h('button',{class:'row',onclick:()=>{tick();closeSheet();setTimeout(()=>openTx(r),260)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:r.n||r.p||(r.c?r.c.split('►').pop().trim():'Purchase')}),h('div',{class:'t2',text:[when,r.p&&r.n?r.p:null,acc?acc.name:null].filter(Boolean).join(' · ')})),h('span',{class:'amt',text:fmt(o.v,S.disp,{short:o.v>=1e7})}))}):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:'No purchases yet this month.'}))))}
+function openSpend(){drawSpend();openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
+$('sp-more').addEventListener('click',()=>{closeSheet();S.fcat='';S.facc='';S.ftype='all';S.frange='month';S.ym=today().slice(0,7);go('ledger')});
 function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
 document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
   if(e.target.closest('button')||!S.accounts.length)return;tick();const c=S.hcard||'nw';
-  if(c==='save'||c==='spend'){go('insights');return}if(c==='hold'){openSummary('inv');return}
+  if(c==='spend'){openSpend();return}if(c==='save'){go('insights');return}if(c==='hold'){openSummary('inv');return}
   if(c==='nw'||c==='inv'){openSummary(c);return}const a=accById(c.slice(4));
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
@@ -2527,7 +2576,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='164';let updAt=0;
+const APP_V='165';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
