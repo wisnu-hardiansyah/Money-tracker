@@ -262,7 +262,12 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swb:active{transform:scale(.94)}
 /* what a sideways swipe uncovers is no longer a set of tiles. The row's own edge fades out, a soft wash of light fades in behind it, and the actions are bare icons drawn like the ones in the bottom bar */
 .swacts{opacity:0;transition:opacity .22s ease}.swacts.in{opacity:1}
-.swacts.l{background:linear-gradient(90deg,rgba(var(--hov),.11),rgba(var(--hov),.04) 70%,transparent)}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
+.swacts.l{background:none}
+/* behind Edit and Archive: a band of the app's colours that never stops flowing, fading out towards the row. The two icons stay white on it */
+.swacts .rb{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 52%,transparent 100%)}
+.swacts .rb i{position:absolute;left:0;top:0;bottom:0;width:600%;will-change:transform;opacity:.9;background:linear-gradient(90deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF);animation:edgem 9s linear infinite}
+.swacts.l .swb{position:relative;z-index:1;color:#fff!important;text-shadow:0 1px 6px rgba(0,0,30,.28)}
+@media (prefers-reduced-motion:reduce){.swacts .rb i{animation:none}}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
 .swacts .swb{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:14px;color:var(--mute)!important;font-size:23px}.swacts .swb i{font-size:23px}
 .swacts .swb:active{color:var(--ink)!important}.swacts .swb.del{color:var(--neg)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
@@ -2255,28 +2260,29 @@ async function applyDrop(aId,order,grp,mergeId){const A=accById(aId);if(!A)retur
 
 /* ---------- swipe an account to the right for its actions; a swipe to the left over an account turns the page like anywhere else ---------- */
 let swipe=null;
-function closeSwipe(){if(!swipe)return;const s0=swipe;swipe=null;s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
+const swFade=(acts,o,ms)=>{acts.style.transition=ms?'opacity '+ms+'ms ease':'none';acts.style.opacity=o};
+function closeSwipe(){if(!swipe)return;const s0=swipe;swipe=null;swFade(s0.acts,0,150);s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
 async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   if(on){a.pgrp=a.grp||'';a.grp=name;if(!S.groups.includes(name))S.groups.push(name)}else{a.grp=isArch(a.pgrp)?'':(a.pgrp||'');delete a.pgrp}
   cache={};tick();render();try{await saveAcc(a);await saveGroups()}catch(e){toast(errMsg(e));return}toast(on?'Moved to '+name:'Restored')}
-(function(){const host=$('home-body'),W=152;let g=null;
+(function(){const host=$('home-body'),W=114;let g=null;
   function begin(row){const a=accById(row.dataset.acc);if(!a)return null;const card=row.parentNode;card.style.position='relative';
     const btn=(icon,label,bg,fn)=>h('button',{class:'swb','aria-label':label,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon}));
     const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box',class:'swacts l'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
-    card.insertBefore(acts,card.firstChild);requestAnimationFrame(()=>acts.classList.add('in'));row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
+    acts.prepend(h('span',{class:'rb','aria-hidden':'true'},h('i')));card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
   /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
   function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);
     const row=inActs?swipe.row:target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
     g=row?{x,y,row,on:false,base:same?W:0,s:same?swipe:null,cx:same?W:0}:null}
   function move(x,y,ev){if(!g||host.classList.contains('arranging'))return;const dx=x-g.x,dy=y-g.y;
     if(!g.on){if(Math.abs(dx)>(g.s?5:10)&&Math.abs(dx)>Math.abs(dy)*(g.s?1:1.4)){if(!g.s){if(dx<0){g=null;return}g.s=begin(g.row);if(!g.s){g=null;return}}g.on=true;g.s.row.style.transition='none'}else{if(Math.abs(dy)>10)g=null;return}}
-    if(ev.cancelable)ev.preventDefault();let v=g.base+dx;if(v<0)v=0;if(v>W)v=W+(v-W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)'}
+    if(ev.cancelable)ev.preventDefault();let v=g.base+dx;if(v<0)v=0;if(v>W)v=W+(v-W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)';/* the actions come up only as fast as the row leaves them, so they never show through it */swFade(g.s.acts,Math.min(1,Math.pow(Math.max(0,v)/W,2.2)))}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();swipe=s0.s;
     const vel=s0.pt?(s0.cx-s0.pv)/Math.max(1,s0.lt-s0.pt):0,wasOpen=s0.base>0;
     /* it goes the way the finger was heading: a short push back closes an open row, a short pull opens a closed one */
     const open=wasOpen?!(s0.cx<W-26||vel<-.25):(s0.cx>W*.3||vel>.3);
-    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+W+'px,0,0)';if(!wasOpen)tick()}else closeSwipe()}
+    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+W+'px,0,0)';swFade(s0.s.acts,1,220);if(!wasOpen)tick()}else closeSwipe()}
   host.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
   host.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
   host.addEventListener('touchend',end);host.addEventListener('touchcancel',end);
@@ -2320,7 +2326,7 @@ for(const sh of document.querySelectorAll('.sheet')){let y0=0,lock=false;
 
 /* ---------- in Activity, a pull to the left on a transaction brings out Delete; pressing it deletes. The page turns to the left from anywhere that is not a transaction ---------- */
 let txSw=null,TXS=0;
-function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
+function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,150);s0.row.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},240)}
 (function(){const host=$('v-ledger'),W=76,FAR=150;let g=null;
   function begin(row){const r=TXR.get(row);if(!r)return null;const card=row.parentNode;card.style.position='relative';
     /* the same block as Edit and Archive on an account, in red */
@@ -2328,7 +2334,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
       h('button',{'aria-label':'Delete this transaction',class:'swb del',
         onclick:async e=>{e.stopPropagation();tick();const sw=txSw;txSw=null;row.style.transition='transform .2s,opacity .2s';row.style.transform='translate3d(-100%,0,0)';row.style.opacity='0';
           try{await delTx(r);toast(r.k?'Transfer deleted, both sides':'Deleted')}catch(err){toast(errMsg(err))}if(sw)sw.acts.remove();cache={};render()}},h('i',{class:'ph ph-minus-circle'})));
-    card.insertBefore(acts,card.firstChild);requestAnimationFrame(()=>acts.classList.add('in'));row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(270deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
+    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(270deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
   host.addEventListener('touchstart',e=>{g=null;TXS=0;if(e.touches.length!==1||openSheets.length)return;const t=e.target,inActs=txSw&&txSw.acts.contains(t),row=inActs?txSw.row:t.closest&&t.closest('[data-tx]'),same=txSw&&row===txSw.row;
     if(txSw&&!same)closeTxSw();if(!row||inActs&&false)return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),row,on:false,base:same?-W:0,s:same?txSw:null,cx:same?-W:0};TXS=1},{passive:true});
   host.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX,dx=x-g.x,dy=e.touches[0].clientY-g.y;
@@ -2337,11 +2343,11 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
       if(!g.s){if(dx>0){g=null;TXS=0;return}g.s=begin(g.row);if(!g.s){g=null;TXS=0;return}}
       g.on=true;TXS=2;g.x=x;g.s.row.style.transition='none';return}
     /* by distance: a short pull stops at Delete; keep pulling well past it and the row lets go and the page turns instead */
-    if(g.base===0&&dx<-FAR){const s0=g.s;g=null;TXS=0;txSw=null;s0.row.style.transition='transform .18s';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},190);return}
-    if(e.cancelable)e.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)'},{passive:false});
+    if(g.base===0&&dx<-FAR){const s0=g.s;g=null;TXS=0;txSw=null;swFade(s0.acts,0,120);s0.row.style.transition='transform .18s';s0.row.style.transform='';setTimeout(()=>{s0.acts.remove();s0.row.style.cssText=''},190);return}
+    if(e.cancelable)e.preventDefault();let v=g.base+dx;if(v>0)v=0;if(v<-W)v=-W+(v+W)*.25;g.pv=g.cx;g.pt=g.lt;g.lt=performance.now();g.cx=v;g.s.row.style.transform='translate3d('+v+'px,0,0)';swFade(g.s.acts,Math.min(1,Math.pow(Math.max(0,-v)/W,2.2)))},{passive:false});
   const end=()=>{TXS=0;if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();txSw=s0.s;
     const vel=s0.pt?(s0.cx-s0.pv)/Math.max(1,s0.lt-s0.pt):0,wasOpen=s0.base<0,open=wasOpen?!(s0.cx>-W+20||vel>.25):(s0.cx<-W*.4||vel<-.3);
-    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+(-W)+'px,0,0)';if(!wasOpen)tick()}else closeTxSw()};
+    if(open){s0.s.row.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';s0.s.row.style.transform='translate3d('+(-W)+'px,0,0)';swFade(s0.s.acts,1,220);if(!wasOpen)tick()}else closeTxSw()};
   host.addEventListener('touchend',end);host.addEventListener('touchcancel',end);
   $('scroll').addEventListener('scroll',()=>{if(txSw&&!g)closeTxSw()},{passive:true})})();
 
@@ -2397,7 +2403,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='141';let updAt=0;
+const APP_V='142';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
