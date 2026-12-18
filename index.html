@@ -2340,7 +2340,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
     const btn=(icon,label,bg,fn)=>h('button',{class:'swb','aria-label':label,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon}));
     const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box',class:'swacts l'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
-    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
+    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';/* the row fades only over the strip before its icon, so the account's icon itself is never dimmed */row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 12px)';row.style.transition='none';return {row,acts}}
   /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
   function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);
     const row=inActs?swipe.row:target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
@@ -2473,7 +2473,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='152';let updAt=0;
+const APP_V='153';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
