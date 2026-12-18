@@ -208,6 +208,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hchip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px}
 .hchip.in i{background:var(--hinb);color:var(--hin)}
 .hchip.out i{background:var(--houtb);color:var(--hout)}
+/* the money-in and money-out marks are drawn in the page's own ink, white in the dark and black in the light: a thin ring, a faint fill, and an arrow whose direction says which is which */
+.hchip.in i,.hchip.out i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 70%,transparent)!important;color:var(--hero-ink)!important}
 .hchip b{font:600 13.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcl{font-size:11.5px;opacity:.6;margin-left:2px;white-space:nowrap}
 .sbwrap{position:relative;margin:0 -18px;padding:0 18px}.sbwrap .sbars{position:relative}.sbwrap .hgrid{inset:-18px 0 14px!important}
@@ -570,9 +572,10 @@ nav a:active{transform:scale(.9)}
 nav a.on{color:var(--ink)}
 nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 #pill{position:absolute;left:0;top:6px;width:56px;height:48px;border-radius:24px;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .34s cubic-bezier(.22,.8,.26,1);pointer-events:none}
+/* the page also fades out at the top, under the clock and the battery, the same way it does at the bottom */
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-#scroll{-webkit-mask-image:linear-gradient(to top,transparent 0,transparent calc(34px + env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(74px + env(safe-area-inset-bottom)*.4),#000 calc(140px + env(safe-area-inset-bottom)*.4));mask-image:linear-gradient(to top,transparent 0,transparent calc(34px + env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(74px + env(safe-area-inset-bottom)*.4),#000 calc(140px + env(safe-area-inset-bottom)*.4))}
+#scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(env(safe-area-inset-top)*.3),rgba(0,0,0,.3) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,transparent calc(env(safe-area-inset-top)*.3),rgba(0,0,0,.3) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
 /* no mark under the open tab: its icon is simply the brighter one */
 #pill{display:none}
 /* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
@@ -2394,7 +2397,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='140';let updAt=0;
+const APP_V='141';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
