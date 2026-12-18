@@ -325,7 +325,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* what a sideways swipe uncovers is no longer a set of tiles. The row's own edge fades out, a soft wash of light fades in behind it, and the actions are bare icons drawn like the ones in the bottom bar */
 .swacts{opacity:0;transition:opacity .22s ease}.swacts.in{opacity:1}
 /* Edit is blue and Archive is amber, each a bare icon, on a faint wash of the same two colours that fades out towards the row, the way Delete sits on its coral. Paler in the dark so they glow on the navy, deeper in the light so they hold on white */
-.swacts.l{--se:#1F6FB8;--sa:#B5721A;background:linear-gradient(90deg,color-mix(in srgb,var(--se) 22%,transparent) 0,color-mix(in srgb,var(--se) 14%,transparent) 30%,color-mix(in srgb,var(--sa) 13%,transparent) 62%,color-mix(in srgb,var(--sa) 5%,transparent) 86%,transparent)}
+/* the wash runs a little past the two icons, so the amber reaches toward the account's own icon and fades out there; the icons sit on top of it */
+.swacts.l{--se:#1F6FB8;--sa:#B5721A;background:none}.swacts.l::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(100% + 18px);background:linear-gradient(90deg,color-mix(in srgb,var(--se) 22%,transparent) 0,color-mix(in srgb,var(--se) 14%,transparent) 26%,color-mix(in srgb,var(--sa) 14%,transparent) 52%,color-mix(in srgb,var(--sa) 13%,transparent) 80%,color-mix(in srgb,var(--sa) 5%,transparent) 93%,transparent);pointer-events:none;z-index:0}.swacts.l .swb{position:relative;z-index:1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}}
 :root[data-theme="dark"] .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}:root[data-theme="light"] .swacts.l{--se:#1F6FB8;--sa:#B5721A}
 .swacts.l .swb:nth-of-type(1){color:var(--se)!important}.swacts.l .swb:nth-of-type(2){color:var(--sa)!important}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
@@ -367,6 +368,21 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* and a stronger band of the same colour along the top edge of the screen, in the manner of the glow at the foot of the app, breathing slowly */
 #l-glow b{position:absolute;left:0;right:0;top:0;height:170px;display:none;background:linear-gradient(90deg,color-mix(in oklab,var(--g) 86%,#fff),var(--g) 30%,color-mix(in oklab,var(--g) 80%,#fff) 62%,var(--g));-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);animation:lgb 4s ease-in-out infinite alternate}#l-glow.on b{display:block}
 @keyframes lgb{from{opacity:.62}to{opacity:1}}@media (prefers-reduced-motion:reduce){#l-glow b{animation:none}}
+/* light through water: soft beams of the account's colour fall from the top edge and thin out with depth, each one swaying, widening and brightening on its own time, as the surface above it moves */
+#l-glow u{position:absolute;left:-12%;right:-12%;top:-24px;height:400px;display:none;text-decoration:none;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent)}#l-glow.on u{display:block}
+#l-glow s{position:absolute;top:0;height:100%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;filter:blur(10px);background:linear-gradient(to bottom,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 0,color-mix(in srgb,var(--g) 55%,transparent) 55%,transparent 96%);animation:ray1 5.2s ease-in-out infinite alternate}
+#l-glow s:nth-child(1){left:2%;width:11%;animation-duration:4.6s}
+#l-glow s:nth-child(2){left:17%;width:6%;animation-name:ray2;animation-duration:3.4s;animation-delay:-1.2s}
+#l-glow s:nth-child(3){left:30%;width:14%;animation-duration:6.1s;animation-delay:-2.5s}
+#l-glow s:nth-child(4){left:49%;width:7%;animation-name:ray2;animation-duration:4.1s;animation-delay:-.6s}
+#l-glow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:5.4s;animation-delay:-3.1s}
+#l-glow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:3.8s;animation-delay:-2s}
+#l-glow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:6.6s;animation-delay:-1s}
+@keyframes ray1{0%{transform:skewX(-17deg) translateX(-14px) scaleX(.7);opacity:.1}45%{opacity:var(--ro,.55)}100%{transform:skewX(-8deg) translateX(20px) scaleX(1.3);opacity:.22}}
+@keyframes ray2{0%{transform:skewX(-10deg) translateX(16px) scaleX(1.2);opacity:var(--ro,.55)}55%{opacity:.08}100%{transform:skewX(-19deg) translateX(-18px) scaleX(.75);opacity:.4}}
+@keyframes ray3{0%{transform:skewX(-13deg) translateX(-8px) scaleX(1);opacity:.28}35%{opacity:.06}70%{opacity:var(--ro,.55)}100%{transform:skewX(-6deg) translateX(24px) scaleX(1.4);opacity:.16}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #l-glow{--rm:30%;--ro:.7}}:root[data-theme="light"] #l-glow{--rm:30%;--ro:.7}
+@media (prefers-reduced-motion:reduce){#l-glow s{animation:none;opacity:.3}}
 @keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
 @keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
 @keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
@@ -653,7 +669,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 </style>
 <section class="view" id="v-ledger">
   <h1 class="h1" id="l-h1">Activity</h1>
-  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i><b></b><u><s></s><s></s><s></s><s></s><s></s><s></s><s></s></u></div>
   <div id="l-acc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
@@ -2779,7 +2795,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='190';let updAt=0;
+const APP_V='191';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
