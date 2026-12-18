@@ -74,6 +74,31 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live][data-theme="dark"] .sbars .on .out{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1.5px #fff}:root[data-live][data-theme="dark"] .sbars .out{box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.5)}
 :root[data-live][data-theme="dark"] .legend .lg-ov{background:rgba(255,140,128,.34)!important;box-shadow:inset 0 0 0 1.2px rgba(255,170,160,.95)}:root[data-live][data-theme="dark"] .legend .lg-out{box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.7)}
 :root[data-live][data-theme="dark"] .bars .b{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.45)}:root[data-live][data-theme="dark"] .bars .on .b{background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1.5px #fff}:root[data-live][data-theme="dark"] .bars .inc{background:#fff;opacity:.9}
+/* Living: wherever red appears it is a soft coral, a faint fill inside a thin outline, never a solid block: amounts, the money-out chip, Remove and Delete, red icons, and anything over its limit */
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]){--neg:#FFA99C;--hout:#FFA99C;--houtb:rgba(255,150,138,.20)}:root[data-live]:not([data-theme="light"]) #he-del{color:#FFA99C;background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85)}:root[data-live]:not([data-theme="light"]) .hchip.out i{background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85);color:#FFA99C}:root[data-live]:not([data-theme="light"]) .swb[style*="neg"],:root[data-live]:not([data-theme="light"]) .swb[style*="CF4A31"],:root[data-live]:not([data-theme="light"]) .swb[style*="C2452D"]{color:#FFA99C;background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85)}:root[data-live]:not([data-theme="light"]) .mk[style*="CF4A31"]:not(.logo){background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85);color:#FFA99C}:root[data-live]:not([data-theme="light"]) .budbar[style*="--neg"] i,:root[data-live]:not([data-theme="light"]) .sbars .over,:root[data-live]:not([data-theme="light"]) .legend .lg-ov{background:rgba(255,150,138,.20)!important;box-shadow:inset 0 0 0 1.2px rgba(255,170,158,.85);opacity:1}}
+:root[data-live][data-theme="dark"]{--neg:#FFA99C;--hout:#FFA99C;--houtb:rgba(255,150,138,.20)}
+:root[data-live][data-theme="dark"] #he-del{color:#FFA99C;background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85)}
+:root[data-live][data-theme="dark"] .hchip.out i{background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85);color:#FFA99C}
+:root[data-live][data-theme="dark"] .swb[style*="neg"],:root[data-live][data-theme="dark"] .swb[style*="CF4A31"],:root[data-live][data-theme="dark"] .swb[style*="C2452D"]{color:#FFA99C;background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85)}
+:root[data-live][data-theme="dark"] .mk[style*="CF4A31"]:not(.logo){background:rgba(255,150,138,.20);box-shadow:inset 0 0 0 1px rgba(255,170,158,.85);color:#FFA99C}
+:root[data-live][data-theme="dark"] .budbar[style*="--neg"] i,:root[data-live][data-theme="dark"] .sbars .over,:root[data-live][data-theme="dark"] .legend .lg-ov{background:rgba(255,150,138,.20)!important;box-shadow:inset 0 0 0 1.2px rgba(255,170,158,.85);opacity:1}
+@media (prefers-color-scheme:light){:root[data-live]:not([data-theme="dark"]){--neg:#D9604F;--hout:#D9604F;--houtb:rgba(233,120,104,.14)}:root[data-live]:not([data-theme="dark"]) #he-del{color:#D9604F;background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7)}:root[data-live]:not([data-theme="dark"]) .hchip.out i{background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7);color:#D9604F}:root[data-live]:not([data-theme="dark"]) .swb[style*="neg"],:root[data-live]:not([data-theme="dark"]) .swb[style*="CF4A31"],:root[data-live]:not([data-theme="dark"]) .swb[style*="C2452D"]{color:#D9604F;background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7)}:root[data-live]:not([data-theme="dark"]) .mk[style*="CF4A31"]:not(.logo){background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7);color:#D9604F}:root[data-live]:not([data-theme="dark"]) .budbar[style*="--neg"] i,:root[data-live]:not([data-theme="dark"]) .sbars .over,:root[data-live]:not([data-theme="dark"]) .legend .lg-ov{background:rgba(233,120,104,.14)!important;box-shadow:inset 0 0 0 1.2px rgba(217,96,79,.7);opacity:1}}
+:root[data-live][data-theme="light"]{--neg:#D9604F;--hout:#D9604F;--houtb:rgba(233,120,104,.14)}
+:root[data-live][data-theme="light"] #he-del{color:#D9604F;background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7)}
+:root[data-live][data-theme="light"] .hchip.out i{background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7);color:#D9604F}
+:root[data-live][data-theme="light"] .swb[style*="neg"],:root[data-live][data-theme="light"] .swb[style*="CF4A31"],:root[data-live][data-theme="light"] .swb[style*="C2452D"]{color:#D9604F;background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7)}
+:root[data-live][data-theme="light"] .mk[style*="CF4A31"]:not(.logo){background:rgba(233,120,104,.14);box-shadow:inset 0 0 0 1px rgba(217,96,79,.7);color:#D9604F}
+:root[data-live][data-theme="light"] .budbar[style*="--neg"] i,:root[data-live][data-theme="light"] .sbars .over,:root[data-live][data-theme="light"] .legend .lg-ov{background:rgba(233,120,104,.14)!important;box-shadow:inset 0 0 0 1.2px rgba(217,96,79,.7);opacity:1}
+/* Living in the light: bars are drawn like the line, a black outline over a faint fill */
+@media (prefers-color-scheme:light){:root[data-live]:not([data-theme="dark"]) .catbar,:root[data-live]:not([data-theme="dark"]) .budbar{background:rgba(0,0,0,.06)!important;height:8px;border-radius:4px;overflow:hidden}:root[data-live]:not([data-theme="dark"]) .catbar i,:root[data-live]:not([data-theme="dark"]) .budbar:not([style*="--neg"]) i{background:rgba(0,0,0,.14);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.85);border-radius:4px}:root[data-live]:not([data-theme="dark"]) .bars .b{background:rgba(0,0,0,.07);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.4)}:root[data-live]:not([data-theme="dark"]) .bars .on .b{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1.5px #000}:root[data-live]:not([data-theme="dark"]) .bars .inc{background:#000}}
+:root[data-live][data-theme="light"] .catbar,:root[data-live][data-theme="light"] .budbar{background:rgba(0,0,0,.06)!important;height:8px;border-radius:4px;overflow:hidden}:root[data-live][data-theme="light"] .catbar i,:root[data-live][data-theme="light"] .budbar:not([style*="--neg"]) i{background:rgba(0,0,0,.14);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.85);border-radius:4px}:root[data-live][data-theme="light"] .bars .b{background:rgba(0,0,0,.07);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.4)}:root[data-live][data-theme="light"] .bars .on .b{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1.5px #000}:root[data-live][data-theme="light"] .bars .inc{background:#000}
+/* Living in the light: the writing and the chart line are plain black, with no blue in them */
+@media (prefers-color-scheme:light){:root[data-live]:not([data-theme="dark"]){--ink:#000;--hero-ink:#000;--hline:#000}:root[data-live]:not([data-theme="dark"]) .btn:not(.ghost),:root[data-live]:not([data-theme="dark"]) .addc{color:#000}}
+:root[data-live][data-theme="light"]{--ink:#000;--hero-ink:#000;--hline:#000}
+:root[data-live][data-theme="light"] .btn:not(.ghost),:root[data-live][data-theme="light"] .addc{color:#000}
+/* in the light, a group's name and its total are plain black, and the plus is a black disc with the sign cut out */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #home-body .sec h2,:root:not([data-theme="dark"]) #home-body .sec .sub{color:#000!important;opacity:1}:root:not([data-theme="dark"]) nav .dock #add::before{background:#000!important}}
+:root[data-theme="light"] #home-body .sec h2,:root[data-theme="light"] #home-body .sec .sub{color:#000!important;opacity:1}:root[data-theme="light"] nav .dock #add::before{background:#000!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -233,6 +258,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* the actions behind a swiped row: frosted tiles, each keeping its own colour as a tint */
 .swb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;border-radius:16px;color:color-mix(in srgb,var(--c) 80%,var(--ink));background:color-mix(in srgb,var(--c) 20%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);transition:transform .1s}
 .swb:active{transform:scale(.94)}
+/* what a sideways swipe uncovers is no longer a set of tiles. The row's own edge fades out, a soft wash of light fades in behind it, and the actions are bare icons drawn like the ones in the bottom bar */
+.swacts{opacity:0;transition:opacity .22s ease}.swacts.in{opacity:1}
+.swacts.l{background:linear-gradient(90deg,rgba(var(--hov),.11),rgba(var(--hov),.04) 70%,transparent)}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
+.swacts .swb{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:14px;color:var(--mute)!important;font-size:23px}.swacts .swb i{font-size:23px}
+.swacts .swb:active{color:var(--ink)!important}.swacts .swb.del{color:var(--neg)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
 :root[data-theme="dark"] .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
 .sayh{font-size:12.5px;letter-spacing:.02em;padding:18px 18px 2px;color:var(--hero-ink);opacity:.72}.sayh+.say{border-top:0}
@@ -2222,10 +2252,10 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   cache={};tick();render();try{await saveAcc(a);await saveGroups()}catch(e){toast(errMsg(e));return}toast(on?'Moved to '+name:'Restored')}
 (function(){const host=$('home-body'),W=152;let g=null;
   function begin(row){const a=accById(row.dataset.acc);if(!a)return null;const card=row.parentNode;card.style.position='relative';
-    const btn=(icon,label,bg,fn)=>h('button',{class:'swb',style:'--c:'+bg,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon,style:'font-size:19px'}),label);
-    const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
+    const btn=(icon,label,bg,fn)=>h('button',{class:'swb','aria-label':label,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon}));
+    const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box',class:'swacts l'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
-    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.background='var(--card)';row.style.transition='none';return {row,acts}}
+    card.insertBefore(acts,card.firstChild);requestAnimationFrame(()=>acts.classList.add('in'));row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
   /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
   function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);
     const row=inActs?swipe.row:target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
@@ -2285,11 +2315,11 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;s0.row.style.transi
 (function(){const host=$('v-ledger'),W=76,FAR=150;let g=null;
   function begin(row){const r=TXR.get(row);if(!r)return null;const card=row.parentNode;card.style.position='relative';
     /* the same block as Edit and Archive on an account, in red */
-    const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;padding:5px 5px 5px 0;box-sizing:border-box'},
-      h('button',{'aria-label':'Delete this transaction',class:'swb',style:'--c:#C2452D',
+    const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;padding:5px 5px 5px 0;box-sizing:border-box',class:'swacts r'},
+      h('button',{'aria-label':'Delete this transaction',class:'swb del',
         onclick:async e=>{e.stopPropagation();tick();const sw=txSw;txSw=null;row.style.transition='transform .2s,opacity .2s';row.style.transform='translate3d(-100%,0,0)';row.style.opacity='0';
-          try{await delTx(r);toast(r.k?'Transfer deleted, both sides':'Deleted')}catch(err){toast(errMsg(err))}if(sw)sw.acts.remove();cache={};render()}},h('i',{class:'ph ph-minus-circle',style:'font-size:19px'}),'Delete'));
-    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.background='var(--card)';row.style.transition='none';return {row,acts}}
+          try{await delTx(r);toast(r.k?'Transfer deleted, both sides':'Deleted')}catch(err){toast(errMsg(err))}if(sw)sw.acts.remove();cache={};render()}},h('i',{class:'ph ph-minus-circle'})));
+    card.insertBefore(acts,card.firstChild);requestAnimationFrame(()=>acts.classList.add('in'));row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(270deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
   host.addEventListener('touchstart',e=>{g=null;TXS=0;if(e.touches.length!==1||openSheets.length)return;const t=e.target,inActs=txSw&&txSw.acts.contains(t),row=inActs?txSw.row:t.closest&&t.closest('[data-tx]'),same=txSw&&row===txSw.row;
     if(txSw&&!same)closeTxSw();if(!row||inActs&&false)return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now(),row,on:false,base:same?-W:0,s:same?txSw:null,cx:same?-W:0};TXS=1},{passive:true});
   host.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX,dx=x-g.x,dy=e.touches[0].clientY-g.y;
@@ -2358,7 +2388,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='137';let updAt=0;
+const APP_V='139';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
