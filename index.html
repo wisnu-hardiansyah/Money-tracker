@@ -119,6 +119,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] .sbars button:not(.on) .out.ovr{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 36%,transparent) 0,color-mix(in srgb,var(--neg) 22%,transparent) calc(var(--ovp)*.7),color-mix(in srgb,var(--hero-ink) 9%,transparent) calc(var(--ovp) + 22%),color-mix(in srgb,var(--hero-ink) 12%,transparent) 100%)!important}
 :root[data-live] .sbars .on .out.ovr{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 60%,transparent) 0,color-mix(in srgb,var(--neg) 40%,transparent) calc(var(--ovp)*.7),color-mix(in srgb,var(--hero-ink) 26%,transparent) calc(var(--ovp) + 22%),color-mix(in srgb,var(--hero-ink) 34%,transparent) 100%)!important}
 :root[data-live] .legend .lg-ov{background:linear-gradient(to bottom,color-mix(in srgb,var(--neg) 50%,transparent),color-mix(in srgb,var(--hero-ink) 18%,transparent))!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
+/* the New account pill is filled with the same hazy white as the account cards above it */
+#home-body .addc{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05);color:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .addc{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12);color:var(--ink)}}
+:root[data-theme="dark"] #home-body .addc{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12);color:var(--ink)}:root[data-theme="light"] #home-body .addc{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05);color:#000}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -2499,7 +2503,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='159';let updAt=0;
+const APP_V='160';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
