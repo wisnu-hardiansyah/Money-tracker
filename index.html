@@ -1274,6 +1274,8 @@ function setGlow(a){const g=$('l-glow');if(!a){g.classList.remove('on');g.datase
 /* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
 function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
+/* the Activity tab always opens the whole list. An account's page is reached from the account itself, so the tab never lands on whichever account was looked at last */
+document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if(!S.facc)return;S.facc='';if(location.hash==='#ledger'){$('scroll').scrollTop=0;render()}});
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -2738,7 +2740,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='176';let updAt=0;
+const APP_V='177';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
