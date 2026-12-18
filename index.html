@@ -54,10 +54,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] #amb i:nth-child(4){right:-40vmax;bottom:-50vmax;left:auto;top:auto;background:radial-gradient(closest-side,rgba(255,111,168,.22),transparent);animation:lv4 21s ease-in-out infinite alternate}
 :root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.19),transparent);animation:lv5 27s ease-in-out infinite alternate}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
-/* the very top of the screen, behind the clock: a plain haze that covers whatever colour is drifting there, white in the light and a soft grey in the dark, fading out downwards */
-#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 96px);z-index:0;pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,.92) 0,rgba(255,255,255,.6) 42%,rgba(255,255,255,.2) 76%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}}
-:root[data-theme="dark"] #topfade{background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}:root[data-theme="light"] #topfade{background:linear-gradient(to bottom,rgba(255,255,255,.92) 0,rgba(255,255,255,.6) 42%,rgba(255,255,255,.2) 76%,transparent)}
+/* the top of the screen: a plain haze that covers whatever colour is drifting there, fading out downwards. In the light it is white and reaches past the middle of the screen, so the name and the header sit on white and the colour only shows lower down; in the dark it is a soft grey behind the clock */
+#topfade{position:fixed;left:0;right:0;top:0;z-index:0;pointer-events:none;height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}}
+:root[data-theme="dark"] #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}:root[data-theme="light"] #topfade{height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, white carrying a little of the chart's own colour, the same tint as the fill under the line, whatever is passing behind them */
@@ -792,6 +792,7 @@ table.rec th{color:var(--mute);font-weight:600}
 </div>
 
 <div id="sug" role="listbox" aria-label="Suggestions from earlier transactions"></div>
+<input id="kbproxy" tabindex="-1" aria-hidden="true" autocomplete="off" autocorrect="off" style="position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:8px;width:10px;height:18px;padding:0;border:0;margin:0;opacity:0;font-size:16px;pointer-events:none;background:none;color:transparent;caret-color:transparent;z-index:-1">
 <input type="file" id="ico-file" accept=".json,application/json" style="position:fixed;left:-99px;width:1px;height:1px;opacity:0">
 <div class="sheet" id="sh-setup" role="dialog" aria-label="Investment setup">
   <div class="grab"></div><h3>Investment setup</h3>
@@ -1805,14 +1806,19 @@ if(window.visualViewport){visualViewport.addEventListener('resize',sugPlace);vis
 addEventListener('orientationchange',()=>setTimeout(padSettle,300));
 /* On the iPhone a tap on a field is taken over by the app. Left to itself the phone focuses the field and then slides the page about to show it, which is the lurch and blink. Here the tray first slides its own contents so the field is clear of where the keys will be, and only then is the field focused, with the phone told not to scroll anything */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const kbField=t=>t&&t.matches&&t.matches('input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]),textarea')&&t.id!=='tx-amt'&&t.id!=='tr-tot'&&t.getAttribute('inputmode')!=='none'&&!t.readOnly&&!t.disabled;
+const kbField=t=>t&&t.id!=='kbproxy'&&t.matches&&t.matches('input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]),textarea')&&t.id!=='tx-amt'&&t.id!=='tr-tot'&&t.getAttribute('inputmode')!=='none'&&!t.readOnly&&!t.disabled;
 (function(){if(!IOS)return;let g=null;
   document.addEventListener('touchstart',e=>{const t=e.target,sh=t.closest&&t.closest('.sheet');g=sh&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),sh}:null},{passive:true,capture:true});
   document.addEventListener('touchend',e=>{const s0=g;g=null;if(!s0||!e.changedTouches.length)return;const c=e.changedTouches[0];if(Math.abs(c.clientX-s0.x)>10||Math.abs(c.clientY-s0.y)>10||Date.now()-s0.t>700)return;
     let el=e.target.closest('input,textarea');if(!el){if(e.target.closest('button,select,a,[role=button],#sug'))return;const lb=e.target.closest('label');el=lb&&lb.querySelector('input,textarea')}
     if(!kbField(el)||el===document.activeElement||!s0.sh.contains(el))return;
-    e.preventDefault();kbPend=Date.now();if(s0.sh.id==='sh-tx'&&s0.sh.classList.contains('calc'))calcShow(false);kbRoom(s0.sh,el,(kbh()||291)+44);
-    try{el.focus({preventScroll:true})}catch(x){el.focus()}try{const n=el.value.length;el.setSelectionRange(n,n)}catch(x){}},{passive:false,capture:true})})();
+    e.preventDefault();kbPend=Date.now();const sh=s0.sh,kbUp=()=>{const vv=window.visualViewport;return vv?window.innerHeight-vv.height-vv.offsetTop>60:false};
+    const go=()=>{if(go.done)return;go.done=true;kbRoom(sh,el,(kbh()||291)+44);try{el.focus({preventScroll:true})}catch(x){el.focus()}try{const n=el.value.length;el.setSelectionRange(n,n)}catch(x){}};
+    if(sh.id==='sh-tx'&&sh.classList.contains('calc'))calcShow(false,true);kbRoom(sh,el,(kbh()||291)+44);
+    /* with the keyboard already up, moving from one field to the next disturbs nothing. Coming from the pad, the keyboard is first called up by a field that sits unseen at the very top of the screen, where the phone has nothing to scroll for; the real field takes over once the keys are in place */
+    if(kbUp()){go();return}
+    const px=$('kbproxy');px.setAttribute('autocapitalize',el.getAttribute('autocapitalize')||'sentences');try{px.focus({preventScroll:true})}catch(x){px.focus()}
+    const vv=window.visualViewport,on=()=>{if(kbUp()){if(vv)vv.removeEventListener('resize',on);setTimeout(go,40)}};if(vv)vv.addEventListener('resize',on);setTimeout(()=>{if(vv)vv.removeEventListener('resize',on);go()},520)},{passive:false,capture:true})})();
 document.addEventListener('focusin',e=>{const t=e.target,sh=t&&t.closest&&t.closest('.sheet');if(!sh)return;
   /* room is made before the keyboard arrives, from the height it had last time, so the phone finds the field already clear of it and has no reason to move anything */
   if(IOS&&kbField(t)){kbPend=Date.now();kbRoom(sh,t,(kbh()||291)+44)}
@@ -1839,7 +1845,7 @@ function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(
 /* after the phone's keyboard goes away it can leave the page nudged up and the tray still holding the place it had above the keys, which pushes the bottom row of the pad off the screen. The tray is put back on the bottom edge, the page is put back to its top, and the height is worked out again once the keyboard has finished leaving */
 function padSettle(){const sh=$('sh-tx');if(!sh.classList.contains('calc'))return;const vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;if(kb>60)return;
   sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}calcFit()}
-function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
+function calcShow(on,quiet){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
@@ -2466,7 +2472,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='150';let updAt=0;
+const APP_V='151';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
