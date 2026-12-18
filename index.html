@@ -333,6 +333,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
 .swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
 .ledmore{height:1px}
+#tx-disp .caret{display:inline-block;width:2px;height:.82em;margin:0 -1px;border-radius:1px;background:var(--accent,currentColor);vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}#tx-disp .caret.still{animation:none}.sheet.calc .txamt b.mid::after{display:none}
+#tx-pad.trk button:not(.go){color:transparent!important;transition:color .15s}#tx-pad.trk button:not(.go) i{opacity:0}
 .ppg{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:18px -16px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.ppg::-webkit-scrollbar{display:none}
 .ppg>.pcard{flex:0 0 100%;min-width:0;height:142px;scroll-snap-align:start;scroll-snap-stop:always;position:relative;box-sizing:border-box}
 .pacc .ppg .hsp{margin:0}.ppg .hsp .hgrid{inset:0}
@@ -2120,7 +2122,14 @@ document.addEventListener('focusout',e=>{if(e.target&&e.target.closest&&e.target
 function txCatMk(){const m=catMeta($('tx-cat').value.trim()),o=$('tx-cat-mk');clear(o);o.style.display='contents';o.append(mark(m.i,m.c,true))}
 $('tx-cat').addEventListener('input',txCatMk);
 /* ---------- the amount is typed on the app's own calculator, inside the tray: it opens with the tray, never moves it, and does sums such as 25000 × 3 ---------- */
-const CALC={s:''};
+const CALC={s:'',p:null,trk:false};
+/* The amount can be corrected in the middle. Holding the blue key turns the pad into a trackpad, the way holding the space bar does on the phone's keyboard: sliding left or right walks a cursor through the figures, and it keeps following the finger wherever it goes once it has started on the blue key. CALC.p is where the cursor stands, counted in typed characters; with no cursor it is null and keys add to the end as before. */
+function calcPaint(d,e){const f=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';
+  if(CALC.p!=null&&CALC.p>e.length)CALC.p=null;const p=CALC.p;
+  d.classList.remove('mid');if(p==null||!e||(p>=e.length&&!CALC.trk)){d.textContent=f;return}
+  d.classList.add('mid');
+  let n=0,i=0;for(;i<f.length&&n<p;i++)if(/[\d.×÷−+]/.test(f[i]))n++;
+  clear(d);d.append(f.slice(0,i),h('i',{class:'caret'+(CALC.trk?' still':'')}),f.slice(i))}
 function calcEval(e){e=e.replace(/[-+*\/.]+$/,'');if(!e)return NaN;const tk=e.match(/\d+(?:\.\d*)?|\.\d+|[-+*\/]/g);if(!tk)return NaN;const st=[];
   for(let i=0;i<tk.length;i++){const t=tk[i];if(t==='*'||t==='/'){const b=parseFloat(tk[++i]),a=st.pop();st.push(t==='*'?a*b:a/b)}else if(t==='+'||t==='-')st.push(t);else st.push(parseFloat(t))}
   let v=st[0];for(let i=1;i<st.length;i+=2)v=st[i]==='+'?v+st[i+1]:v-st[i+1];return isFinite(v)?Math.round(v*100)/100:NaN}
@@ -2128,17 +2137,17 @@ function calcNum(t){const p=t.split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d
 /* the amount line always shows the whole sum: it is set smaller until it fits, and past the smallest size it runs on to further lines */
 function dispFit(d){d.classList.remove('wrap');let z=36;d.style.fontSize=z+'px';while(z>18&&d.scrollWidth>d.clientWidth+1){z-=2;d.style.fontSize=z+'px'}if(d.scrollWidth>d.clientWidth+1)d.classList.add('wrap')}
 function calcDraw(){const d=$('tx-disp'),e=CALC.s,hasOp=/\d[-+*\/]/.test(e),v=calcEval(e);
-  d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);
+  calcPaint(d,e);d.classList.toggle('zero',!e);
   dispFit(d);
   $('tx-amt').value=isNaN(v)||v<0?'':String(v);
   const go=$('tx-go');clear(go);if(hasOp)go.textContent='=';else go.append(h('i',{class:'ph-bold ph-check'}));
   const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+calcNum(String(v))}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
 function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);if(!(cur===want||isNaN(cur)&&isNaN(want)&&!$('tx-amt').value)){CALC.s=isNaN(want)?'':String(Math.abs(want))}if(!$('tx-sub').dataset.eq)calcDrawLite()}
-function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);dispFit(d)}
+function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;calcPaint(d,e);d.classList.toggle('zero',!e);dispFit(d)}
 /* after the phone's keyboard goes away it can leave the page nudged up and the tray still holding the place it had above the keys, which pushes the bottom row of the pad off the screen. The tray is put back on the bottom edge, the page is put back to its top, and the height is worked out again once the keyboard has finished leaving */
 function padSettle(){const sh=$('sh-tx');if(!sh.classList.contains('calc'))return;const vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;if(kb>60)return;
   sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}calcFit()}
-function calcShow(on,quiet){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
+function calcShow(on,quiet){const sh=$('sh-tx');CALC.p=null;if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
@@ -2147,7 +2156,14 @@ function calcShow(on,quiet){const sh=$('sh-tx');if(on){try{document.activeElemen
 function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';sh.style.height='';if(!k&&!n)return;
   /* room under the details equal to the pad, so the last row and Save can be scrolled clear of it */
   sc.style.paddingBottom=($('tx-padw').offsetHeight+10)+'px'}
-function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
+function calcKey(k){let e=CALC.s;
+  if(k==='done'||k==='clear')CALC.p=null;
+  /* with the cursor inside the amount, a key goes in at the cursor and Delete takes the character before it. A change that would leave something that is not a sum is not made */
+  if(CALC.p!=null&&CALC.p<e.length){const p=CALC.p,good=x=>x===''||/^(\d{1,13}(\.\d{0,2})?|\.\d{0,2})([-+*\/](\d{1,13}(\.\d{0,2})?|\.\d{0,2}))*[-+*\/]?$/.test(x);let e2,np;
+    if(k==='back'){if(!p)return;e2=e.slice(0,p-1)+e.slice(p);np=p-1;if(!good(e2)){const m=e2.replace(/([-+*\/])[-+*\/]+/g,'$1').replace(/^[-+*\/]+/,'');if(/^[-+*\/]/.test(e2))np=0;e2=m}}
+    else{e2=e.slice(0,p)+k+e.slice(p);np=p+k.length}
+    if(!good(e2))return;CALC.s=e2;CALC.p=np>=e2.length?null:np;calcDraw();return}
+  const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
   if(k==='done'){if(/\d[-+*\/]/.test(e)){const v=calcEval(e);if(isNaN(v)||v<0){toast(v<0?'The result is below zero':'That sum does not work');return}CALC.s=String(v);calcDraw();return}calcShow(false);return}
   if(k==='clear')e='';else if(k==='back')e=e.slice(0,-1);
   else if(/^[-+*\/]$/.test(k)){if(!e)return;e=e.replace(/[-+*\/.]+$/,'')+k}
@@ -2164,13 +2180,20 @@ padMode(padCalc);
 (function(){const p=$('tx-pad');let g=null;
   p.addEventListener('touchstart',e=>{g=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
   /* a sideways move on the pad belongs to the pad alone: the phone must not drag the page behind the tray with it */
-  p.addEventListener('touchmove',e=>{const t=e.touches[0];if(g){const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.abs(dx)>Math.abs(dy)){g.h=true}if(!g.done&&Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.5){g.done=true;padSw=Date.now();tick();padMode(!padCalc,dx<0?1:-1)}}if(g&&g.h&&e.cancelable)e.preventDefault()},{passive:false});
+  p.addEventListener('touchmove',e=>{if(CALC.trk){if(e.cancelable)e.preventDefault();return}const t=e.touches[0];if(g){const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.abs(dx)>Math.abs(dy)){g.h=true}if(!g.done&&Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.5){g.done=true;padSw=Date.now();tick();padMode(!padCalc,dx<0?1:-1)}}if(g&&g.h&&e.cancelable)e.preventDefault()},{passive:false});
   p.addEventListener('touchend',()=>{g=null})})();
 /* a key shows that it has been touched the way the phone's keys do: it changes shade the instant the finger lands and for a moment after it lifts */
 (function(){const p=$('tx-pad');let cur=null;const off=()=>{const b=cur;cur=null;if(b)setTimeout(()=>b.classList.remove('hit'),90)};
   p.addEventListener('touchstart',e=>{const b=e.target.closest('button');if(cur&&cur!==b)cur.classList.remove('hit');cur=b;if(b)b.classList.add('hit')},{passive:true});
   p.addEventListener('touchmove',e=>{if(!cur)return;const t=e.touches[0],r=cur.getBoundingClientRect();if(t.clientX<r.left-12||t.clientX>r.right+12||t.clientY<r.top-12||t.clientY>r.bottom+12){cur.classList.remove('hit');cur=null}},{passive:true});
   p.addEventListener('touchend',off);p.addEventListener('touchcancel',off)})();
+(function(){const go=$('tx-go'),pad=$('tx-pad');let t=0,g=null;
+  const end=()=>{clearTimeout(t);if(g&&g.on){pad.classList.remove('trk');CALC.trk=false;if(CALC.p!=null&&CALC.p>=CALC.s.length)CALC.p=null;padSw=Date.now();calcDraw()}g=null};
+  go.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;clearTimeout(t);g={x:e.touches[0].clientX,on:false};
+    t=setTimeout(()=>{if(!g||!CALC.s||!$('sh-tx').classList.contains('calc'))return;g.on=true;if(g.lx!=null)g.x=g.lx;g.p0=CALC.p==null?CALC.s.length:CALC.p;CALC.p=g.p0;CALC.trk=true;pad.classList.add('trk');tick();calcDraw()},300)},{passive:true});
+  go.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX;g.lx=x;if(!g.on){if(Math.abs(x-g.x)>14){clearTimeout(t);g=null}return}
+    if(e.cancelable)e.preventDefault();const np=Math.max(0,Math.min(CALC.s.length,g.p0+Math.round((x-g.x)/12)));if(np!==CALC.p){CALC.p=np;tick();calcDraw()}},{passive:false});
+  go.addEventListener('touchend',end);go.addEventListener('touchcancel',end)})();
 $('tx-pad').addEventListener('click',e=>{if(Date.now()-padSw<350)return;const b=e.target.closest('button');if(!b)return;tick();calcKey(b.dataset.k)});
 /* touching a detail that needs the keyboard puts the calculator away; the account and the date can be changed with it still open */
 $('tx-rest').addEventListener('focusin',e=>{/* words are typed on the phone's own keyboard; the app's pads are for the amount only */if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
@@ -2950,7 +2973,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='213';let updAt=0;
+const APP_V='214';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
