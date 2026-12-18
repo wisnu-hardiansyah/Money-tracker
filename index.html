@@ -1340,17 +1340,23 @@ document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if
 let flySpot=null,flyHome=null,flyUntil=0;try{flySpot=JSON.parse(localStorage.getItem('mt-fly')||'null')}catch(e){}
 function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   r0=r0||(from&&from.getBoundingClientRect());if(calm||!from||!from.animate||!r0||!r0.width||r0.top+r0.height<0||r0.top>innerHeight){nav();return}
-  const E='cubic-bezier(.22,.8,.24,1)',D=300,k0=r0.width/(from.offsetWidth||r0.width),ghost=from.cloneNode(true);
-  ambHold(620);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;visibility:visible;will-change:transform;transform:scale('+k0+')';document.body.append(ghost);
+  const E='cubic-bezier(.22,.8,.24,1)',D=300,ghost=from.cloneNode(true);let k0=1;
+  ambHold(620);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;visibility:visible;will-change:transform;-webkit-clip-path:circle(50%);clip-path:circle(50%)';document.body.append(ghost);
+  /* the travelling copy is kept round by its own outline, because a rounded picture can lose its corners for a moment while it is being moved; and its size is read from the copy itself, at its natural size */
+  k0=r0.width/(ghost.offsetWidth||r0.width);ghost.style.transform='scale('+k0+')';
   if(dir>0)flyHome={id,left:r0.left,top:r0.top,size:r0.width,y:$('scroll').scrollTop};
   const fly=d=>ghost.animate([{transform:'translate3d(0,0,0) scale('+k0+')'},{transform:'translate3d('+(d.left-r0.left)+'px,'+(d.top-r0.top)+'px,0) scale('+(d.size/r0.width*k0)+')'}],{duration:D,easing:E,fill:'forwards'});
   const guess=dir>0?flySpot:(flyHome&&flyHome.id===id?flyHome:null),t0=performance.now();let an=guess?fly(guess):null;
   const dest=()=>{if(dir>0){const b=document.querySelector('.view.on .la-id');if(!b)return null;const r=b.getBoundingClientRect();return {el:b.querySelector('.mk'),left:r.left,top:r.top,size:r.height}}
     const m=document.querySelector('#v-home.on #home-body [data-acc="'+id+'"] .mk');if(!m)return null;const r=m.getBoundingClientRect();return {el:m,left:r.left,top:r.top,size:r.width}};
-  const done=d=>{const end=()=>{if(d)d.el.style.visibility='';ghost.remove()};if(an){an.onfinish=an.oncancel=end;if(an.playState==='finished')end()}else end()};
+  /* while the copy is travelling, the icon it is travelling to stays hidden by a rule and not by a mark on one element, so that if the page is drawn again in the meantime the fresh icon is hidden too and never shows beside the copy */
+  const veil=document.createElement('style');veil.textContent=(dir>0?'.view.on .la-id .mk':'#home-body [data-acc="'+String(id).replace(/[^\w-]/g,'')+'"] .mk')+'{visibility:hidden!important}';document.head.append(veil);
+  let over=false;const swap=()=>{if(over)return;over=true;veil.remove();ghost.remove()};setTimeout(swap,D+900);
+  /* the page's own icon takes over only once its picture is ready to be shown, so there is no blank moment between the two */
+  const done=d=>{const end=()=>{const now=dest(),im=now&&now.el&&now.el.querySelector('img');if(im&&im.decode){im.decode().then(swap,swap);setTimeout(swap,350)}else swap()};if(an){an.onfinish=an.oncancel=end;if(an.playState==='finished')end()}else end()};
   /* the page is built one frame later, once the icon is already moving */
   requestAnimationFrame(()=>{flyUntil=performance.now()+D+40;nav();let tries=0;(function wait(){/* the page's own small rise is switched off for this arrival: it would move the landing place while the icon is on its way, and the icon would have to correct itself at the last moment */const v0=document.querySelector('.view.on');if(v0)v0.classList.remove('rise');const d=dest();if(!d||!d.size){if(++tries<20){requestAnimationFrame(wait);return}done(null);return}
-    const view=document.querySelector('.view.on');d.el.style.visibility='hidden';
+    const view=document.querySelector('.view.on');
     if(dir>0){flySpot={left:d.left,top:d.top,size:d.size};try{localStorage.setItem('mt-fly',JSON.stringify(flySpot))}catch(e){}}
     /* no remembered landing place, or it has moved: fly to the real one from wherever the icon is now */
     if(!an||Math.abs(guess.left-d.left)>1.5||Math.abs(guess.top-d.top)>1.5||Math.abs(guess.size-d.size)>1.5){if(an){const t=an.currentTime||0;an.cancel();an=fly(d);try{an.currentTime=Math.min(t,D-60)}catch(e){}}else an=fly(d)}
@@ -2907,7 +2913,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='210';let updAt=0;
+const APP_V='211';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
