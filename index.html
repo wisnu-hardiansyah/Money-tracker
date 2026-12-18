@@ -276,15 +276,23 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 #v-home{position:relative}
-#hero-ring{position:absolute;left:6px;right:6px;border-radius:28px;pointer-events:none;opacity:0;transform:scale(.985);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 14px 36px rgba(10,30,25,.10),inset 0 0 0 1px rgba(var(--hov),.10)}
+#hero-ring{position:absolute;left:6px;right:6px;border-radius:30px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.85,.25,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 26px 70px rgba(10,20,40,.20),0 4px 14px rgba(10,20,40,.08),inset 0 0 0 1px rgba(var(--hov),.10);--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C)}
 #v-home.hedit #hero-ring{opacity:1;transform:none}
-#hero-ring::before,#hero-ring::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C);
-  background:conic-gradient(from var(--ang),transparent 0 52%,color-mix(in srgb,var(--c1) 50%,transparent) 66%,var(--c1) 78%,var(--c3) 88%,var(--c2) 95%,transparent 100%);
+/* the thin bright line on the card's edge */
+#hero-ring::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--ang),transparent 0 38%,color-mix(in srgb,var(--c1) 35%,transparent) 58%,var(--c1) 76%,var(--c3) 88%,var(--c2) 96%,transparent 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#hero-ring::after{padding:0;inset:-5px;filter:blur(9px);opacity:.55;-webkit-mask:none;mask:none;z-index:-1;background:conic-gradient(from var(--ang),transparent 0 60%,var(--c1) 80%,var(--c3) 90%,var(--c2) 96%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:12px}
-#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:ringgo 3.6s linear infinite}
-@keyframes ringgo{to{--ang:360deg}}
-:root[data-live] #hero-ring::before,:root[data-live] #hero-ring::after{--c1:#2F6BFF;--c3:#FF6FA8;--c2:#35D6C2}
+/* the wide glow that travels with it: three soft lights on a wheel that only turns, shown only outside the card, so it spreads far and costs the phone almost nothing */
+#hero-ring .gl{position:absolute;inset:-130px;padding:130px;border-radius:160px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#hero-ring .gl i{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;will-change:transform;opacity:.72;
+  background:radial-gradient(circle 130px at 310px 96px,var(--c2),color-mix(in srgb,var(--c3) 50%,transparent) 30%,transparent 72%),radial-gradient(circle 140px at 190px 134px,color-mix(in srgb,var(--c3) 70%,transparent),transparent 72%),radial-gradient(circle 150px at 112px 236px,color-mix(in srgb,var(--c1) 65%,transparent),transparent 72%),radial-gradient(circle 140px at 96px 356px,color-mix(in srgb,var(--c1) 32%,transparent),transparent 72%)}
+#v-home.hedit #hero-ring::before{animation:ringgo 4.2s linear infinite}#v-home.hedit #hero-ring .gl i{animation:ringturn 4.2s linear infinite}
+@keyframes ringgo{to{--ang:360deg}}@keyframes ringturn{to{transform:rotate(360deg)}}
+:root[data-live] #hero-ring{--c1:#2F6BFF;--c3:#FF6FA8;--c2:#35D6C2}
+/* the header's own content draws in a little, as if the card had grown a margin round it */
+#v-home .hero{transition:scale .6s cubic-bezier(.2,.85,.25,1)}#v-home.hedit .hero{scale:.94}
+#hero-edit{position:relative;z-index:2}
+@media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring .gl i{animation:none}}
 #greet-row,#home-body{transition:opacity .3s}#v-home.hedit #greet-row,#v-home.hedit #home-body{opacity:.4}
 @media (prefers-reduced-motion:reduce){#v-home.hedit #hero-ring::before,#v-home.hedit #hero-ring::after{animation:none;--ang:140deg}}
 #he-del{color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,var(--card))}#he-del[disabled]{opacity:.4}
@@ -358,7 +366,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="view" id="v-home">
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
     <button type="button" id="me-btn" aria-label="Menu: currency, hide amounts, theme, header cards, settings" aria-haspopup="true"></button></div>
-  <div id="hero-ring" aria-hidden="true"></div>
+  <div id="hero-ring" aria-hidden="true"><span class="gl"><i></i></span></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
       <span style="display:none"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
@@ -510,8 +518,13 @@ nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 #scroll{-webkit-mask-image:linear-gradient(to top,transparent 0,transparent calc(34px + env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(74px + env(safe-area-inset-bottom)*.4),#000 calc(140px + env(safe-area-inset-bottom)*.4));mask-image:linear-gradient(to top,transparent 0,transparent calc(34px + env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(74px + env(safe-area-inset-bottom)*.4),#000 calc(140px + env(safe-area-inset-bottom)*.4))}
-#pill{top:0;height:60px;border-radius:0;background:radial-gradient(50% 42% at 50% 88%,color-mix(in srgb,var(--hero2) 60%,transparent),transparent 100%),radial-gradient(30% 9% at 50% 93%,color-mix(in srgb,var(--ink) 70%,transparent),transparent 100%);filter:blur(3px);opacity:.9}
-:root[data-live] #pill{background:radial-gradient(50% 42% at 50% 88%,rgba(90,120,255,.6),transparent 100%),radial-gradient(34% 10% at 50% 93%,rgba(255,255,255,.9),transparent 100%)}
+/* no mark under the open tab: its icon is simply the brighter one */
+#pill{display:none}
+/* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
+nav .dock #add::before{inset:2px 6px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 4px 14px rgba(10,20,40,.16)!important;
+  -webkit-mask:linear-gradient(#000 0 0) center/18px 2.6px no-repeat,linear-gradient(#000 0 0) 50% calc(50% - 5.15px)/2.6px 7.7px no-repeat,linear-gradient(#000 0 0) 50% calc(50% + 5.15px)/2.6px 7.7px no-repeat,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) center/18px 2.6px no-repeat exclude,linear-gradient(#000 0 0) 50% calc(50% - 5.15px)/2.6px 7.7px no-repeat exclude,linear-gradient(#000 0 0) 50% calc(50% + 5.15px)/2.6px 7.7px no-repeat exclude,linear-gradient(#000 0 0)}
+nav .dock #add i{opacity:0}
 nav a.on{color:var(--ink)}
 nav #add{position:relative;z-index:1;width:56px;height:48px;border-radius:24px;display:grid;place-items:center;font-size:23px;color:color-mix(in srgb,var(--hero) 55%,var(--ink));background:none;transition:color .25s,transform .12s}
 nav #add::before{content:'';position:absolute;inset:5px 3px;border-radius:20px;background:color-mix(in srgb,var(--hero2) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero2) 16%,transparent);transition:background .2s}
@@ -2306,7 +2319,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='127';let updAt=0;
+const APP_V='128';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
