@@ -262,12 +262,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swb:active{transform:scale(.94)}
 /* what a sideways swipe uncovers is no longer a set of tiles. The row's own edge fades out, a soft wash of light fades in behind it, and the actions are bare icons drawn like the ones in the bottom bar */
 .swacts{opacity:0;transition:opacity .22s ease}.swacts.in{opacity:1}
-.swacts.l{background:none}
-/* behind Edit and Archive: a band of the app's colours that never stops flowing, fading out towards the row. The two icons stay white on it */
-.swacts .rb{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 52%,transparent 100%)}
-.swacts .rb i{position:absolute;left:0;top:0;bottom:0;width:600%;will-change:transform;opacity:.9;background:linear-gradient(90deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF);animation:edgem 9s linear infinite}
-.swacts.l .swb{position:relative;z-index:1;color:#fff!important;text-shadow:0 1px 6px rgba(0,0,30,.28)}
-@media (prefers-reduced-motion:reduce){.swacts .rb i{animation:none}}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
+/* Edit is blue and Archive is amber, each a bare icon, on a faint wash of the same two colours that fades out towards the row, the way Delete sits on its coral. Paler in the dark so they glow on the navy, deeper in the light so they hold on white */
+.swacts.l{--se:#1F6FB8;--sa:#B5721A;background:linear-gradient(90deg,color-mix(in srgb,var(--se) 22%,transparent) 0,color-mix(in srgb,var(--se) 14%,transparent) 30%,color-mix(in srgb,var(--sa) 13%,transparent) 62%,color-mix(in srgb,var(--sa) 5%,transparent) 86%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}}
+:root[data-theme="dark"] .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}:root[data-theme="light"] .swacts.l{--se:#1F6FB8;--sa:#B5721A}
+.swacts.l .swb:nth-of-type(1){color:var(--se)!important}.swacts.l .swb:nth-of-type(2){color:var(--sa)!important}.swacts.r{background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 20%,transparent),color-mix(in srgb,var(--neg) 6%,transparent) 70%,transparent)}
 .swacts .swb{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:14px;color:var(--mute)!important;font-size:23px}.swacts .swb i{font-size:23px}
 .swacts .swb:active{color:var(--ink)!important}.swacts .swb.del{color:var(--neg)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
@@ -2285,7 +2284,7 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
     const btn=(icon,label,bg,fn)=>h('button',{class:'swb','aria-label':label,onclick:e=>{e.stopPropagation();closeSwipe();fn()}},h('i',{class:'ph ph-'+icon}));
     const acts=h('div',{style:'position:absolute;left:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 0 5px 5px;box-sizing:border-box',class:'swacts l'},btn('pencil-simple','Edit','#5F6C75',()=>openAcc(a)),
       isArch(a.grp)?btn('arrow-counter-clockwise','Restore','#1F7A64',()=>setArch(a,false)):btn('archive','Archive','#C9820F',()=>setArch(a,true)));
-    acts.prepend(h('span',{class:'rb','aria-hidden':'true'},h('i')));card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
+    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(90deg,transparent,#000 40px)';row.style.transition='none';return {row,acts}}
   /* an open row can be pushed back from anywhere on it, the Edit and Archive buttons included */
   function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target);
     const row=inActs?swipe.row:target.closest&&target.closest('[data-acc]');const same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
@@ -2418,7 +2417,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='143';let updAt=0;
+const APP_V='144';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
