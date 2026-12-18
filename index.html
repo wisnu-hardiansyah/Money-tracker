@@ -347,7 +347,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="hsp hs"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   </div>
   <div id="hero-dots" aria-hidden="true"></div>
-  <div id="hero-edit"><button class="addc ic" id="he-left" aria-label="Move this card earlier"><i class="ph ph-arrow-left"></i></button><button class="addc" id="he-del"><i class="ph ph-minus"></i><span>Remove</span></button><button class="addc" id="he-add"><i class="ph ph-plus"></i><span>Add card</span></button><button class="addc" id="he-done"><i class="ph ph-check"></i><span>Done</span></button><button class="addc ic" id="he-right" aria-label="Move this card later"><i class="ph ph-arrow-right"></i></button></div>
+  <div id="hero-edit"><button class="addc ic" id="he-left" aria-label="Move this card earlier"><i class="ph ph-arrow-left"></i></button><button class="addc" id="he-add"><i class="ph ph-plus"></i><span>Add</span></button><button class="addc" id="he-del"><i class="ph ph-minus"></i><span>Remove</span></button><button class="addc" id="he-done"><i class="ph ph-check"></i><span>Done</span></button><button class="addc ic" id="he-right" aria-label="Move this card later"><i class="ph ph-arrow-right"></i></button></div>
   <div id="home-body"></div>
 </section>
 
@@ -1948,7 +1948,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
   if(c==='save'){if(!S.hYm||!months.includes(S.hYm))S.hYm=nowYm;const sel=agg(S.hYm),kept=sel.inc-sel.out,m12=months.slice(-12),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
     $('hero-name').textContent='Saving · '+ymLabel(S.hYm);B(fmt(kept,S.disp,{plus:true}));
     const bars=h('div',{class:'sbars',style:'height:164px'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
-      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{e.stopPropagation();if(S.hEdit)return;S.hYm=ym;tick();again()}},h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,ovH>0?h('i',{class:'over',style:'bottom:'+inH+'%;height:'+ovH+'%'}):null),h('small',{text:ymLabel(ym,true)}))}));
+      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,ovH>0?h('i',{class:'over',style:'bottom:'+inH+'%;height:'+ovH+'%'}):null),h('small',{text:ymLabel(ym,true)}))}));
     host.append(big,h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'You kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' you earned':'You spent '+sh(-kept)+' more than you earned'):(sel.out>0?'You spent '+sh(sel.out)+' and earned nothing yet':'Nothing earned or spent yet')}),
       h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Income'),h('span',{},h('i',{class:'lg-out'}),'Spending'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Overspent'):null));return}
   if(c==='spend'){const sel=agg(nowYm),cats=[...sel.cats].sort((a,b)=>b[1]-a[1]).slice(0,4),buds=Object.keys(S.budget).map(k=>({lim:budLimit(k),sp:budSpent(k,sel.cats)})).filter(b=>b.lim!=null),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
@@ -1959,7 +1959,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
   if(c==='hold'){const t=invSum(),pc=Math.abs(t.put)>1?t.gain/t.put*100:0;$('hero-name').textContent='Investments';B(fmt(t.val,S.disp));
     host.append(big,h('div',{class:'lbl',text:(t.gain>=0?'Up ':'Down ')+sh(Math.abs(t.gain))+(Math.abs(t.put)>1?', '+Math.abs(pc).toFixed(1)+'%,':'')+' on the '+sh(t.put)+' you put in'}),
       h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(t.put)})),h('div',{},h('span',{text:t.gain>=0?'Gain':'Loss'}),h('b',{class:t.gain>=0?'pos':'neg',text:(t.gain>=0?'+':'−')+sh(Math.abs(t.gain))})),h('div',{},h('span',{text:'Of net worth'}),h('b',{text:netWorth()>0?Math.round(t.val/netWorth()*100)+'%':'–'}))),
-      h('div',{class:'irows'},t.rows.sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).slice(0,2).map(r=>h('button',{class:'row',onclick:e=>{e.stopPropagation();if(S.hEdit)return;tick();openPort(r.a.id)}},accMark(r.a),h('span',{class:'tx'},h('div',{class:'t1',text:r.a.name})),
+      h('div',{class:'irows'},t.rows.sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).slice(0,2).map(r=>h('button',{class:'row',onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();tick();openPort(r.a.id)}},accMark(r.a),h('span',{class:'tx'},h('div',{class:'t1',text:r.a.name})),
         h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(r.v,r.a.ccy,{short:true})}),h('div',{class:'t2 '+(r.g>=0?'pos':'neg'),style:'font-weight:600',text:(r.g>=0?'+':'−')+(Math.abs(r.cost)>1?Math.abs(r.g/r.cost*100).toFixed(1)+'%':fmt(Math.abs(r.g),r.a.ccy,{short:true}))}))))))}}
 /* arranging the header */
 function heroEdit(on){S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);if(on)tick();heroArrows();dotsWake()}
@@ -2036,13 +2036,14 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   const list=(title,items,none)=>{body.append(h('div',{class:'sumh',text:title}),h('div',{class:'card'},items.length?items.slice(0,3).map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{text:x[2]}))):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:none}))))};
   list('Going well',good,'Nothing stands out in this period.');list('Pay attention',watch,'Nothing needs attention in this period.')}
 function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
-document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest('button')||!S.accounts.length||Date.now()-heroSw<400||S.hEdit)return;tick();const c=S.hcard||'nw';
+document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
+  if(e.target.closest('button')||!S.accounts.length)return;tick();const c=S.hcard||'nw';
   if(c==='save'||c==='spend'){go('insights');return}if(c==='hold'){openSummary('inv');return}
   if(c==='nw'||c==='inv'){openSummary(c);return}const a=accById(c.slice(4));
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
 /* the header cards move like a stack of widgets: the whole card, with its currency and gear, slides and turns away while the next one turns in beside it */
-(function(){const hero=document.querySelector('.hero');let g=null,busy=false,holdH=0,tgt=null;
+(function(){const hero=document.querySelector('.hero');let g=null,busy=false,holdH=0,tgt=null,held=false;
   const unhook=()=>{if(tgt){tgt.removeEventListener('touchmove',move);tgt.removeEventListener('touchend',end);tgt.removeEventListener('touchcancel',end);tgt=null}};
   function place(dx){const p=Math.min(1,Math.abs(dx)/g.W);
     /* only position and a touch of scale change while the finger moves: both are free for the phone to draw, so the cards keep up with the thumb */
@@ -2058,14 +2059,14 @@ let heroSw=0;
     /* a card redraws its inside while it is swiped, which takes the touched element off the page; a touch keeps reporting to the element it began on, so the finger is followed there and not on the header */
     unhook();for(const x of document.querySelectorAll('#v-home .hero~.hero'))x.remove();tgt=e.target;tgt.addEventListener('touchmove',move,{passive:false});tgt.addEventListener('touchend',end);tgt.addEventListener('touchcancel',end);
     /* press and hold: the header starts to wiggle and can be changed */
-    clearTimeout(holdH);if(!S.hEdit)holdH=setTimeout(()=>{if(g&&!g.on){g=null;heroSw=Date.now();heroEdit(true)}},480)},{passive:true});
+    clearTimeout(holdH);if(!S.hEdit)holdH=setTimeout(()=>{if(g&&!g.on){g=null;held=true;heroSw=Date.now();heroEdit(true)}},480)},{passive:true});
   hero.addEventListener('contextmenu',e=>e.preventDefault());
   function move(e){if(!g)return;let dx=e.touches[0].clientX-g.x;const dy=e.touches[0].clientY-g.y;if(Math.abs(dx)>9||Math.abs(dy)>9)clearTimeout(holdH);
     if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;g.x=e.touches[0].clientX;begin(dx);dx=0}
     if(e.cancelable)e.preventDefault();g.px=g.lx;g.pt=g.lt;g.lx=e.touches[0].clientX;g.lt=performance.now();
     if(!g.to){hero.style.transform='translate3d('+(dx*.2).toFixed(1)+'px,0,0)';g.dx=dx;return}
     if(dx*g.dir>0)dx=0;g.dx=dx;place(dx)}
-  function end(){unhook();clearTimeout(holdH);if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
+  function end(){unhook();clearTimeout(holdH);if(held){held=false;heroSw=Date.now()}if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
     if(!s0.to){hero.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';hero.style.transform='';setTimeout(()=>{hero.style.transition=''},320);return}
     busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.25||(Math.abs(s0.dx)>14&&v>.3),left=yes?s0.W-Math.abs(s0.dx):Math.abs(s0.dx),ms=Math.round(Math.max(140,Math.min(260,v>.2?left/v:260))),tr='transform '+ms+'ms cubic-bezier(.2,.75,.25,1)';
     hero.style.transition=tr;s0.ghost.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes)tick();
@@ -2277,7 +2278,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='118';let updAt=0;
+const APP_V='119';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2294,7 +2295,7 @@ for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventLis
 /* ---------- wiring ---------- */
 $('hero-set').addEventListener('click',()=>{tick();go('more')});
 /* tapping the number itself hides or shows every amount */
-$('hero-big').addEventListener('click',e=>{e.stopPropagation();if(!S.accounts.length)return;S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
+$('hero-big').addEventListener('click',e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();if(!S.accounts.length)return;S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}tick();render()});
 $('m-prev').addEventListener('click',()=>{S.ym=ymAdd(S.ym,-1);tick();renderLedger()});
 $('m-next').addEventListener('click',()=>{S.ym=ymAdd(S.ym,1);tick();renderLedger()});
 
