@@ -54,6 +54,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] #amb i:nth-child(4){right:-40vmax;bottom:-50vmax;left:auto;top:auto;background:radial-gradient(closest-side,rgba(255,111,168,.22),transparent);animation:lv4 21s ease-in-out infinite alternate}
 :root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.19),transparent);animation:lv5 27s ease-in-out infinite alternate}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
+/* the very top of the screen, behind the clock: a plain haze that covers whatever colour is drifting there, white in the light and a soft grey in the dark, fading out downwards */
+#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 96px);z-index:0;pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,.92) 0,rgba(255,255,255,.6) 42%,rgba(255,255,255,.2) 76%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}}
+:root[data-theme="dark"] #topfade{background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}:root[data-theme="light"] #topfade{background:linear-gradient(to bottom,rgba(255,255,255,.92) 0,rgba(255,255,255,.6) 42%,rgba(255,255,255,.2) 76%,transparent)}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, white carrying a little of the chart's own colour, the same tint as the fill under the line, whatever is passing behind them */
@@ -193,6 +197,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <div id="ptr" aria-hidden="true"><i class="ph ph-arrow-clockwise"></i></div>
 <div id="sb" aria-hidden="true"></div>
 <div id="amb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="topfade" aria-hidden="true"></div>
 <div id="edge" aria-hidden="true"><i></i></div>
 <main id="scroll">
 <div id="status" role="status"></div>
@@ -2451,7 +2456,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='148';let updAt=0;
+const APP_V='149';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
