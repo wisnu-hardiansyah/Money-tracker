@@ -272,8 +272,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}/* the spending bars begin where the account icons begin and end where the account amounts end */
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 /* the row of buttons opens and closes by easing its own height, so the accounts under it glide down and back up; the buttons rise in a moment after */
-#hero-edit{display:flex;justify-content:center;align-items:center;gap:8px;height:0;margin:0;opacity:0;overflow:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:height .5s cubic-bezier(.3,.85,.25,1),margin .5s cubic-bezier(.3,.85,.25,1),opacity .3s ease,transform .5s cubic-bezier(.3,.85,.25,1)}
-#v-home.hedit #hero-edit{height:52px;margin:10px 0 0;opacity:1;pointer-events:auto;transform:none;transition:height .5s cubic-bezier(.3,.85,.25,1),margin .5s cubic-bezier(.3,.85,.25,1),opacity .4s ease .12s,transform .55s cubic-bezier(.3,.85,.25,1) .06s}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
+#hero-edit{display:flex;justify-content:center;align-items:center;gap:8px;height:0;margin:0;opacity:0;overflow:hidden;pointer-events:none;transform:translateY(-8px) scale(.96);transition:height .32s cubic-bezier(.3,.85,.25,1),margin .32s cubic-bezier(.3,.85,.25,1),opacity .2s ease,transform .32s cubic-bezier(.3,.85,.25,1)}
+#v-home.hedit #hero-edit{height:52px;margin:10px 0 0;opacity:1;pointer-events:auto;transform:none;transition:height .32s cubic-bezier(.3,.85,.25,1),margin .32s cubic-bezier(.3,.85,.25,1),opacity .26s ease .06s,transform .34s cubic-bezier(.3,.85,.25,1) .03s}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
 #v-home.hedit .hero{cursor:default}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -2322,7 +2322,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='132';let updAt=0;
+const APP_V='133';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
