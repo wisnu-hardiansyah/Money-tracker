@@ -54,7 +54,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;z-index:7;box-shadow:0 6px 18px rgba(10,30,25,.22);opacity:0;transform:translateY(-60px);pointer-events:none}
 #ptr.spin i{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
-#scroll{position:relative;z-index:1;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
+#scroll::-webkit-scrollbar{display:none;width:0;height:0}
+#scroll{position:relative;z-index:1;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 .view{display:none;max-width:560px;margin:0 auto}
 .view.on{display:block}
 .view.rise{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
@@ -192,6 +193,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swb:active{transform:scale(.94)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
 :root[data-theme="dark"] .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.sayh{font-size:14px;letter-spacing:.01em;padding:15px 18px 0;color:var(--hero-ink);opacity:.8}.sayh+.say{border-top:0}
 .insq{font-size:13.5px;color:var(--mute);margin:-4px 16px 8px}
 .budrow{display:block;width:100%;text-align:left;padding:12px 14px}.budrow+.budrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .budrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budrow .t1{font-weight:600}.budrow .amt{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -222,6 +224,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .itile:nth-child(even) .in{animation-direction:alternate-reverse;animation-duration:.31s}
 .itile .tx{flex:1;min-width:0}.itile .t1{font-weight:600;color:var(--hero-ink)}.itile .t2{font-size:12.5px;color:var(--hero-ink);opacity:.66}.itile .grip{font-size:20px;opacity:.5}
 .itile.lift{z-index:5}.itile.lift .in{animation:none;box-shadow:0 22px 44px rgba(10,30,25,.28),var(--hedge)}
+#insights-body.arranging.fresh>.insq,#insights-body.arranging.fresh>div:last-child{animation:rise .5s .25s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes tilewig{from{transform:rotate(-.9deg) translateY(-.6px)}to{transform:rotate(.9deg) translateY(.6px)}}
 @media (prefers-reduced-motion:reduce){.itile .in{animation:none}}
 .ihero .bars{margin-top:16px}.ihero .bars .b{background:rgba(var(--hov),.2)}.ihero .bars .on .b{background:var(--hline)}.ihero .bars .inc{background:var(--hin)}.ihero .bars small{color:var(--hero-ink);opacity:.66}.ihero .bars .on small{opacity:1;font-weight:600}
@@ -1185,7 +1188,7 @@ function nwHero(){/* the twin of the home header: the same card, built from the 
   return el}finally{S.span=home}}
 /* what the investments are worth against what went in: the same cards on Insights and in the Investments tray */
 function invParts(inSheet){
-  const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
+  const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
   if(!inv.length)body.append(h('p',{class:'note',text:'Tick "investment account" in an account\'s settings and it is measured here: what you put in, what it is worth, and the difference.'}));
   else{const bal=balances();let val=0,put=0,ok=true;const rows=[];
     for(const a of inv){const hs=holdOf(a.id);let v=bal.get(a.id)||0,cost,how;
@@ -1216,7 +1219,7 @@ function renderInsights(){
   if(!S.insYm||!months.includes(S.insYm))S.insYm=nowYm;
   body=sect('nw');body.append(nwHero());
   const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),sel=agg(S.insYm),isNow=S.insYm===nowYm,day=new Date().getDate(),dim=new Date(+S.insYm.slice(0,4),+S.insYm.slice(5),0).getDate();
-  const says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
+  const says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
 
   /* 1. saving */
   body=sect('save');
@@ -1300,10 +1303,23 @@ function renderInsArr(){const root=clear($('insights-body')),months=span(),sel=a
   const inv=invAccs().length,info={nw:['chart-line-up','pine','Net worth',sh(netWorth())],save:['piggy-bank','indigo','Saving',fmt(sel.inc-sel.out,S.disp,{short:true,plus:true})],spend:['shopping-bag','vermilion','Spending',sh(sel.out)+(Object.keys(S.budget).length?' · '+Object.keys(S.budget).length+' budgets':'')],inv:['trend-up','amber','Investments',inv?inv+(inv===1?' account':' accounts'):'none yet'],long:['calendar','slate','The long view','net worth by month']};
   const list=h('div',{id:'ins-arr'},insOrder().map(k=>h('div',{class:'itile','data-k':k},h('div',{class:'in'},mark(info[k][0],info[k][1]),h('span',{class:'tx'},h('div',{class:'t1',text:info[k][2]}),h('div',{class:'t2',text:info[k][3]})),h('i',{class:'ph ph-dots-six-vertical grip'})))));
   root.append(h('p',{class:'insq',style:'margin:2px 16px 12px',text:'Drag a tile to move that section up or down.'}),list,
-    h('div',{style:'display:flex;justify-content:center;margin:18px 0'},h('button',{class:'addc',onclick:()=>{tick();S.insArr=false;renderInsights();const b=$('insights-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},ico('check'),h('span',{text:'Done'}))))}
+    h('div',{style:'display:flex;justify-content:center;margin:18px 0'},h('button',{class:'addc',onclick:()=>{tick();const old={};for(const t of document.querySelectorAll('#ins-arr .itile')){const r=t.getBoundingClientRect();old[t.dataset.k]={top:r.top,h:r.height}}S.insArr=false;renderInsights();insUnfold(old)}},ico('check'),h('span',{text:'Done'}))))}
+/* the fold: each section's card travels to its tile and shrinks into it, one after another, with the tile's own content arriving as it lands; Done plays it back out */
+function insRects(){const m={};for(const sec of document.querySelectorAll('#insights-body .isec')){const c=sec.querySelector('.ihero,.card')||sec,r=c.getBoundingClientRect();m[sec.dataset.k]={top:r.top,h:r.height}}return m}
+function insFold(old){const list=$('ins-arr');if(!list||!list.animate)return;const rt=$('insights-body');rt.classList.add('fresh');setTimeout(()=>rt.classList.remove('fresh'),900);list.style.position='relative';const tiles=[...list.children],lr=list.getBoundingClientRect(),vh=innerHeight,fin=tiles.map(t=>({top:t.offsetTop,h:t.offsetHeight}));
+  list._step=tiles.length>1?fin[1].top-fin[0].top:fin[0].h+10;list.style.height=list.offsetHeight+'px';
+  tiles.forEach((t,i)=>{const o=old[t.dataset.k],from=o?{top:Math.max(-260,Math.min(vh+120,o.top))-lr.top,h:Math.max(fin[i].h,Math.min(o.h,vh*.72))}:{top:fin[i].top+40,h:fin[i].h},inn=t.firstElementChild;
+    t.style.cssText='position:absolute;left:0;right:0;top:'+fin[i].top+'px;height:'+fin[i].h+'px';inn.style.height='100%';inn.style.animationDelay='.62s';
+    const a=t.animate([{top:from.top+'px',height:from.h+'px',opacity:o?1:0},{top:fin[i].top+'px',height:fin[i].h+'px',opacity:1}],{duration:620,delay:i*34,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+    for(const c of inn.children)c.animate([{opacity:0,transform:'translate3d(0,10px,0) scale(.96)'},{opacity:0,transform:'translate3d(0,10px,0) scale(.96)',offset:.35},{opacity:1,transform:'none'}],{duration:520,delay:i*34+60,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
+    inn.animate([{borderRadius:'26px'},{borderRadius:'22px'}],{duration:620,delay:i*34,easing:'ease-out',fill:'backwards'});
+    a.onfinish=()=>{if(i===tiles.length-1&&list.isConnected&&!list.querySelector('.lift')){for(const x of tiles){const tr=x.style.transform,ts=x.style.transition;x.style.cssText='';x.style.transform=tr;x.style.transition=ts;x.firstElementChild.style.height=''}list.style.height='';list.style.position=''}}})}
+function insUnfold(old){const secs=[...document.querySelectorAll('#insights-body .isec')];if(!secs.length||!secs[0].animate)return;
+  secs.forEach((sec,i)=>{const o=old[sec.dataset.k],r=sec.getBoundingClientRect();if(r.top>innerHeight+200)return;const dy=o?o.top-r.top:30;
+    sec.animate([{transform:'translate3d(0,'+dy.toFixed(1)+'px,0) scale(.94)',opacity:0,transformOrigin:'50% 0'},{opacity:1,offset:.45},{transform:'none',opacity:1,transformOrigin:'50% 0'}],{duration:560,delay:i*40,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
 (function(){const root=$('insights-body');let hold=0,g=null,pend=null;
   function grab(k,y){const list=$('ins-arr');if(!list)return;const tiles=[...list.children],el=tiles.find(t=>t.dataset.k===k);if(!el)return;
-    const step=tiles.length>1?tiles[1].offsetTop-tiles[0].offsetTop:el.offsetHeight+10;g={el,tiles,i0:tiles.indexOf(el),t:tiles.indexOf(el),y,step};el.classList.add('lift');for(const t of tiles)if(t!==el)t.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';el.style.transition='none'}
+    const step=list._step||(tiles.length>1?tiles[1].offsetTop-tiles[0].offsetTop:el.offsetHeight+10);g={el,tiles,i0:tiles.indexOf(el),t:tiles.indexOf(el),y,step};el.classList.add('lift');for(const t of tiles)if(t!==el)t.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';el.style.transition='none'}
   function drag(y){if(!g)return;const dy=y-g.y,lo=-g.i0*g.step,hi=(g.tiles.length-1-g.i0)*g.step,d=Math.max(lo-14,Math.min(hi+14,dy)),t=Math.max(0,Math.min(g.tiles.length-1,Math.round(g.i0+d/g.step)));
     g.el.style.transform='translate3d(0,'+d.toFixed(1)+'px,0) scale(1.035)';
     if(t!==g.t){g.t=t;tick();g.tiles.forEach((x,j)=>{if(x===g.el)return;x.style.transform=j>g.i0&&j<=t?'translate3d(0,'+(-g.step)+'px,0)':j<g.i0&&j>=t?'translate3d(0,'+g.step+'px,0)':''})}}
@@ -1314,9 +1330,9 @@ function renderInsArr(){const root=clear($('insights-body')),months=span(),sel=a
   root.addEventListener('touchstart',e=>{clearTimeout(hold);if(e.touches.length!==1||openSheets.length)return;const t=e.target,x0=e.touches[0].clientX,y0=e.touches[0].clientY;let last=y0,dead=false;
     const tile=t.closest&&t.closest('.itile'),sec=t.closest&&t.closest('.isec');if(!tile&&!sec)return;if(!tile&&t.closest('.sbars.wide'))return;
     if(tile){if(t.closest('button'))return;grab(tile.dataset.k,y0)}
-    else hold=setTimeout(()=>{if(dead)return;tick();S.insArr=true;$('scroll').scrollTop=0;renderInsArr();const el=[...$('ins-arr').children].find(c=>c.dataset.k===sec.dataset.k);
+    else hold=setTimeout(()=>{if(dead)return;tick();const old=insRects();S.insArr=true;$('scroll').scrollTop=0;renderInsArr();const el=[...$('ins-arr').children].find(c=>c.dataset.k===sec.dataset.k);
       /* the tile comes to the finger: the grab is measured from where the tile now sits */
-      if(el){const r=el.getBoundingClientRect();grab(sec.dataset.k,r.top+r.height/2);if(g)drag(last)}dragJust=Date.now()},t.closest('.igrip')?60:480);
+      if(el){const r=el.getBoundingClientRect();insFold(old);grab(sec.dataset.k,r.top+r.height/2);if(g)drag(last)}else insFold(old);dragJust=Date.now()},t.closest('.igrip')?60:480);
     const mv=ev=>{const p=ev.touches[0];if(!p)return;last=p.clientY;if(g){if(ev.cancelable)ev.preventDefault();drag(p.clientY)}else if(Math.abs(p.clientY-y0)>9||Math.abs(p.clientX-x0)>9){dead=true;clearTimeout(hold)}};
     const up=()=>{dead=true;clearTimeout(hold);t.removeEventListener('touchmove',mv);t.removeEventListener('touchend',up);t.removeEventListener('touchcancel',up);if(g){dragJust=Date.now();drop()}};
     t.addEventListener('touchmove',mv,{passive:false});t.addEventListener('touchend',up);t.addEventListener('touchcancel',up)},{passive:true});
@@ -2122,7 +2138,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='107';let updAt=0;
+const APP_V='108';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
