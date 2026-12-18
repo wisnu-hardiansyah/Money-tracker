@@ -217,6 +217,19 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-big{width:fit-content;max-width:100%}
 /* the greeting above the header */
 #greet{display:block;width:fit-content;max-width:calc(100% - 32px);text-align:left;margin:0;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+#greet-row{display:flex;align-items:flex-end;justify-content:space-between}#greet-row #greet{flex:0 1 auto;min-width:0;max-width:calc(100% - 72px)}
+/* the round button across from the name: one place for what changes the whole app */
+#me-btn{flex:none;width:40px;height:40px;margin:0 16px 10px 0;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);color:var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 2px 8px rgba(10,30,25,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s}
+#me-btn:active{transform:scale(.92)}#me-btn i{font-size:19px}
+#me-pop{position:fixed;z-index:8;width:262px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.24),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
+#me-pop.on{transform:none;opacity:1}
+#me-pop .mrow{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:0 12px;border-radius:16px;font:600 14.5px var(--fb);color:var(--ink);text-align:left}
+#me-pop button.mrow:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}#me-pop .mrow>i{font-size:19px;opacity:.75;flex:none}#me-pop .mrow>span{flex:1;min-width:0}
+#me-pop .mrow.col{flex-wrap:wrap;padding-top:10px;padding-bottom:10px;row-gap:8px}#me-pop .opts{display:flex;gap:6px;width:100%;padding-left:30px;flex-wrap:wrap}
+#me-pop .opts button{height:30px;padding:0 11px;border-radius:15px;font:600 12.5px var(--fb);color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#me-pop .opts button.on{color:#fff;background:var(--hero2)}
+#me-pop .opts button.sw{width:30px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}#me-pop .opts button.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+#me-pop hr{border:0;height:1px;margin:4px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #greet span{display:block;font:500 14px/18px var(--fb);color:var(--mute)}
 #greet b{display:block;font:700 26px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #greet b .add{font:600 17px/1.5 var(--fd);opacity:.55}
@@ -227,7 +240,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-alt .big{margin-top:6px}#hero-alt .hrow{display:block;padding:9px 0 0}#hero-alt .hrow .top2{display:flex;justify-content:space-between;gap:10px;font-size:14px}#hero-alt .hrow .top2 b{font:600 14px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 #hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px}
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
-#hero-edit{display:none;justify-content:center;gap:8px;margin:10px 0 2px}#v-home.hedit #hero-edit{display:flex}#v-home.hedit #hero-dots{display:none}
+#hero-edit{display:none;justify-content:center;gap:8px;margin:10px 0 2px}#v-home.hedit #hero-edit{display:flex}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
 #v-home.hedit .hero{animation:herowig .3s ease-in-out infinite alternate;cursor:default}
 @keyframes herowig{from{rotate:-.55deg}to{rotate:.55deg}}
 #he-del{color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,var(--card))}#he-del[disabled]{opacity:.4}
@@ -299,10 +312,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #att-view .bar button{flex:1;height:48px;border-radius:24px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:15px}#att-view .bar button.rm{color:#FFB4A6}
 </style>
 <section class="view" id="v-home">
-  <button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
+  <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
+    <button type="button" id="me-btn" aria-label="Menu: currency, hide amounts, theme, header cards, settings" aria-haspopup="true"></button></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
-      <span style="display:flex;gap:7px;align-items:center"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
+      <span style="display:none"><span class="seg" id="disp-seg"></span><button class="eye" id="hero-set" aria-label="Settings"><i class="ph ph-gear-six"></i></button></span></div>
     <div id="hero-alt" class="ihero hs"></div>
     <div class="big hs" id="hero-big" role="button" aria-label="Net worth. Tap to hide or show amounts">&nbsp;</div>
     <div class="lbl hs" id="hero-sub">&nbsp;</div>
@@ -310,7 +324,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="hsp hs"><div class="hgrid" aria-hidden="true"></div><svg id="hero-spark" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   </div>
   <div id="hero-dots" aria-hidden="true"></div>
-  <div id="hero-edit"><button class="addc" id="he-del"><i class="ph ph-minus"></i><span>Remove</span></button><button class="addc" id="he-add"><i class="ph ph-plus"></i><span>Add card</span></button><button class="addc" id="he-done"><i class="ph ph-check"></i><span>Done</span></button></div>
+  <div id="hero-edit"><button class="addc ic" id="he-left" aria-label="Move this card earlier"><i class="ph ph-arrow-left"></i></button><button class="addc" id="he-del"><i class="ph ph-minus"></i><span>Remove</span></button><button class="addc" id="he-add"><i class="ph ph-plus"></i><span>Add card</span></button><button class="addc" id="he-done"><i class="ph ph-check"></i><span>Done</span></button><button class="addc ic" id="he-right" aria-label="Move this card later"><i class="ph ph-arrow-right"></i></button></div>
   <div id="home-body"></div>
 </section>
 
@@ -1067,6 +1081,7 @@ async function foldGroup(gname,hdr){if(folding)return;folding=true;const calm=ma
   finally{folding=false}}
 /* the greeting follows the clock: morning until noon, afternoon until six, then evening. The name is the user's own, set by tapping it */
 function greetDraw(){const hr=new Date().getHours(),hi=hr<4?'Good evening':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';let n='';try{n=(localStorage.getItem('mt-name')||'').trim()}catch(e){}
+  {const mb=clear($('me-btn'));if(n)mb.textContent=n[0].toUpperCase();else mb.append(h('i',{class:'ph ph-user'}))}
   $('greet-hi').textContent=hi;const b=clear($('greet-name'));if(n)b.textContent=n;else b.append(h('span',{class:'add',text:'Add your name'}))}
 $('greet').addEventListener('click',()=>{tick();let n='';try{n=localStorage.getItem('mt-name')||''}catch(e){}$('name-in').value=n;openSheet('sh-name');setTimeout(()=>{try{$('name-in').focus()}catch(e){}},350)});
 $('name-save').addEventListener('click',()=>{const n=$('name-in').value.replace(/\s+/g,' ').trim().slice(0,24);try{if(n)localStorage.setItem('mt-name',n);else localStorage.removeItem('mt-name')}catch(e){}
@@ -1089,7 +1104,7 @@ function _renderHome(){
       h('button',{class:'row',onclick:()=>openAcc(null)},mark('bank','indigo'),h('span',{class:'tx'},h('div',{class:'t1',text:'Add an account by hand'}),h('div',{class:'t2',text:'Name, currency and opening balance'})),ico('caret-right'))));
     return}
   if(S.ready&&!hcards().includes(S.hcard))S.hcard=hcards()[0];const HC=S.hcard||'nw';$('hero-name').textContent=hcName(HC);hcDots();
-  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC))heroAlt(HC);else clear($('hero-alt'));$('he-del').disabled=hcards().length<2;
+  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC))heroAlt(HC);else clear($('hero-alt'));heroArrows();
   const nw=hcVal(HC);countTo($('hero-big'),nw,S.disp);
   /* hidden amounts keep the tap area of the full number, so the same spot brings them back */
   {const hb=$('hero-big');if(S.hide)hb.style.minWidth=Math.max(200,S.bigW||0)+'px';else{hb.style.minWidth='';setTimeout(()=>{if(!S.hide&&hb.offsetWidth)S.bigW=hb.offsetWidth},700)}}
@@ -1855,6 +1870,18 @@ async function eraseAll(){if(!await ask('Erase everything?','All accounts, trans
 /* ---------- press and hold the currency switch to choose its currencies ---------- */
 let segLP=0;
 /* the currency of the header: a small list that drops from the button itself, so the same thumb picks the next one */
+function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();return}const r=bt.getBoundingClientRect(),ccys=allCcys(),SW={green:'#1F5A4A',graphite:'#2A3037',ink:'#28478C',plum:'#5C3667',adaptive:'conic-gradient(#1F5A4A,#28478C,#5C3667,#2A3037,#1F5A4A)'};
+  const pop=h('div',{id:'me-pop',role:'menu',style:'top:'+(r.bottom+8)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'}),shut=e=>{if(e&&(pop.contains(e.target)||bt.contains(e.target)))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
+  const row=(icon,label,fn)=>h('button',{class:'mrow',role:'menuitem',onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}),h('span',{text:label}));
+  pop.append(
+    h('div',{class:'mrow col'},h('i',{class:'ph ph-coins'}),h('span',{text:'Display currency'}),h('div',{class:'opts'},ccys.length?ccys.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false',text:c,onclick:()=>{shut();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}})):h('button',{class:'on',text:S.disp}))),
+    h('div',{class:'mrow col'},h('i',{class:'ph ph-palette'}),h('span',{text:'Theme'}),h('div',{class:'opts'},Object.keys(THEMES).map(t=>h('button',{class:'sw'+(t===S.theme?' on':''),style:'--c:'+SW[t],'aria-label':(typeof THEME_NAMES!=='undefined'&&THEME_NAMES[t])||t,onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setTheme(t,e)}})))),
+    h('hr'),
+    row(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),
+    S.accounts.length?row('squares-four','Edit header cards',()=>{window.scrollTo({top:0,behavior:'smooth'});heroEdit(true)}):null,
+    row('gear-six','Settings',()=>go('more')));
+  document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
+$('me-btn').addEventListener('click',()=>{tick();meMenu()});
 function curPop(){const old=$('cur-pop');if(old){old.remove();return}const bt=$('disp-seg'),r=bt.getBoundingClientRect();
   const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},allCcys().map(c=>h('button',{role:'option',class:c===S.disp?'on':'','aria-selected':c===S.disp?'true':'false',
     onclick:e=>{e.stopPropagation();pop.remove();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}},c,c===S.disp?h('i',{class:'ph-bold ph-check'}):null)));
@@ -1906,8 +1933,14 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
       h('div',{class:'irows'},t.rows.sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).slice(0,3).map(r=>h('button',{class:'row',onclick:e=>{e.stopPropagation();if(S.hEdit)return;tick();openPort(r.a.id)}},accMark(r.a),h('span',{class:'tx'},h('div',{class:'t1',text:r.a.name})),
         h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(r.v,r.a.ccy,{short:true})}),h('div',{class:'t2 '+(r.g>=0?'pos':'neg'),style:'font-weight:600',text:(r.g>=0?'+':'−')+(Math.abs(r.cost)>1?Math.abs(r.g/r.cost*100).toFixed(1)+'%':fmt(Math.abs(r.g),r.a.ccy,{short:true}))}))))))}}
 /* arranging the header */
-function heroEdit(on){S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);if(on)tick();$('he-del').disabled=hcards().length<2;if(!on)dotsWake()}
+function heroEdit(on){S.hEdit=!!on;$('v-home').classList.toggle('hedit',S.hEdit);if(on)tick();heroArrows();dotsWake()}
 $('he-done').addEventListener('click',()=>{tick();heroEdit(false)});
+/* the arrows carry the card you are looking at one place earlier or later; the dots show where it now sits */
+function heroMove(d){const l=hcards(),i=l.indexOf(S.hcard||l[0]),j=i+d;if(i<0||j<0||j>=l.length)return;tick();l.splice(j,0,l.splice(i,1)[0]);hcSave(l);heroArrows();dotsWake();
+  const hero=document.querySelector('#v-home .hero');try{hero.animate([{translate:(d*26)+'px 0'},{translate:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}
+  toast('Now card '+(j+1)+' of '+l.length)}
+function heroArrows(){const l=hcards(),i=l.indexOf(S.hcard||l[0]);$('he-left').disabled=i<=0;$('he-right').disabled=i<0||i>=l.length-1;$('he-del').disabled=l.length<2}
+$('he-left').addEventListener('click',()=>heroMove(-1));$('he-right').addEventListener('click',()=>heroMove(1));
 $('he-del').addEventListener('click',async()=>{const l=hcards(),c=S.hcard||l[0],i=l.indexOf(c);if(l.length<2||i<0)return;tick();l.splice(i,1);
   if(c.startsWith('acc:')){const a=accById(c.slice(4));if(a){delete a.pin;try{await saveAcc(a)}catch(e){}}}hcSave(l);S.hcard=l[Math.min(i,l.length-1)];try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}
   heroShown=null;S.drawT0=performance.now();renderHome();heroEdit(true)});
@@ -2215,7 +2248,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='112';let updAt=0;
+const APP_V='114';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
