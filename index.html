@@ -348,6 +348,25 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-top .lbl b{font-weight:600}#sum-top .lbl b.pos{color:var(--cin)}#sum-top .lbl b.neg{color:var(--cout)}
 /* the top of each summary is not a card: like the home header it sits straight on the tray, and only what follows is carded */
 .sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero svg{margin-bottom:4px}.sumhero .big{margin-top:10px}
+#v-ledger{position:relative;isolation:isolate}
+/* the account's own colour, as three soft lights that drift and breathe behind its header and fade into the page */
+#l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:470px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+#l-glow.on{opacity:1}
+#l-glow i{position:absolute;border-radius:50%;will-change:transform;display:none}#l-glow.on i{display:block}
+#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-190px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 11s ease-in-out infinite alternate}
+#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 14s ease-in-out infinite alternate}
+#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 8s ease-in-out infinite alternate}
+@keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
+@keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
+@keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #l-glow{--ga:40%;--gb:34%;--gc:22%}}:root[data-theme="light"] #l-glow{--ga:40%;--gb:34%;--gc:22%}
+@media (prefers-reduced-motion:reduce){#l-glow i{animation:none}}
+#l-acc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}#l-acc[hidden]{display:none}
+#l-acc .la-top{display:flex;align-items:center;gap:8px}#l-acc .la-id{display:flex;align-items:center;gap:14px;margin-top:18px}#l-acc .la-id .mk{zoom:1.5}
+#l-acc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}#l-acc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .la-n small{font-size:13px;opacity:.7}
+#l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
+/* the summary charts fade out at their edges, like the line in the home header */
+.sumhero svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 72%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 72%,transparent);mask-composite:intersect}
 #sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
 #sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
@@ -615,7 +634,9 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 .day{display:flex;justify-content:space-between;margin:16px 18px 6px;font-size:12.5px;color:var(--mute);font-weight:600}
 </style>
 <section class="view" id="v-ledger">
-  <h1 class="h1">Activity</h1>
+  <h1 class="h1" id="l-h1">Activity</h1>
+  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="l-acc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
   <div class="bar" id="l-month" style="margin-top:8px"><div class="monthnav"><button id="m-prev" aria-label="Previous month"><i class="ph ph-caret-left"></i></button><b id="m-lbl"></b><button id="m-next" aria-label="Next month"><i class="ph ph-caret-right"></i></button></div></div>
@@ -1232,6 +1253,15 @@ async function setTheme(t,ev){if(t===S.theme)return;const x=ev&&ev.clientX?ev.cl
 /* ---------- rendering ---------- */
 function clear(e){while(e.firstChild)e.removeChild(e.firstChild);return e}
 function go(to){if(location.hash==='#'+to){render();return}try{location.replace('#'+to)}catch(e){location.hash=to}}
+/* the colour an account's page glows in: the strongest colour of its own logo, or the colour of its built-in icon when it has none */
+const glowMemo=new Map();
+function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:'');if(!src)return Promise.resolve(base);
+  if(glowMemo.has(src))return Promise.resolve(glowMemo.get(src)||base);
+  return new Promise(res=>{const im=new Image();im.onerror=()=>res(base);im.onload=()=>{let out='';try{const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let r=0,g=0,b=0,w=0;
+      for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));if(l>.93||l<.07||sat<.18)continue;const k=sat*sat;r+=R*k;g+=G*k;b+=B*k;w+=k}
+      /* a logo that is only black, white or grey has no colour of its own to give */
+      if(w>N*N*.012)out='#'+[r,g,b].map(v=>Math.round(v/w*255).toString(16).padStart(2,'0')).join('')}catch(e){}glowMemo.set(src,out);res(out||base)};im.src=src})}
+function setGlow(a){const g=$('l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',c);g.classList.add('on')})}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1422,7 +1452,12 @@ function renderLedger(){
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
   body.append(h('div',{class:'pad',style:'margin-top:10px;padding:0 12px'},h('div',{class:'tiles htiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
     h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
-  if(fa)body.insertBefore(h('div',{class:'pad',style:'margin-top:10px;display:flex;gap:10px;align-items:center'},accMark(fa,'sm'),h('span',{style:'flex:1;min-width:0'},h('div',{style:'font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:fa.name}),h('div',{class:'num',style:'font-size:13px;color:var(--mute)',text:'Balance '+fmt(balances().get(fa.id),fa.ccy)})),fa.inv?h('button',{class:'pill solid',onclick:()=>openPort(fa.id)},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),body.firstChild);
+  /* one account's page opens with its own header, straight on the page like the home header: the icon and name, the balance large, settings in the corner. Search, the filters, the month and the totals follow under it */
+  {const hd=clear($('l-acc'));hd.hidden=!fa;$('l-h1').hidden=!!fa;setGlow(fa||null);
+    if(fa){const bal=balances().get(fa.id),other=fa.ccy!==S.disp?conv(bal,fa.ccy,S.disp):null,big=h('div',{class:'big'});setBig(big,fmt(bal,fa.ccy));big.style.fontSize='';
+      hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
+        h('div',{class:'la-id'},accMark(fa),h('span',{class:'la-n'},h('b',{text:fa.name}),h('small',{text:[fa.grp||null,fa.ccy].filter(Boolean).join(' · ')}))),
+        big,h('div',{class:'lbl',text:other!=null&&!S.hide?'Balance · about '+fmt(other,S.disp,{short:true}):'Balance'}))}}
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
@@ -2301,7 +2336,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20});mk.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fx)'}));defs.append(ag,gx,mk);
   const g=SVG('g',{mask:'url(#'+id+'m)'});
   g.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
-    SVG('path',{d:dp,fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.55'}),
+    SVG('path',{d:dp,fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'}),
     SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
@@ -2364,7 +2399,7 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   const X=d=>IN+(d/dims)*(W-2*IN-26),Y=v=>pt+(1-v/mx)*(H-pt-pb),path=(cum,n)=>{let d='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1);for(let i=0;i<n;i++)d+=' L'+X(i+1).toFixed(1)+' '+Y(cum[i]).toFixed(1);return d};
   const id='sp'+Date.now().toString(36),defs=SVG('defs',{}),g=SVG('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});g.append(SVG('stop',{offset:'0','stop-color':'var(--hline)','stop-opacity':'.26'}),SVG('stop',{offset:'1','stop-color':'var(--hline)','stop-opacity':'0'}));defs.append(g);svg.append(defs);
-  if(prev.total>0){const gp=SVG('path',{d:path(prev.cum,prev.dim),fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.5'});svg.append(gp);
+  if(prev.total>0){const gp=SVG('path',{d:path(prev.cum,prev.dim),fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'});svg.append(gp);
     const t=SVG('text',{x:(X(prev.dim)+6).toFixed(1),y:(Y(prev.total)+4).toFixed(1),opacity:'.6'});t.textContent=mName(pym).slice(0,3);svg.append(t)}
   if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
     SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
@@ -2401,7 +2436,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
   if(lo<0)svg.append(SVG('line',{x1:IN,x2:W-IN,y1:Y(0).toFixed(1),y2:Y(0).toFixed(1),stroke:'var(--hline)','stroke-width':'1',opacity:'.22'}));
   const lab=(x,y,t,o,anchor)=>{const e=SVG('text',{x:x.toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':anchor||'start',opacity:o});e.textContent=t;svg.append(e)};
   const ex=vp[vp.length-1][0],ey=vp[vp.length-1][1];
-  if(prev){const pp=PT(prev);svg.append(SVG('path',{d:smoothD(pp),fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.55'}));
+  if(prev){const pp=PT(prev);svg.append(SVG('path',{d:smoothD(pp),fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'}));
     let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);lab(pp[12][0]+6,gy,String(yr-1),'.6')}
   if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
@@ -2671,7 +2706,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='171';let updAt=0;
+const APP_V='172';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
