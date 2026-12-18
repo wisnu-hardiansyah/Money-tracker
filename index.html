@@ -1420,7 +1420,7 @@ function _renderHome(){
       h('button',{class:'row',onclick:()=>openAcc(null)},mark('bank','indigo'),h('span',{class:'tx'},h('div',{class:'t1',text:'Add an account by hand'}),h('div',{class:'t2',text:'Name, currency and opening balance'})),ico('caret-right'))));
     return}
   if(S.ready&&!hcards().includes(S.hcard))S.hcard=hcards()[0];const HC=S.hcard||'nw';$('hero-name').textContent=hcName(HC);hcDots();
-  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC)){heroAlt(HC);/* the bars rise when their view comes onto the header, not each time it is redrawn */if(altSeen!==HC&&$('v-home').classList.contains('on')){altSeen=HC;barsIn([...document.querySelectorAll('#hero-alt .sbars .col')],true);barsIn([...document.querySelectorAll('#hero-alt .catbar i,#hero-alt .budbar i')],false)}}else{clear($('hero-alt'));altSeen=''}heroArrows();
+  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC)){heroAlt(HC);/* the bars rise when their view comes onto the header, not each time it is redrawn */if(hFirst(HC)){barsIn([...document.querySelectorAll('#hero-alt .sbars .col')],true);barsIn([...document.querySelectorAll('#hero-alt .catbar i,#hero-alt .budbar i')],false)}}else{clear($('hero-alt'))}heroArrows();
   const nw=hcVal(HC);countTo($('hero-big'),nw,S.disp);
   /* hidden amounts keep the tap area of the full number, so the same spot brings them back */
   {const hb=$('hero-big');if(S.hide)hb.style.minWidth=Math.max(200,S.bigW||0)+'px';else{hb.style.minWidth='';setTimeout(()=>{if(!S.hide&&hb.offsetWidth)S.bigW=hb.offsetWidth},700)}}
@@ -1431,7 +1431,7 @@ function _renderHome(){
   else if(HC!=='nw')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' this month';
   else if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
-  if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
+  if(!hcAlt(HC)){hFirst(HC);S.drawT0=hT0.get(HC)||0}
   {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
     chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
@@ -2335,7 +2335,7 @@ function heroArrows(){const l=hcards(),i=l.indexOf(S.hcard||l[0]);$('he-left').d
 $('he-left').addEventListener('click',()=>heroMove(-1));$('he-right').addEventListener('click',()=>heroMove(1));
 $('he-del').addEventListener('click',async()=>{const l=hcards(),c=S.hcard||l[0],i=l.indexOf(c);if(l.length<2||i<0)return;tick();l.splice(i,1);
   if(c.startsWith('acc:')){const a=accById(c.slice(4));if(a){delete a.pin;try{await saveAcc(a)}catch(e){}}}hcSave(l);S.hcard=l[Math.min(i,l.length-1)];try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}
-  heroShown=null;S.drawT0=performance.now();renderHome();heroEdit(true)});
+  heroShown=null;renderHome();heroEdit(true)});
 $('he-add').addEventListener('click',()=>{tick();const have=hcards(),body=clear($('cards-body')),inv=S.accounts.some(a=>a.inv),add=async(c,a)=>{if(a){a.pin=true;try{await saveAcc(a)}catch(e){}}const l=hcards().filter(x=>x!==c);l.push(c);hcSave(l);S.hcard=c;try{localStorage.setItem('mt-hcard',c)}catch(e){}closeSheet();heroShown=null;S.drawT0=performance.now()+200;renderHome();heroEdit(true)};
   const kinds=Object.keys(HTYPES).filter(k=>!have.includes(k)&&((k!=='inv'&&k!=='hold')||inv)),accs=S.accounts.filter(a=>!(typeof isArch==='function'&&a.grp&&isArch(a.grp))&&!have.includes('acc:'+a.id));
   if(kinds.length)body.append(h('div',{class:'sumh',text:'Cards'}),h('div',{class:'card'},kinds.map(k=>h('button',{class:'row',onclick:()=>add(k)},mark(HTYPES[k][0],HTYPES[k][1]),h('span',{class:'tx'},h('div',{class:'t1',text:HTYPES[k][2]}),h('div',{class:'t2',text:HTYPES[k][3]})),ico('plus')))));
@@ -2370,7 +2370,10 @@ const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,span
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
 function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
   try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:90+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
-let altSeen='';addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')altSeen=''});
+/* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
+const hT0=new Map();
+function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
+addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const id='ci'+uid(),lines=SVG('g',{}),late=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
   for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'||t==='text'?late:lines).append(c)}
@@ -2416,7 +2419,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   const days=spanDays(),mo=S.span==='m',o=summary(days),nw=hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   /* the period is named beside the title and chosen from a short list under the calendar button */
   {const P=[['m','This month'],[30,'30 days'],[90,'90 days'],[365,'1 year']],pop=clear($('sum-pop'));$('sum-per').textContent=(P.find(x=>x[0]===S.span)||P[0])[1];
-    for(const [n,l] of P)pop.append(h('button',{role:'menuitemradio','aria-checked':n===S.span?'true':'false',class:n===S.span?'on':'',onclick:e=>{e.stopPropagation();sumPop(false);if(n===S.span)return;S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},h('span',{text:l}),n===S.span?ico('check'):null))}
+    for(const [n,l] of P)pop.append(h('button',{role:'menuitemradio','aria-checked':n===S.span?'true':'false',class:n===S.span?'on':'',onclick:e=>{e.stopPropagation();sumPop(false);if(n===S.span)return;S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}tick();cache={};hT0.set(S.hcard||'nw',performance.now());S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},h('span',{text:l}),n===S.span?ico('check'):null))}
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   if(SC==='inv'){drawInvSum(body);return}
   /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
@@ -2550,7 +2553,7 @@ let heroSw=0;
   function begin(dx){const l=hcards(),n=l.length,i=Math.max(0,l.indexOf(S.hcard||'nw')),dir=dx<0?1:-1,to=n>1?l[(i+dir+n)%n]:null;g.on=true;g.dir=dir;g.from=l[i];g.to=to||null;hero.style.transition='none';
     if(!to)return;const r=hero.getBoundingClientRect(),gh=hero.cloneNode(true);g.W=r.width+14;
     gh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:2;pointer-events:none;will-change:transform';hero.after(gh);g.ghost=gh;
-    S.hcard=to;heroShown=null;S.drawT0=performance.now()-9000;head();place(0)}
+    S.hcard=to;heroShown=null;head();place(0)}
   hero.addEventListener('touchstart',e=>{dotsWake();g=null;/* the bars and rows inside a card are buttons too, and a swipe may start on them; only the controls along the top are left alone */
     {const bt=e.target.closest('button');if(busy||e.touches.length!==1||!S.accounts.length||(bt&&!bt.closest('#hero-alt')))return}g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0};
     /* a card redraws its inside while it is swiped, which takes the touched element off the page; a touch keeps reporting to the element it began on, so the finger is followed there and not on the header */
@@ -2568,7 +2571,7 @@ let heroSw=0;
     busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.25||(Math.abs(s0.dx)>14&&v>.3),left=yes?s0.W-Math.abs(s0.dx):Math.abs(s0.dx),ms=Math.round(Math.max(140,Math.min(260,v>.2?left/v:260))),tr='transform '+ms+'ms cubic-bezier(.2,.75,.25,1)';
     hero.style.transition=tr;s0.ghost.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes)tick();
     setTimeout(()=>{s0.ghost.remove();hero.style.transition='';hero.style.transform='';
-      if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;S.drawT0=performance.now()-9000;head()}
+      if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;head()}
       dotsWake();busy=false},ms+20)}})();
 $('sum-more').addEventListener('click',()=>{closeSheet();go('insights')});
 
@@ -2758,7 +2761,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
 
 /* ---------- pull down from the top to refresh ---------- */
 async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).catch(()=>false),S.hold.length?refreshPrices().catch(()=>-1):Promise.resolve(null),new Promise(r=>setTimeout(r,650))]);
-  updAt=0;checkUpdate();S.drawT0=performance.now();cache={};render();
+  updAt=0;checkUpdate();hT0.clear();cache={};render();
   if(location.hash==='#port')drawPort();
   toast(pn==null?(ok?'Exchange rates are up to date':'Could not reach the rate service. Your figures are unchanged.'):pn<0?(ok?'Rates updated. Stock prices could not be fetched.':'Nothing could be fetched. Your figures are unchanged.'):(ok?'Rates and stock prices are up to date':'Stock prices updated. Rates could not be fetched.'))}
 (function(){const sc=$('scroll'),ind=$('ptr');let p=null,busyR=false;
@@ -2776,7 +2779,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='189';let updAt=0;
+const APP_V='190';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
