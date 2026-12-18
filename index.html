@@ -1308,7 +1308,11 @@ function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src
       for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));if(l>.93||l<.07||sat<.18)continue;const k=sat*sat;r+=R*k;g+=G*k;b+=B*k;w+=k}
       /* a logo that is only black, white or grey has no colour of its own to give */
       if(w>N*N*.012)out='#'+[r,g,b].map(v=>Math.round(v/w*255).toString(16).padStart(2,'0')).join('')}catch(e){}glowMemo.set(src,out);res(out||base)};im.src=src})}
-function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',c);g.classList.add('on')})}
+/* a pale or greyed logo colour is brought up to a full, clear tone, so every account's page glows as strongly as the vivid ones */
+function vivid(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return hex;const n=parseInt(m[1],16),R=(n>>16)/255,G=(n>>8&255)/255,B=(n&255)/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn;let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0,hh=0;
+  if(sat<.08)return hex;if(mx===R)hh=((G-B)/d)%6;else if(mx===G)hh=(B-R)/d+2;else hh=(R-G)/d+4;hh=(hh*60+360)%360;sat=Math.max(sat,.82);l=Math.min(.56,Math.max(.44,l));
+  const c=(1-Math.abs(2*l-1))*sat,x=c*(1-Math.abs(hh/60%2-1)),q=l-c/2,[r,g,b]=hh<60?[c,x,0]:hh<120?[x,c,0]:hh<180?[0,c,x]:hh<240?[0,x,c]:hh<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(v=>Math.round((v+q)*255).toString(16).padStart(2,'0')).join('')}
+function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',vivid(c));g.classList.add('on')})}
 /* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
 function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
@@ -2400,12 +2404,19 @@ function heroLine(svg,sc,now,t0){const dn=dailyNw(sc),base=dn[dn.mi].v,dv=now-ba
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const id='ci'+uid(),lines=SVG('g',{}),late=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
-  /* the names are there from the start, so the chart can be read while it draws; only the end point waits for the line to reach it */
-  const names=SVG('g',{});for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'?late:t==='text'?names:lines).append(c)}
-  lines.setAttribute('clip-path','url(#'+id+')');late.style.opacity=0;late.style.transition='opacity .4s';svg.append(defs,lines,late,names);
-  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;rc.setAttribute('width',(W*e).toFixed(1));
-    if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');late.style.opacity=1}})()}
+  /* the same order as the net worth line: the line draws with its end point riding the tip, and the names fade in once it has arrived */
+  const id='ci'+uid(),lines=SVG('g',{}),dots=SVG('g',{}),names=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
+  for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'?dots:t==='text'?names:lines).append(c)}
+  lines.setAttribute('clip-path','url(#'+id+')');names.style.opacity=0;names.style.transition='opacity .5s';svg.append(defs,lines,dots,names);
+  const main=[...lines.querySelectorAll('path')].filter(p=>p.getAttribute('fill')==='none'&&!p.getAttribute('stroke-dasharray')).pop(),cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
+  let len=0,x0=0,x1=W;try{if(main){len=main.getTotalLength();x0=main.getPointAtLength(0).x;x1=main.getPointAtLength(len).x}}catch(e){}
+  const at=x=>{let lo=0,hi=len;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(main.getPointAtLength(m).x<x)lo=m;else hi=m}return main.getPointAtLength((lo+hi)/2)};
+  if(!len)dots.style.opacity=0;
+  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    /* the clip follows the main line's tip; whatever lies beyond its end, such as a longer comparison line, is uncovered at the same pace */
+    const tip=x0+(x1-x0)*e,wide=x1+(W-x1)*e;rc.setAttribute('width',(Math.max(tip,len?0:W*e)+.5+(wide-tip)*e).toFixed(1));
+    if(len){const p=at(tip);for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}
+    if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');names.style.opacity=1;dots.style.opacity=1;if(end)for(const c of cs){c.setAttribute('cx',end[0]);c.setAttribute('cy',end[1])}}})()}
 function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
   const big=h('div',{class:'big'});setBig(big,fmt(is.val,S.disp));big.style.fontSize='';const up=is.gain>=0,pc=Math.abs(is.put)>1?is.gain/is.put*100:null;
   box.append(big,h('div',{class:'lbl'},sh(is.put)+' invested · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
@@ -2805,7 +2816,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='200';let updAt=0;
+const APP_V='201';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
