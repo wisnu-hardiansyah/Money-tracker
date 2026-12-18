@@ -107,6 +107,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #home-body .sec h2,:root:not([data-theme="dark"]) #home-body .sec .sub{color:#000!important;opacity:1}:root:not([data-theme="dark"]) nav .dock #add::before{background:#000!important}}
 :root[data-theme="light"] #home-body .sec h2,:root[data-theme="light"] #home-body .sec .sub{color:#000!important;opacity:1}:root[data-theme="light"] nav .dock #add::before{background:#000!important}
 #gv-hide,label:has(>#grp-hide),#grp-hide{display:none!important}
+/* the saving bars are drawn like the spending bars: what was earned is a pale bar with a hairline round it, what was spent is a tinted bar inside a solid outline, in the page's ink, black in the light and white in the dark */
+:root[data-live] .sbars .inc{background:color-mix(in srgb,var(--hero-ink) 7%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero-ink) 34%,transparent)!important;border:0!important;opacity:1!important;border-radius:5px}
+:root[data-live] .sbars .out{background:color-mix(in srgb,var(--hero-ink) 20%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important;border:0!important;opacity:1!important;border-radius:5px}
+:root[data-live] .sbars button:not(.on) .out{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 55%,transparent)!important;background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important}
+:root[data-live] .sbars .on .out{background:color-mix(in srgb,var(--hero-ink) 34%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
+:root[data-live] .sbars .over{border-radius:5px}
+:root[data-live] .legend .lg-in{background:color-mix(in srgb,var(--hero-ink) 7%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero-ink) 34%,transparent)!important;border:0!important}:root[data-live] .legend .lg-out{background:color-mix(in srgb,var(--hero-ink) 20%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -2478,7 +2485,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='155';let updAt=0;
+const APP_V='156';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
