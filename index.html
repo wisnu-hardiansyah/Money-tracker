@@ -357,53 +357,54 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* the top of each summary is not a card: like the home header it sits straight on the tray, and only what follows is carded */
 .sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero{margin-bottom:0!important}.sumhero svg{margin-bottom:-10px}.sumhero .big{margin-top:10px}
 #sb,#topfade{opacity:var(--acch,1)}
-#v-ledger{position:relative;isolation:isolate}
+#v-ledger,#v-port{position:relative;isolation:isolate}
 /* the account's own colour, as three soft lights that drift and breathe behind its header and fade into the page */
-#l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:600px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
-#l-glow.on{opacity:1}
-#l-glow i{position:absolute;border-radius:50%;will-change:transform;display:none}#l-glow.on i{display:block}
-#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 8s ease-in-out infinite alternate}
-#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 10s ease-in-out infinite alternate}
-#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 6s ease-in-out infinite alternate}
+.aglow{position:absolute;z-index:-1;left:0;right:0;top:0;height:600px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
+.aglow.on{opacity:1}
+.aglow i{position:absolute;border-radius:50%;will-change:transform;display:none}.aglow.on i{display:block}
+.aglow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 8s ease-in-out infinite alternate}
+.aglow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 10s ease-in-out infinite alternate}
+.aglow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 6s ease-in-out infinite alternate}
 /* and a stronger band of the same colour along the top edge of the screen, in the manner of the glow at the foot of the app, breathing slowly */
-#l-glow b{position:absolute;left:0;right:0;top:0;height:170px;display:none;background:linear-gradient(90deg,color-mix(in oklab,var(--g) 86%,#fff),var(--g) 30%,color-mix(in oklab,var(--g) 80%,#fff) 62%,var(--g));-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);animation:lgb 4s ease-in-out infinite alternate}#l-glow.on b{display:block}
-@keyframes lgb{from{opacity:.62}to{opacity:1}}@media (prefers-reduced-motion:reduce){#l-glow b{animation:none}}
+.aglow b{position:absolute;left:0;right:0;top:0;height:170px;display:none;background:linear-gradient(90deg,color-mix(in oklab,var(--g) 86%,#fff),var(--g) 30%,color-mix(in oklab,var(--g) 80%,#fff) 62%,var(--g));-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);animation:lgb 4s ease-in-out infinite alternate}.aglow.on b{display:block}
+@keyframes lgb{from{opacity:.62}to{opacity:1}}@media (prefers-reduced-motion:reduce){.aglow b{animation:none}}
 /* light through water: soft beams of the account's colour fall from the top edge and thin out with depth, each one swaying, widening and brightening on its own time, as the surface above it moves */
-#l-glow u{position:absolute;left:-12%;right:-12%;top:-24px;height:400px;display:none;text-decoration:none;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent)}#l-glow.on u{display:block}
-#l-glow s{position:absolute;top:0;height:100%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;filter:blur(10px);background:linear-gradient(to bottom,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 0,color-mix(in srgb,var(--g) 55%,transparent) 55%,transparent 96%);animation:ray1 5.2s ease-in-out infinite alternate}
-#l-glow s:nth-child(1){left:2%;width:11%;animation-duration:4.6s}
-#l-glow s:nth-child(2){left:17%;width:6%;animation-name:ray2;animation-duration:3.4s;animation-delay:-1.2s}
-#l-glow s:nth-child(3){left:30%;width:14%;animation-duration:6.1s;animation-delay:-2.5s}
-#l-glow s:nth-child(4){left:49%;width:7%;animation-name:ray2;animation-duration:4.1s;animation-delay:-.6s}
-#l-glow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:5.4s;animation-delay:-3.1s}
-#l-glow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:3.8s;animation-delay:-2s}
-#l-glow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:6.6s;animation-delay:-1s}
+.aglow u{position:absolute;left:-12%;right:-12%;top:-24px;height:400px;display:none;text-decoration:none;-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.62) 34%,rgba(0,0,0,.2) 70%,transparent)}.aglow.on u{display:block}
+.aglow s{position:absolute;top:0;height:100%;text-decoration:none;transform-origin:50% 0;will-change:transform,opacity;filter:blur(10px);background:linear-gradient(to bottom,color-mix(in oklab,var(--g) var(--rm,48%),#fff) 0,color-mix(in srgb,var(--g) 55%,transparent) 55%,transparent 96%);animation:ray1 5.2s ease-in-out infinite alternate}
+.aglow s:nth-child(1){left:2%;width:11%;animation-duration:4.6s}
+.aglow s:nth-child(2){left:17%;width:6%;animation-name:ray2;animation-duration:3.4s;animation-delay:-1.2s}
+.aglow s:nth-child(3){left:30%;width:14%;animation-duration:6.1s;animation-delay:-2.5s}
+.aglow s:nth-child(4){left:49%;width:7%;animation-name:ray2;animation-duration:4.1s;animation-delay:-.6s}
+.aglow s:nth-child(5){left:60%;width:12%;animation-name:ray3;animation-duration:5.4s;animation-delay:-3.1s}
+.aglow s:nth-child(6){left:77%;width:6%;animation-name:ray2;animation-duration:3.8s;animation-delay:-2s}
+.aglow s:nth-child(7){left:87%;width:10%;animation-name:ray3;animation-duration:6.6s;animation-delay:-1s}
 @keyframes ray1{0%{transform:skewX(-17deg) translateX(-14px) scaleX(.7);opacity:.1}45%{opacity:var(--ro,.55)}100%{transform:skewX(-8deg) translateX(20px) scaleX(1.3);opacity:.22}}
 @keyframes ray2{0%{transform:skewX(-10deg) translateX(16px) scaleX(1.2);opacity:var(--ro,.55)}55%{opacity:.08}100%{transform:skewX(-19deg) translateX(-18px) scaleX(.75);opacity:.4}}
 @keyframes ray3{0%{transform:skewX(-13deg) translateX(-8px) scaleX(1);opacity:.28}35%{opacity:.06}70%{opacity:var(--ro,.55)}100%{transform:skewX(-6deg) translateX(24px) scaleX(1.4);opacity:.16}}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #l-glow{--rm:30%;--ro:.7}}:root[data-theme="light"] #l-glow{--rm:30%;--ro:.7}
-@media (prefers-reduced-motion:reduce){#l-glow s{animation:none;opacity:.3}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--rm:30%;--ro:.7}}:root[data-theme="light"] .aglow{--rm:30%;--ro:.7}
+@media (prefers-reduced-motion:reduce){.aglow s{animation:none;opacity:.3}}
 @keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
 @keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
 @keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #l-glow{--ga:40%;--gb:34%;--gc:22%}}:root[data-theme="light"] #l-glow{--ga:40%;--gb:34%;--gc:22%}
-@media (prefers-reduced-motion:reduce){#l-glow i{animation:none}}
-#l-acc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}#l-acc[hidden]{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aglow{--ga:40%;--gb:34%;--gc:22%}}:root[data-theme="light"] .aglow{--ga:40%;--gb:34%;--gc:22%}
+@media (prefers-reduced-motion:reduce){.aglow i{animation:none}}
+.lacc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}.lacc[hidden]{display:none}
 #v-ledger.acc #l-chips{display:none}#v-ledger.acc .search{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .24s,margin-top .32s cubic-bezier(.2,.8,.2,1)}#v-ledger.acc.findon .search{max-height:60px;margin-top:0;margin-bottom:8px;opacity:1}
 #v-ledger.acc #l-month{margin-top:0!important}#v-ledger.plain .h1{padding-bottom:14px}.lbtn{position:relative;width:40px;height:40px}.lbtn.on{background:var(--ink);color:var(--bg)}.lbtn .fdot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--bg)}.lbtn .fdot[hidden]{display:none}.lbtn[hidden]{display:none}
-#l-acc .la-flow{flex-wrap:wrap;margin-top:14px}
-#l-acc .la-top{display:flex;align-items:center;gap:8px}#l-acc .la-id{display:flex;align-items:center;gap:14px;margin-top:18px}#l-acc .la-id .mk{zoom:1.5}
-#l-acc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}#l-acc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .la-n small{font-size:13px;opacity:.7}
-#l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
+.lacc .la-flow{flex-wrap:wrap;margin-top:14px}
+.lacc .la-top{display:flex;align-items:center;gap:8px}.lacc .la-id{display:flex;align-items:center;gap:14px;margin-top:18px}.lacc .la-id .mk{zoom:1.5}
+.lacc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}.lacc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lacc .la-n small{font-size:13px;opacity:.7}
+.lacc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lacc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}.lacc .lbl{font-size:13px;opacity:.75;margin-top:2px}
 /* the summary charts fade out at their edges, like the line in the home header */
 .sumhero svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
 .sumtop{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:10px;z-index:5}.sumtop h3{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumtop h3 small{font:500 14px var(--fb);color:var(--mute);margin-left:9px;letter-spacing:0}
 #sum-pop{position:absolute;right:0;top:44px;min-width:176px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--shbg,var(--bg)) 88%,var(--ink) 12%);box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 0 0 1px var(--line);animation:rise .2s cubic-bezier(.2,.8,.2,1)}#sum-pop[hidden]{display:none}
 #sum-pop button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:42px;padding:0 12px;border-radius:12px;font-size:15px;text-align:left}#sum-pop button.on{font-weight:600;background:rgba(var(--hov),.1)}
 #hero-alt .hold3{margin-top:10px;flex-wrap:wrap}#hero-alt .hold3~.irows{margin-top:8px}#hero-alt .hold3~.irows .row{padding-top:7px;padding-bottom:7px;min-height:0}
+.pacc{padding-bottom:0!important}.pacc .hsp{margin:18px -16px 0}.pacc .hsp svg{display:block;width:100%;height:142px;opacity:.95}.pacc .hsp svg text{font:600 11.5px var(--fb);fill:var(--hline);font-variant-numeric:tabular-nums}
 #sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
-#sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#hero-alt .hchip.kept i,#l-acc .hchip.kept i,#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
+#sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#hero-alt .hchip.kept i,.lacc .hchip.kept i,#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
@@ -651,7 +652,7 @@ textarea.field{height:auto;padding:10px 12px}
 /* every tray that opens from the home header is the same height, whatever it holds; the content scrolls inside and the buttons stay at the foot */
 #sh-sum,#sh-spend,#sh-save{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*,#sh-save>*{flex:none}#sh-sum>.acts,#sh-spend>.acts,#sh-save>.acts{margin-top:auto;padding-top:14px}
 #sh-sum .types button{font-size:13.5px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s}
-#port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
+#port-body{padding:4px 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
 .gear:active{transform:scale(.9)}
 .mk.tk{font:700 10.5px/1 var(--fd);letter-spacing:.02em}
@@ -669,8 +670,8 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 </style>
 <section class="view" id="v-ledger">
   <h1 class="h1" id="l-h1">Activity</h1>
-  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i><b></b><u><s></s><s></s><s></s><s></s><s></s><s></s><s></s></u></div>
-  <div id="l-acc" hidden></div>
+  <div id="l-glow" class="aglow" aria-hidden="true"><i></i><i></i><i></i><b></b><u><s></s><s></s><s></s><s></s><s></s><s></s><s></s></u></div>
+  <div id="l-acc" class="lacc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
   <div class="bar" id="l-month" style="margin-top:8px"><div class="monthnav"><button id="m-prev" aria-label="Previous month"><i class="ph ph-caret-left"></i></button><b id="m-lbl"></b><button id="m-next" aria-label="Next month"><i class="ph ph-caret-right"></i></button></div><button class="gear lbtn" id="l-find" aria-label="Search" hidden><i class="ph ph-magnifying-glass"></i></button><button class="gear lbtn" id="l-filt" aria-label="Filters" hidden><i class="ph ph-funnel-simple"></i><span class="fdot" hidden></span></button></div>
@@ -705,6 +706,8 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 </section>
 
 <section class="view" id="v-port">
+  <div id="p-glow" class="aglow" aria-hidden="true"><i></i><i></i><i></i><b></b><u><s></s><s></s><s></s><s></s><s></s><s></s><s></s></u></div>
+  <div id="p-acc" class="lacc pacc"></div>
   <div id="port-body"></div>
 </section>
 <section class="view" id="v-more">
@@ -1301,7 +1304,7 @@ function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src
       for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));if(l>.93||l<.07||sat<.18)continue;const k=sat*sat;r+=R*k;g+=G*k;b+=B*k;w+=k}
       /* a logo that is only black, white or grey has no colour of its own to give */
       if(w>N*N*.012)out='#'+[r,g,b].map(v=>Math.round(v/w*255).toString(16).padStart(2,'0')).join('')}catch(e){}glowMemo.set(src,out);res(out||base)};im.src=src})}
-function setGlow(a){const g=$('l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',c);g.classList.add('on')})}
+function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',c);g.classList.add('on')})}
 /* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
 function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
@@ -1333,7 +1336,7 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
 const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
-function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary()}
+function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary();if(location.hash==='#port')drawPort()}
 function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
@@ -1448,8 +1451,7 @@ function _renderHome(){
   else if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
   if(!hcAlt(HC)){hFirst(HC);S.drawT0=hT0.get(HC)||0}
-  {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
-    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+  heroLine($('hero-spark'),HC,nw,S.drawT0);
   const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
   if(S.headOnly)return;
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
@@ -1801,7 +1803,7 @@ function renderMore(){
 function dockX(name){const a=document.querySelector('nav a[data-v="'+(name==='port'?'home':name)+'"]');return a?a.offsetLeft:0}
 function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'}
 function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}if(!keepPill)pillTo(dockX(name))}
-function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',name==='ledger'&&!!(S.facc&&accById(S.facc)));accHaze();
+function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',(name==='ledger'&&!!(S.facc&&accById(S.facc)))||name==='port');accHaze();
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
     if(on&&!was&&!s.style.transform){s.classList.remove('rise');void s.offsetWidth;s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
   markDock(name);if(name==='home'&&lastDots!==name)dotsWake();lastDots=name;
@@ -2388,6 +2390,9 @@ function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches
   try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:90+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
 /* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
 const hT0=new Map();
+/* the line the home header draws, for any scope: net worth, all investments, or one account. The same drawing serves an investment account's own page */
+function heroLine(svg,sc,now,t0){const dn=dailyNw(sc),base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0;
+  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -2795,7 +2800,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='192';let updAt=0;
+const APP_V='193';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2901,7 +2906,7 @@ function symMark(sym,tone){const m=h('span',{class:'mk tk',style:'--c:var(--'+(t
   return m}
 let PT=null,PS={k:'value',d:-1};try{const j=JSON.parse(localStorage.getItem('mt-psort')||'null');if(j&&['value','gain','name','lots'].includes(j.k)&&(j.d===1||j.d===-1))PS=j}catch(e){}
 const PSORT={value:['Value','Largest first','Smallest first',-1],gain:['Gain','Top gainers first','Top losers first',-1],name:['Name','A to Z','Z to A',1],lots:['Lots','Most first','Fewest first',-1]};
-function openPort(id){PT=id;while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else go('port')}
+function openPort(id){PT=id;S.portT0=performance.now()+120;while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else go('port')}
 function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
   const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>{const p=keyf(x),q=keyf(y),c=typeof p==='string'?p.localeCompare(q):p-q;return (PS.d*c)||x.s.localeCompare(y.s)}),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
@@ -2909,10 +2914,15 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const bl=isBal(a),hs=a.ist==='hold';
   const bal=balances().get(a.id),val=a.invSet&&!bl?st.val:bal,pct=st.cost>0?st.gain/st.cost*100:0;
   const add=(...k)=>body.append(...k.filter(Boolean));
-  add(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:10px'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),accMark(a,'sm'),h('b',{style:'flex:1;min-width:0;font:600 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:a.name}),gearBtn(a)),
-    h('div',{class:'pbig',text:fmt(val,a.ccy)}),
-    list.length?h('div',{class:st.gain>=0?'pos':'neg',style:'font-weight:600;font-size:14px',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy)+(S.hide?'':' ('+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%)')+' on what you paid'}):null,
-    list.length?h('p',{class:'hintl',style:'margin:4px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
+  /* the page opens like the home header does for investments, but for this one account: its icon and name, what it is worth, the same three small pills, and the same line, all on the account's own colour */
+  {const hd=clear($('p-acc')),big=h('div',{class:'big'}),row=invSum().rows.find(r=>r.a.id===a.id),cost=row?row.cost:st.cost,g=row?row.g:st.gain,gp=Math.abs(cost)>1?g/cost*100:null,sh=v=>fmt(v,a.ccy,{short:true}),svg=SVG('svg',{id:'port-spark',viewBox:'0 0 320 46',preserveAspectRatio:'none'});
+    setBig(big,fmt(val,a.ccy));big.style.fontSize='';setGlow(a,'p-glow');
+    hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),gearBtn(a)),
+      h('div',{class:'la-id'},accMark(a),h('span',{class:'la-n'},h('b',{text:a.name}),h('small',{text:[a.grp||null,a.ccy].filter(Boolean).join(' · ')}))),big,
+      h('div',{class:'hchips la-flow'},h('span',{class:'hchip kept','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':(g>=0?'Gain ':'Loss ')+sh(Math.abs(g))},h('i',{class:'ph ph-trend-'+(g>=0?'up':'down')}),h('b',{text:(g>=0?'+':'−')+sh(Math.abs(g))})),gp==null||S.hide?null:h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':'Return '+gp.toFixed(1)+' percent'},h('i',{class:'ph ph-percent'}),h('b',{text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))),
+      h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
+    requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0)})}
+  add(list.length?h('p',{class:'hintl',style:'margin:10px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
     h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},bl?[h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]:[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null,
       h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add by hand'),h('button',{class:'pill',onclick:()=>{$('ps-text').value=holdOf(a.id).map(x=>[x.s,r6(x.u/lot),r6(x.c),pxOf(x.s)||''].join(' ').trim()).join('\n');$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste list'),
       h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]));
