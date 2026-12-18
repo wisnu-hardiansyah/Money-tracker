@@ -1980,7 +1980,8 @@ document.querySelector('.hero').addEventListener('click',e=>{if(e.target.closest
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
 /* the header cards move like a stack of widgets: the whole card, with its currency and gear, slides and turns away while the next one turns in beside it */
-(function(){const hero=document.querySelector('.hero');let g=null,busy=false,holdH=0;
+(function(){const hero=document.querySelector('.hero');let g=null,busy=false,holdH=0,tgt=null;
+  const unhook=()=>{if(tgt){tgt.removeEventListener('touchmove',move);tgt.removeEventListener('touchend',end);tgt.removeEventListener('touchcancel',end);tgt=null}};
   function place(dx){const p=Math.min(1,Math.abs(dx)/g.W);
     /* only position and a touch of scale change while the finger moves: both are free for the phone to draw, so the cards keep up with the thumb */
     g.ghost.style.transform='translate3d('+dx.toFixed(1)+'px,0,0) scale('+(1-.06*p).toFixed(3)+')';
@@ -1990,23 +1991,25 @@ let heroSw=0;
     if(!to)return;const r=hero.getBoundingClientRect(),gh=hero.cloneNode(true);g.W=r.width+14;
     gh.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:2;pointer-events:none;will-change:transform';hero.after(gh);g.ghost=gh;
     S.hcard=to;heroShown=null;S.drawT0=performance.now()-9000;head();place(0)}
-  hero.addEventListener('touchstart',e=>{dotsWake();g=null;if(busy||e.touches.length!==1||!S.accounts.length||e.target.closest('button'))return;g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0};
+  hero.addEventListener('touchstart',e=>{dotsWake();g=null;/* the bars and rows inside a card are buttons too, and a swipe may start on them; only the controls along the top are left alone */
+    {const bt=e.target.closest('button');if(busy||e.touches.length!==1||!S.accounts.length||(bt&&!bt.closest('#hero-alt')))return}g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0};
+    /* a card redraws its inside while it is swiped, which takes the touched element off the page; a touch keeps reporting to the element it began on, so the finger is followed there and not on the header */
+    unhook();for(const x of document.querySelectorAll('#v-home .hero~.hero'))x.remove();tgt=e.target;tgt.addEventListener('touchmove',move,{passive:false});tgt.addEventListener('touchend',end);tgt.addEventListener('touchcancel',end);
     /* press and hold: the header starts to wiggle and can be changed */
     clearTimeout(holdH);if(!S.hEdit)holdH=setTimeout(()=>{if(g&&!g.on){g=null;heroSw=Date.now();heroEdit(true)}},480)},{passive:true});
   hero.addEventListener('contextmenu',e=>e.preventDefault());
-  hero.addEventListener('touchmove',e=>{if(!g)return;let dx=e.touches[0].clientX-g.x;const dy=e.touches[0].clientY-g.y;if(Math.abs(dx)>9||Math.abs(dy)>9)clearTimeout(holdH);
+  function move(e){if(!g)return;let dx=e.touches[0].clientX-g.x;const dy=e.touches[0].clientY-g.y;if(Math.abs(dx)>9||Math.abs(dy)>9)clearTimeout(holdH);
     if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;g.x=e.touches[0].clientX;begin(dx);dx=0}
     if(e.cancelable)e.preventDefault();g.px=g.lx;g.pt=g.lt;g.lx=e.touches[0].clientX;g.lt=performance.now();
     if(!g.to){hero.style.transform='translate3d('+(dx*.2).toFixed(1)+'px,0,0)';g.dx=dx;return}
-    if(dx*g.dir>0)dx=0;g.dx=dx;place(dx)},{passive:false});
-  const end=()=>{clearTimeout(holdH);if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
+    if(dx*g.dir>0)dx=0;g.dx=dx;place(dx)}
+  function end(){unhook();clearTimeout(holdH);if(!g)return;const s0=g;g=null;if(!s0.on)return;heroSw=Date.now();
     if(!s0.to){hero.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';hero.style.transform='';setTimeout(()=>{hero.style.transition=''},320);return}
     busy=true;const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.25||(Math.abs(s0.dx)>14&&v>.3),left=yes?s0.W-Math.abs(s0.dx):Math.abs(s0.dx),ms=Math.round(Math.max(140,Math.min(260,v>.2?left/v:260))),tr='transform '+ms+'ms cubic-bezier(.2,.75,.25,1)';
     hero.style.transition=tr;s0.ghost.style.transition=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes)tick();
     setTimeout(()=>{s0.ghost.remove();hero.style.transition='';hero.style.transform='';
       if(yes){try{localStorage.setItem('mt-hcard',S.hcard)}catch(e){}}else{S.hcard=s0.from;heroShown=null;S.drawT0=performance.now()-9000;head()}
-      dotsWake();busy=false},ms+20)};
-  hero.addEventListener('touchend',end);hero.addEventListener('touchcancel',end)})();
+      dotsWake();busy=false},ms+20)}})();
 $('sum-more').addEventListener('click',()=>{closeSheet();go('insights')});
 
 /* ---------- press and hold to move accounts ---------- */
@@ -2212,7 +2215,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='111';let updAt=0;
+const APP_V='112';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
