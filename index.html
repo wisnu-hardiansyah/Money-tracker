@@ -1283,6 +1283,10 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
     d+=' C'+(b[0]+(c[0]-a[0])*t).toFixed(1)+' '+(b[1]+(c[1]-a[1])*t).toFixed(1)+' '+(c[0]-(e[0]-b[0])*t).toFixed(1)+' '+(c[1]-(e[1]-b[1])*t).toFixed(1)+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)}
   return d}
 /* one chart style everywhere: a faint grid that fades out toward the edges, a soft fill, a smooth line and a marked last point */
+/* the label at the end of the net worth line shows the change as a percentage or as money; a tap on it switches between the two, on the home header and in the summary alike */
+let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
+const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
+function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary()}
 function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
@@ -1322,7 +1326,9 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
       const canUp=p[1]-13>12,canDn=p[1]+26<H-2,up=hit(p[1]-28,p[1]-8),dn=hit(p[1]+8,p[1]+28),above=canUp&&(!canDn||up<=dn);
       const t=SVG('text',{x:tx,y:above?p[1]-13:p[1]+22,'text-anchor':anc});t.textContent=mk.label;if(mk.dim)t.style.opacity=.9;extra.append(t);
       let bb=null;try{bb=t.getBBox()}catch(e){}if(!bb||!bb.width)bb={x:x0+6,y:(above?p[1]-13:p[1]+22)-10,width:tw-12,height:13};
-      extra.insertBefore(st(SVG('rect',{x:(bb.x-5).toFixed(1),y:(bb.y-2).toFixed(1),width:(bb.width+10).toFixed(1),height:(bb.height+4).toFixed(1),rx:((bb.height+4)/2).toFixed(1)}),'fill:var(--chip,color-mix(in srgb,var(--hbg1) 86%,transparent))'),t)}}
+      extra.insertBefore(st(SVG('rect',{x:(bb.x-5).toFixed(1),y:(bb.y-2).toFixed(1),width:(bb.width+10).toFixed(1),height:(bb.height+4).toFixed(1),rx:((bb.height+4)/2).toFixed(1)}),'fill:var(--chip,color-mix(in srgb,var(--hbg1) 86%,transparent))'),t);
+      if(mk.tap){/* a finger-sized area over the label, so it can be tapped without opening what lies behind it */const hw=Math.max(48,bb.width+22),hh=40,r=SVG('rect',{x:(bb.x+bb.width/2-hw/2).toFixed(1),y:(bb.y+bb.height/2-hh/2).toFixed(1),width:hw.toFixed(1),height:hh,fill:'transparent',role:'button',tabindex:0,'aria-label':mk.say||'Switch'});
+        r.style.cssText='pointer-events:all;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none';r.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();mk.tap()});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mk.tap()}});extra.append(r)}}}
   /* on opening the app the line is drawn in from left to right, then the last point lands */
   const dur=o.dur||1500,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -1396,7 +1402,7 @@ function _renderHome(){
   $('hero-sub').textContent=sub;
   if(!S.drawT0&&last12.length>1&&$('v-home').classList.contains('on'))S.drawT0=performance.now();
   {const pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120;
-    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+    chart($('hero-spark'),few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0:S.drawT0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter((q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   const g=summary(spanDays());if(HC!=='nw'){const f=hcFlow(HC,spanDays());g.inc=f[0];g.out=f[1]}$('flow-in').textContent=fmt(g.inc,S.disp,{short:true});$('flow-out').textContent=fmt(g.out,S.disp,{short:true});document.querySelector('.hchip.in').setAttribute('aria-label','Money in, '+spanLbl());document.querySelector('.hchip.out').setAttribute('aria-label','Money out, '+spanLbl());
   if(S.headOnly)return;
   const bal=balances(),groups=new Map(),useG=S.accounts.some(a=>a.grp);
@@ -2363,7 +2369,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -2706,7 +2712,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='173';let updAt=0;
+const APP_V='174';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
