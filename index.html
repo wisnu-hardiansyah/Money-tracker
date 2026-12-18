@@ -348,20 +348,24 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #sum-top .lbl b{font-weight:600}#sum-top .lbl b.pos{color:var(--cin)}#sum-top .lbl b.neg{color:var(--cout)}
 /* the top of each summary is not a card: like the home header it sits straight on the tray, and only what follows is carded */
 .sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero{margin-bottom:0!important}.sumhero svg{margin-bottom:-10px}.sumhero .big{margin-top:10px}
+#sb,#topfade{opacity:var(--acch,1)}
 #v-ledger{position:relative;isolation:isolate}
 /* the account's own colour, as three soft lights that drift and breathe behind its header and fade into the page */
-#l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:470px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+#l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:600px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
 #l-glow.on{opacity:1}
 #l-glow i{position:absolute;border-radius:50%;will-change:transform;display:none}#l-glow.on i{display:block}
-#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-190px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 11s ease-in-out infinite alternate}
-#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 14s ease-in-out infinite alternate}
-#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 8s ease-in-out infinite alternate}
+#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 11s ease-in-out infinite alternate}
+#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 14s ease-in-out infinite alternate}
+#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 8s ease-in-out infinite alternate}
 @keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
 @keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
 @keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #l-glow{--ga:40%;--gb:34%;--gc:22%}}:root[data-theme="light"] #l-glow{--ga:40%;--gb:34%;--gc:22%}
 @media (prefers-reduced-motion:reduce){#l-glow i{animation:none}}
 #l-acc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}#l-acc[hidden]{display:none}
+#v-ledger.acc #l-chips{display:none}#v-ledger.acc .search{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .24s,margin-top .32s cubic-bezier(.2,.8,.2,1)}#v-ledger.acc.findon .search{max-height:60px;margin-top:0;margin-bottom:8px;opacity:1}
+#v-ledger.acc #l-month{margin-top:0!important}.lbtn{position:relative;width:40px;height:40px}.lbtn.on{background:var(--ink);color:var(--bg)}.lbtn .fdot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--bg)}.lbtn .fdot[hidden]{display:none}.lbtn[hidden]{display:none}
+#l-acc .la-flow{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:12px;font-size:13.5px;opacity:.86}#l-acc .la-flow b{font-weight:600;font-variant-numeric:tabular-nums}#l-acc .la-flow small{font-size:13px;opacity:.7}
 #l-acc .la-top{display:flex;align-items:center;gap:8px}#l-acc .la-id{display:flex;align-items:center;gap:14px;margin-top:18px}#l-acc .la-id .mk{zoom:1.5}
 #l-acc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}#l-acc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .la-n small{font-size:13px;opacity:.7}
 #l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
@@ -639,7 +643,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
   <div id="l-acc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
-  <div class="bar" id="l-month" style="margin-top:8px"><div class="monthnav"><button id="m-prev" aria-label="Previous month"><i class="ph ph-caret-left"></i></button><b id="m-lbl"></b><button id="m-next" aria-label="Next month"><i class="ph ph-caret-right"></i></button></div></div>
+  <div class="bar" id="l-month" style="margin-top:8px"><div class="monthnav"><button id="m-prev" aria-label="Previous month"><i class="ph ph-caret-left"></i></button><b id="m-lbl"></b><button id="m-next" aria-label="Next month"><i class="ph ph-caret-right"></i></button></div><button class="gear lbtn" id="l-find" aria-label="Search" hidden><i class="ph ph-magnifying-glass"></i></button><button class="gear lbtn" id="l-filt" aria-label="Filters" hidden><i class="ph ph-funnel-simple"></i><span class="fdot" hidden></span></button></div>
   <div id="ledger-body"></div>
 </section>
 
@@ -690,7 +694,7 @@ nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 /* the page also fades out at the top, under the clock and the battery, the same way it does at the bottom */
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-#scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(env(safe-area-inset-top)*.3),rgba(0,0,0,.3) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,transparent calc(env(safe-area-inset-top)*.3),rgba(0,0,0,.3) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
+#scroll{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
 /* no mark under the open tab: its icon is simply the brighter one */
 #pill{display:none}
 /* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
@@ -837,6 +841,11 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="txhero sumhero"><div id="sv-top"></div></div>
   <div id="sv-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">Full insights</button></div>
+</div>
+<div class="sheet" id="sh-lf" role="dialog" aria-label="Filters">
+  <div class="grab"></div><h3>Filters</h3>
+  <div class="card" id="lf-body" style="margin:0"></div>
+  <div class="acts"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" data-close>Done</button></div>
 </div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
   <div class="grab"></div><h3>Summary</h3>
@@ -1262,6 +1271,9 @@ function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src
       /* a logo that is only black, white or grey has no colour of its own to give */
       if(w>N*N*.012)out='#'+[r,g,b].map(v=>Math.round(v/w*255).toString(16).padStart(2,'0')).join('')}catch(e){}glowMemo.set(src,out);res(out||base)};im.src=src})}
 function setGlow(a){const g=$('l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;g.dataset.a=want;accGlow(a).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',c);g.classList.add('on')})}
+/* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
+function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
+$('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1442,6 +1454,12 @@ function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='mont
 function renderLedger(){
   const q=S.q.trim(),fa=S.facc&&accById(S.facc);if(S.facc&&!fa)S.facc='';
   $('m-lbl').textContent=ymLabel(S.ym);$('l-month').style.display=S.frange==='month'&&!q?'':'none';
+  /* on one account's page the controls are a single slim row: the month with its arrows, then search and filters as two small icons. Search slides open on a tap; the filters sit in one small tray, and a dot on the icon says when one is on */
+  {const V=$('v-ledger'),acc=!!fa,fOn=S.ftype!=='all'||!!S.fcat||S.fmin!=null||S.fmax!=null||S.frange!=='month';V.classList.toggle('acc',acc);$('l-find').hidden=$('l-filt').hidden=!acc;
+    if(acc){$('l-month').style.display='';const byMonth=S.frange==='month'&&!q;$('m-prev').style.visibility=$('m-next').style.visibility=byMonth?'':'hidden';if(!byMonth)$('m-lbl').textContent=q?'Search, all time':RANGES[S.frange];
+      if(q)V.classList.add('findon');$('l-find').classList.toggle('on',V.classList.contains('findon'));$('l-filt').querySelector('.fdot').hidden=!fOn;$('l-filt').setAttribute('aria-label',fOn?'Filters, some are on':'Filters')}
+    else{V.classList.remove('findon');$('m-prev').style.visibility=$('m-next').style.visibility=''}
+    if(openSheets.includes('sh-lf'))drawLF()}
   const chips=clear($('l-chips')),chip=(label,on,kind)=>h('button',{class:'chip'+(on?' on':''),onclick:()=>{tick();openFilter(kind)}},label,ico('caret-down'));
   const amt=S.fmin!=null||S.fmax!=null,any=S.ftype!=='all'||S.facc||S.fcat||amt||S.frange!=='month';
   /* the month is named once, on the wide bar with its arrows. While that bar is showing, the period chip is only a small calendar mark that opens the other periods; it carries words only when another period is chosen */
@@ -1456,14 +1474,15 @@ function renderLedger(){
   let inc=0,out=0,skipped=0;const cc=fa?fa.ccy:S.disp;
   for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const v=fa?r.v:conv(r.v,a.ccy,S.disp);if(v==null){skipped++;continue}if(v>=0)inc+=v;else out-=v}
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
-  body.append(h('div',{class:'pad',style:'margin-top:10px;padding:0 12px'},h('div',{class:'tiles htiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
+  body.append(h('div',{class:'pad',style:'margin-top:10px;padding:0 12px'},fa?null:h('div',{class:'tiles htiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
     h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
   /* one account's page opens with its own header, straight on the page like the home header: the icon and name, the balance large, settings in the corner. Search, the filters, the month and the totals follow under it */
   {const hd=clear($('l-acc'));hd.hidden=!fa;$('l-h1').hidden=!!fa;setGlow(fa||null);
     if(fa){const bal=balances().get(fa.id),other=fa.ccy!==S.disp?conv(bal,fa.ccy,S.disp):null,big=h('div',{class:'big'});setBig(big,fmt(bal,fa.ccy));big.style.fontSize='';
       hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
         h('div',{class:'la-id'},accMark(fa),h('span',{class:'la-n'},h('b',{text:fa.name}),h('small',{text:[fa.grp||null,fa.ccy].filter(Boolean).join(' · ')}))),
-        big,h('div',{class:'lbl',text:other!=null&&!S.hide?'Balance · about '+fmt(other,S.disp,{short:true}):'Balance'}))}}
+        big,h('div',{class:'lbl',text:other!=null&&!S.hide?'Balance · about '+fmt(other,S.disp,{short:true}):'Balance'}),
+        h('div',{class:'la-flow','aria-label':'In '+sh(inc)+', out '+sh(out)+', net '+sh(net)},h('span',{},'In ',h('b',{text:sh(inc)})),h('span',{},'Out ',h('b',{text:sh(out)})),h('span',{},'Net ',h('b',{text:(net<0?'−':'+')+sh(Math.abs(net))})),h('small',{text:q?'in the results':S.frange==='month'?'in '+ymLabel(S.ym):RANGES[S.frange].toLowerCase()})))}}
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
@@ -1473,6 +1492,13 @@ function renderLedger(){
       card=h('div',{class:'card'});body.append(card)}
     card.append(txRow(r))}
   if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))}
+function drawLF(){const b=clear($('lf-body')),amt=S.fmin!=null||S.fmax!=null,row=(ic,label,val,on,kind)=>h('button',{class:'row',onclick:()=>{tick();openFilter(kind)}},h('span',{class:'mk sm',style:'--c:var(--'+(on?'ink':'mute')+')'},ico(ic,on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),h('div',{class:'t2',text:val})),ico('caret-right'));
+  b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),row('tag','Category',S.fcat||'All categories',!!S.fcat,'category'),
+    row('coins','Amount',amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Any amount',amt,'amount'));
+  $('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||amt||S.frange!=='month'?'':'hidden'}
+$('l-filt').addEventListener('click',()=>{tick();drawLF();openSheet('sh-lf')});
+$('lf-clear').addEventListener('click',()=>{tick();S.ftype='all';S.fcat='';S.fmin=S.fmax=null;S.frange='month';renderLedger()});
+$('l-find').addEventListener('click',()=>{tick();const V=$('v-ledger'),on=!V.classList.contains('findon');if(!on&&S.q){S.q='';$('l-q').value=''}V.classList.toggle('findon',on);if(on)setTimeout(()=>{try{$('l-q').focus({preventScroll:true})}catch(e){}},60);else $('l-q').blur();renderLedger()});
 function openFilter(kind){const body=clear($('flt-body')),pick=(fn)=>()=>{fn();tick();closeSheet();renderLedger()};
   const opt=(label,on,fn,mk,sub)=>h('button',{class:'row',onclick:pick(fn)},mk||h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),sub?h('div',{class:'t2',text:sub}):null),mk&&on?ico('check'):null);
   const card=h('div',{class:'card',style:'margin:0'});
@@ -1740,7 +1766,7 @@ function renderMore(){
 function dockX(name){const a=document.querySelector('nav a[data-v="'+(name==='port'?'home':name)+'"]');return a?a.offsetLeft:0}
 function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'}
 function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}if(!keepPill)pillTo(dockX(name))}
-function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';
+function render(){applyTheme();const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',name==='ledger'&&!!(S.facc&&accById(S.facc)));accHaze();
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
     if(on&&!was&&!s.style.transform){s.classList.remove('rise');void s.offsetWidth;s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
   markDock(name);if(name==='home'&&lastDots!==name)dotsWake();lastDots=name;
@@ -2712,7 +2738,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='174';let updAt=0;
+const APP_V='175';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
