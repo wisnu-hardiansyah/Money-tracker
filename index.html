@@ -2273,26 +2273,32 @@ const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,span
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
 function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
   const big=h('div',{class:'big'});setBig(big,fmt(is.val,S.disp));big.style.fontSize='';const up=is.gain>=0,pc=Math.abs(is.put)>1?is.gain/is.put*100:null;
-  box.append(big,h('div',{class:'lbl'},sh(is.put)+' put in · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
+  box.append(big,h('div',{class:'lbl'},sh(is.put)+' invested · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
   const dn=dailyNw('inv'),flow=new Map(),from=dn.length>1?dn[1].d:today();
   for(const [ym,m] of S.months){if(ym<from.slice(0,7))continue;for(const r of m.rows){if(r.j||r.d<from)continue;const a=accById(r.a);if(!a||!a.inv)continue;const c=conv(r.v,a.ccy,S.disp);if(c!=null)flow.set(r.d,(flow.get(r.d)||0)+c)}}
   const N=dn.length,val=dn.map(q=>q.v),put=new Array(N);{let g=is.put;for(let i=N-1;i>=0;i--){put[i]=g;g-=flow.get(dn[i].d)||0}}
   /* the line follows the balance on record, so its last point is set to the value shown above */
   val[N-1]=is.val;
-  const svg=SVG('svg',{role:'img','aria-label':'Value against money put in. Now worth '+fmt(is.val,S.disp)+', with '+fmt(is.put,S.disp)+' put in.'});box.append(svg);
+  const svg=SVG('svg',{role:'img','aria-label':'Value against money invested. Now worth '+fmt(is.val,S.disp)+', with '+fmt(is.put,S.disp)+' invested.'});box.append(svg);
   const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=132,IN=14,pt=18,pb=16,lo=Math.min(...val,...put),hi=Math.max(...val,...put),rg=(hi-lo)||Math.max(1,Math.abs(hi));
   svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
-  const X=i=>IN+(N>1?i/(N-1):1)*(W-2*IN-6),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),P=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
-  const ex=X(N-1),ey=Y(val[N-1]),py=Y(put[N-1]);
-  svg.append(SVG('path',{d:P(val)+' '+put.map((v,i)=>[i,v]).reverse().map(([i,v])=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')+' Z',fill:up?'var(--pos)':'var(--neg)',opacity:'.16'}),
-    SVG('path',{d:P(put),fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.55'}),
-    SVG('path',{d:P(val),fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
-    SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
+  /* drawn the way the home header draws its line: the same smoothed curve through the same thinned points, a haze under it that fades downward, and a soft fade at the left edge */
+  const keep=[];for(let i=0;i<N;i++)if(N<=120||i===N-1||(N-1-i)%3===0)keep.push(i);
+  const X=i=>IN+(N>1?i/(N-1):1)*(W-2*IN-6),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),PT=a=>keep.map(i=>[X(i),Y(a[i])]),vp=PT(val),pp=PT(put),dv=smoothD(vp),dp=smoothD(pp);
+  const ex=X(N-1),ey=Y(val[N-1]),py=Y(put[N-1]),id='iv'+uid(),defs=SVG('defs',{});
+  const ag=SVG('linearGradient',{id:id+'a',x1:0,x2:0,y1:0,y2:1});ag.append(SVG('stop',{offset:0,'stop-color':'var(--hline)','stop-opacity':.3}),SVG('stop',{offset:1,'stop-color':'var(--hline)','stop-opacity':0}));
+  const gx=SVG('linearGradient',{id:id+'fx',x1:0,x2:1,y1:0,y2:0});[[0,0],[(IN+6)/W,1],[1,1]].forEach(([f,o])=>gx.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':o})));
+  const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:-10,width:W,height:H+20});mk.append(SVG('rect',{x:0,y:-10,width:W,height:H+20,fill:'url(#'+id+'fx)'}));defs.append(ag,gx,mk);
+  const g=SVG('g',{mask:'url(#'+id+'m)'});
+  g.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
+    SVG('path',{d:dp,fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.55'}),
+    SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
+  svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
   let vy=ey-10,gy=py+(py>=ey?15:-8);if(Math.abs(vy-gy)<13){if(py>=ey){vy=Math.min(vy,ey-10);gy=Math.max(gy,vy+26)}else{gy=ey-22;vy=ey+17}}
-  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-2).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};tx(vy,'Value','1');tx(gy,'Put in','.6');
+  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-2).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};tx(vy,'Value','1');tx(gy,'Invested','.6');
   const bal=balances(),rows=is.rows.slice().sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).map(o=>{const a=o.a,n=holdOf(a.id).length,g=o.g;
-    return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' paid · '+n+(n===1?' holding':' holdings'):' put in')})),
+    return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
   body.append(h('div',{class:'sumh',text:'Accounts'}),h('div',{class:'card'},rows))}
 function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sh-sum').querySelector('h3').textContent='Summary';$('sum-more').textContent='Full insights';
@@ -2614,7 +2620,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='168';let updAt=0;
+const APP_V='169';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
