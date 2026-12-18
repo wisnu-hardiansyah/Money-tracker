@@ -41,7 +41,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <body ontouchstart="">
 
 <style>
-#sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:3;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--hero) 78%,transparent),color-mix(in srgb,var(--hero) 30%,transparent) 70%,transparent)}
+/* the band behind the clock and battery. It used to be the theme's navy. It is now a neutral haze with no blue in it: a pale grey in the light, only as deep as the phone's white clock and battery need to stay readable, and a soft grey in the dark */
+#sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:3;pointer-events:none;background:linear-gradient(rgba(170,172,178,.78),rgba(186,188,193,.4) 66%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sb{background:linear-gradient(rgba(58,62,80,.8),rgba(58,62,80,.34) 68%,transparent)}}
+:root[data-theme="dark"] #sb{background:linear-gradient(rgba(58,62,80,.8),rgba(58,62,80,.34) 68%,transparent)}:root[data-theme="light"] #sb{background:linear-gradient(rgba(170,172,178,.78),rgba(186,188,193,.4) 66%,transparent)}
 @media (prefers-color-scheme:dark){#sb{display:none}}
 #amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #amb i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;will-change:transform}
@@ -1772,11 +1775,15 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
       /* typing the amount: the tray drops so the number sits just above the keys; any other field: the whole tray rides on top of the keyboard */
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
       /* any other field: the tray stays exactly where it is. The keyboard comes up over its lower part, and the tray's own contents are slid up inside it until the field, and the suggestions under it, are clear of the keys */
-      else{sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kb)}}
-    else if(sh.style.bottom||sh.style.paddingBottom){/* room made ahead of the keyboard is kept until the keyboard has had time to arrive */if(Date.now()-kbPend<1200&&sh.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom=''}}
+      else{sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
+    else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom=''}}
   if(kb>60)kbStill()}
 let kbPend=0;
-function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;sh.style.paddingBottom=(kb+24)+'px';const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-74,top=sh.getBoundingClientRect().top+34;if(r.bottom>lim)sh.scrollTop+=Math.ceil(r.bottom-lim);else if(r.top<top)sh.scrollTop-=Math.ceil(top-r.top)}
+/* how tall the phone's keyboard is taken to be: the height measured the last time it could be measured, or the usual one for this phone, with its row of suggested words */
+function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
+/* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
+function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
+  if(to!=null&&Math.abs(to-(kbRoom.to==null?-1:kbRoom.to))>2){kbRoom.to=to;try{sh.scrollTo({top:to,behavior:'smooth'})}catch(e){sh.scrollTop=to}setTimeout(()=>{kbRoom.to=null},500)}}
 /* the phone likes to push the whole page up when a keyboard opens; the page is put straight back, so nothing behind the tray, and not the tray itself, moves */
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
 function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX.row.s)||TX.type==='xfer'){b.classList.remove('on');return}
@@ -1813,16 +1820,11 @@ const kbField=t=>t&&t.id!=='kbproxy'&&t.matches&&t.matches('input:not([type=date
   document.addEventListener('touchend',e=>{const s0=g;g=null;if(!s0||!e.changedTouches.length)return;const c=e.changedTouches[0];if(Math.abs(c.clientX-s0.x)>10||Math.abs(c.clientY-s0.y)>10||Date.now()-s0.t>700)return;
     let el=e.target.closest('input,textarea');if(!el){if(e.target.closest('button,select,a,[role=button],#sug'))return;const lb=e.target.closest('label');el=lb&&lb.querySelector('input,textarea')}
     if(!kbField(el)||el===document.activeElement||!s0.sh.contains(el))return;
-    e.preventDefault();kbPend=Date.now();const sh=s0.sh,kbUp=()=>{const vv=window.visualViewport;return vv?window.innerHeight-vv.height-vv.offsetTop>60:false};
-    const go=()=>{if(go.done)return;go.done=true;kbRoom(sh,el,(kbh()||291)+44);try{el.focus({preventScroll:true})}catch(x){el.focus()}try{const n=el.value.length;el.setSelectionRange(n,n)}catch(x){}};
-    if(sh.id==='sh-tx'&&sh.classList.contains('calc'))calcShow(false,true);kbRoom(sh,el,(kbh()||291)+44);
-    /* with the keyboard already up, moving from one field to the next disturbs nothing. Coming from the pad, the keyboard is first called up by a field that sits unseen at the very top of the screen, where the phone has nothing to scroll for; the real field takes over once the keys are in place */
-    if(kbUp()){go();return}
-    const px=$('kbproxy');px.setAttribute('autocapitalize',el.getAttribute('autocapitalize')||'sentences');try{px.focus({preventScroll:true})}catch(x){px.focus()}
-    const vv=window.visualViewport,on=()=>{if(kbUp()){if(vv)vv.removeEventListener('resize',on);setTimeout(go,40)}};if(vv)vv.addEventListener('resize',on);setTimeout(()=>{if(vv)vv.removeEventListener('resize',on);go()},520)},{passive:false,capture:true})})();
+    e.preventDefault();kbPend=Date.now();const sh=s0.sh;if(sh.id==='sh-tx'&&sh.classList.contains('calc'))calcShow(false,true);kbRoom(sh,el,kbGuess());
+    try{el.focus({preventScroll:true})}catch(x){el.focus()}try{const n=el.value.length;el.setSelectionRange(n,n)}catch(x){}},{passive:false,capture:true})})();
 document.addEventListener('focusin',e=>{const t=e.target,sh=t&&t.closest&&t.closest('.sheet');if(!sh)return;
   /* room is made before the keyboard arrives, from the height it had last time, so the phone finds the field already clear of it and has no reason to move anything */
-  if(IOS&&kbField(t)){kbPend=Date.now();kbRoom(sh,t,(kbh()||291)+44)}
+  if(IOS&&kbField(t)){kbPend=Date.now();kbRoom(sh,t,kbGuess())}
   setTimeout(sugPlace,30);setTimeout(sugPlace,1300)});
 document.addEventListener('focusout',e=>{if(e.target&&e.target.closest&&e.target.closest('.sheet'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select'))){kbPend=0;sugPlace()}},60)});
 function txCatMk(){const m=catMeta($('tx-cat').value.trim()),o=$('tx-cat-mk');clear(o);o.style.display='contents';o.append(mark(m.i,m.c,true))}
@@ -2473,7 +2475,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='153';let updAt=0;
+const APP_V='154';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
