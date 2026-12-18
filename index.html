@@ -128,8 +128,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}}
 :root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}:root[data-live][data-theme="light"] .mk:not(.logo){--mkc:var(--c)}
 /* in the dark each icon takes a pale, bright tint of its own colour, the same lightness as the blue and amber icons a swipe uncovers, with no glow added */
-@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 42%,#fff);background:color-mix(in srgb,var(--mkc) 16%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 82%,transparent)!important}}
-:root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 42%,#fff);background:color-mix(in srgb,var(--mkc) 16%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 82%,transparent)!important}:root[data-live][data-theme="light"] .mk:not(.logo){text-shadow:none}
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 26%,#fff);background:color-mix(in srgb,var(--mkc) 24%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--mkc)!important;color:var(--mkc)!important}}
+:root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 26%,#fff);background:color-mix(in srgb,var(--mkc) 24%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--mkc)!important;color:var(--mkc)!important}:root[data-live][data-theme="light"] .mk:not(.logo){text-shadow:none}
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo)>i{font-size:1.12em;-webkit-text-stroke:.35px currentColor}}:root[data-live][data-theme="dark"] .mk:not(.logo)>i{font-size:1.12em;-webkit-text-stroke:.35px currentColor}
 /* in the light, the In, Out and Net tiles on Activity are the same hazy white as the transaction cards under them */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}}
 :root[data-theme="light"] .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}
@@ -2749,7 +2750,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='180';let updAt=0;
+const APP_V='181';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
