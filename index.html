@@ -247,7 +247,6 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <div id="amb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="topfade" aria-hidden="true"></div>
 <div id="edge" aria-hidden="true"><i></i></div>
-<div id="fadeT" aria-hidden="true"></div><div id="fadeB" aria-hidden="true"></div>
 <main id="scroll">
 <div id="status" role="status"></div>
 
@@ -759,13 +758,7 @@ nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 /* the page also fades out at the top, under the clock and the battery, the same way it does at the bottom */
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-/* The soft edges at the top and foot of every page used to be a mask over the whole scrolling page, which the phone had to rework for every frame of a scroll. They are now two fixed strips of the page's own background laid over the content, which cost nothing while scrolling. On an account's page the top strip stays away until the header has scrolled off, as before. */
-#fadeT,#fadeB{position:fixed;left:0;right:0;z-index:2;pointer-events:none;--fb:#ECEFE9;--ft:#FDFDFC}
-#fadeT{top:0;height:calc(env(safe-area-inset-top) + 10px);opacity:var(--acch,1);background:linear-gradient(to bottom,var(--ft) 0,var(--ft) 28%,color-mix(in srgb,var(--ft) 72%,transparent) 62%,transparent)}
-#fadeB{bottom:0;height:calc(140px + env(safe-area-inset-bottom)*.4);background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--fb) 86%,transparent) 47%,var(--fb) 76%,var(--fb) 100%)}
-:root[data-live] #fadeT,:root[data-live] #fadeB{--fb:var(--bg)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #fadeT,:root:not([data-theme="light"]) #fadeB{--fb:var(--bg);--ft:#2B2F41}}
-:root[data-theme="dark"] #fadeT,:root[data-theme="dark"] #fadeB{--fb:var(--bg);--ft:#2B2F41}:root[data-theme="light"] #fadeT,:root[data-theme="light"] #fadeB{--fb:var(--bg);--ft:#FDFDFC}
+#scroll{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
 /* no mark under the open tab: its icon is simply the brighter one */
 #pill{display:none}
 /* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
@@ -2973,7 +2966,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='214';let updAt=0;
+const APP_V='215';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
