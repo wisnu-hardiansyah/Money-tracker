@@ -1319,6 +1319,23 @@ function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
 /* the Activity tab always opens the whole list. An account's page is reached from the account itself, so the tab never lands on whichever account was looked at last */
 document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if(!S.facc)return;S.facc='';if(location.hash==='#ledger'){$('scroll').scrollTop=0;render()}});
+/* ---------- opening an account: its icon travels from the row on Home up to its place in the page's header, the account's colour opens out from behind it, and the rest of the page comes up a beat later. Going back plays it the other way: the icon returns to its row ---------- */
+function accFly(from,id,dir,r0){if(!from||matchMedia('(prefers-reduced-motion:reduce)').matches||!from.animate)return;
+  r0=r0||from.getBoundingClientRect();if(!r0.width||r0.bottom<0||r0.top>innerHeight)return;
+  const ghost=from.cloneNode(true),k0=r0.width/(from.offsetWidth||r0.width);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;transform:scale('+k0+')';document.body.append(ghost);
+  /* the header icon is drawn enlarged, so its place is read from the box around it, which every browser measures the same way */
+  const dest=()=>{if(dir>0){const b=document.querySelector('.view.on .la-id');if(!b)return null;const r=b.getBoundingClientRect();return {el:b.querySelector('.mk'),left:r.left,top:r.top,size:r.height}}
+    const m=document.querySelector('#v-home.on #home-body [data-acc="'+id+'"] .mk');if(!m)return null;const r=m.getBoundingClientRect();return {el:m,left:r.left,top:r.top,size:r.width}};
+  let tries=0;(function wait(){const d=dest();if(!d||!d.size){if(++tries<14){requestAnimationFrame(wait);return}ghost.remove();return}
+    if(d.top+d.size<0||d.top>innerHeight){ghost.remove();return}
+    const E='cubic-bezier(.2,.8,.2,1)',view=document.querySelector('.view.on');d.el.style.visibility='hidden';
+    const an=ghost.animate([{transform:'translate3d(0,0,0) scale('+k0+')'},{transform:'translate3d('+(d.left-r0.left)+'px,'+(d.top-r0.top)+'px,0) scale('+(d.size/r0.width*k0)+')'}],{duration:340,easing:E,fill:'forwards'});
+    an.onfinish=an.oncancel=()=>{d.el.style.visibility='';ghost.remove()};
+    if(dir>0){/* the colour opens out from the icon */const g=view.querySelector('.aglow');if(g){const gr=g.getBoundingClientRect(),cx=(d.left+d.size/2-gr.left).toFixed(0)+'px '+(d.top+d.size/2-gr.top).toFixed(0)+'px';g.animate([{clipPath:'circle(30px at '+cx+')',opacity:.2},{opacity:1,offset:.5},{clipPath:'circle(760px at '+cx+')',opacity:1}],{duration:620,easing:'cubic-bezier(.3,.7,.3,1)'})}
+      const head=d.el.closest('.lacc'),rest=[...head.children].filter(c=>!c.contains(d.el)).concat([...d.el.parentNode.children].filter(c=>c!==d.el));let nx=head.nextElementSibling;while(nx){rest.push(nx);nx=nx.nextElementSibling}
+      rest.forEach((c,i)=>c.animate([{opacity:0,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'none'}],{duration:320,delay:90+Math.min(i,6)*24,easing:E,fill:'backwards'}))}
+    else for(const c of [...view.children])c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})})()}
+function accBack(){const b=document.querySelector('.view.on .la-id'),mk=b&&b.querySelector('.mk'),id=location.hash==='#port'?PT:S.facc;if(!mk){go('home');return}const r=b.getBoundingClientRect();go('home');accFly(mk,id,-1,{left:r.left,top:r.top,width:r.height,height:r.height,bottom:r.top+r.height})}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1474,7 +1491,7 @@ function _renderHome(){
     const hid=S.ghide.has(gname),dots='•••••';
     body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('span',{class:'sub num',style:'padding:12px 0 12px 18px;margin:-12px 10px -12px 0;font-size:13px;color:var(--mute)'},fmt(tot,one?list[0].ccy:S.disp))));
     if(S.gcol.has(gname))continue;
-    body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
+    body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}const mk=document.querySelector('#home-body [data-acc="'+a.id+'"] .mk');if(a.inv){tick();openPort(a.id)}else goAccount(a.id);accFly(mk,a.id,1)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
       h('span',{class:'amt'+(!hid&&bal.get(a.id)<0?' neg':''),text:hid?dots:fmt(bal.get(a.id),a.ccy)})))))}
   const recent=[];for(const ym of [...S.months.keys()].sort().reverse()){for(const r of S.months.get(ym).rows)recent.push(r);if(recent.length>=40)break}
@@ -1525,7 +1542,7 @@ function renderLedger(){
   /* one account's page opens with its own header, straight on the page like the home header: the icon and name, the balance large, settings in the corner. Search, the filters, the month and the totals follow under it */
   {const hd=clear($('l-acc'));hd.hidden=!fa;$('l-h1').hidden=!!fa;setGlow(fa||null);
     if(fa){const bal=balances().get(fa.id),other=fa.ccy!==S.disp?conv(bal,fa.ccy,S.disp):null,big=h('div',{class:'big'});setBig(big,fmt(bal,fa.ccy));big.style.fontSize='';
-      hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
+      hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();accBack()}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
         h('div',{class:'la-id'},accMark(fa),h('span',{class:'la-n'},h('b',{text:fa.name}),h('small',{text:[fa.grp||null,fa.ccy].filter(Boolean).join(' · ')}))),
         big,
         h('div',{class:'hchips la-flow'},h('span',{class:'hchip in','aria-label':'Money in '+sh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:sh(inc)})),h('span',{class:'hchip out','aria-label':'Money out '+sh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:sh(out)}))))}}
@@ -2846,7 +2863,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='204';let updAt=0;
+const APP_V='205';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2965,7 +2982,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   {const hd=clear($('p-acc')),big=h('div',{class:'big'}),row=invSum().rows.find(r=>r.a.id===a.id),cost=row?row.cost:st.cost,g=row?row.g:st.gain,gp=Math.abs(cost)>1?g/cost*100:null,sh=v=>fmt(v,a.ccy,{short:true}),svg=SVG('svg',{id:'port-spark',viewBox:'0 0 320 46',preserveAspectRatio:'none'});
     setBig(big,fmt(val,a.ccy));big.style.fontSize='';setGlow(a,'p-glow');
     /* gathered first and the empty places dropped, since a bare append would write the word null onto the page */
-    hd.append(...[h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),gearBtn(a)),
+    hd.append(...[h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();accBack()}},ico('caret-left')),h('span',{style:'flex:1'}),gearBtn(a)),
       h('div',{class:'la-id'},accMark(a),h('span',{class:'la-n'},h('b',{text:a.name}),h('small',{text:[a.grp||null,a.ccy].filter(Boolean).join(' · ')}))),big,
       !list.length&&!hs?h('div',{class:'lbl',text:(d=>d?'Last updated '+new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===yr?undefined:'numeric'}):'Not updated yet')(fundStat(a.id).last)}):null,
       h('div',{class:'hchips la-flow'},h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':(g>=0?'Gain ':'Loss ')+sh(Math.abs(g))},h('i',{class:'ph ph-trend-'+(g>=0?'up':'down')}),h('b',{text:(g>=0?'+':'−')+sh(Math.abs(g))})),gp==null||S.hide?null:h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':'Return '+gp.toFixed(1)+' percent'},h('i',{class:'ph ph-percent'}),h('b',{text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))),
