@@ -1408,7 +1408,7 @@ function _renderHome(){
       h('button',{class:'row',onclick:()=>openAcc(null)},mark('bank','indigo'),h('span',{class:'tx'},h('div',{class:'t1',text:'Add an account by hand'}),h('div',{class:'t2',text:'Name, currency and opening balance'})),ico('caret-right'))));
     return}
   if(S.ready&&!hcards().includes(S.hcard))S.hcard=hcards()[0];const HC=S.hcard||'nw';$('hero-name').textContent=hcName(HC);hcDots();
-  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC))heroAlt(HC);else clear($('hero-alt'));heroArrows();
+  document.querySelector('#v-home .hero').classList.toggle('alt',hcAlt(HC));if(hcAlt(HC)){heroAlt(HC);/* the bars rise when their view comes onto the header, not each time it is redrawn */if(altSeen!==HC&&$('v-home').classList.contains('on')){altSeen=HC;barsIn([...document.querySelectorAll('#hero-alt .sbars .col')],true);barsIn([...document.querySelectorAll('#hero-alt .catbar i,#hero-alt .budbar i')],false)}}else{clear($('hero-alt'));altSeen=''}heroArrows();
   const nw=hcVal(HC);countTo($('hero-big'),nw,S.disp);
   /* hidden amounts keep the tap area of the full number, so the same spot brings them back */
   {const hb=$('hero-big');if(S.hide)hb.style.minWidth=Math.max(200,S.bigW||0)+'px';else{hb.style.minWidth='';setTimeout(()=>{if(!S.hide&&hb.offsetWidth)S.bigW=hb.offsetWidth},700)}}
@@ -2353,6 +2353,17 @@ function summary(days){const end=today(),start=dayAgo(days),prev=dayAgo(days*2),
   return o}
 const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
+/* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
+/* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
+function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
+  try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:620,delay:90+i*(up?32:55),easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
+let altSeen='';addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')altSeen=''});
+function chartIn(svg,W,H,t0,dur){dur=dur||700;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const id='ci'+uid(),lines=SVG('g',{}),late=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
+  for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'||t==='text'?late:lines).append(c)}
+  lines.setAttribute('clip-path','url(#'+id+')');late.style.opacity=0;late.style.transition='opacity .4s';svg.append(defs,lines,late);
+  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;rc.setAttribute('width',(W*e).toFixed(1));
+    if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');late.style.opacity=1}})()}
 function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
   const big=h('div',{class:'big'});setBig(big,fmt(is.val,S.disp));big.style.fontSize='';const up=is.gain>=0,pc=Math.abs(is.put)>1?is.gain/is.put*100:null;
   box.append(big,h('div',{class:'lbl'},sh(is.put)+' invested · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
@@ -2380,7 +2391,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
   let vy=ey-10,gy=py+(py>=ey?15:-8);if(Math.abs(vy-gy)<13){if(py>=ey){vy=Math.min(vy,ey-10);gy=Math.max(gy,vy+26)}else{gy=ey-22;vy=ey+17}}
-  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-2).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};tx(vy,'Value','1');tx(gy,'Invested','.6');
+  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-2).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0);
   const bal=balances(),rows=is.rows.slice().sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).map(o=>{const a=o.a,n=holdOf(a.id).length,g=o.g;
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
@@ -2448,6 +2459,8 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
     SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
     const t=SVG('text',{x:Math.min(W-IN,ex+2).toFixed(1),y:Math.max(11,ey-11).toFixed(1),'text-anchor':ex>W*.7?'end':'start'});t.textContent='Today';svg.append(t)}
+  chartIn(svg,W,H,S.trayT0);
+  if(S.trayT0&&performance.now()-S.trayT0<400)requestAnimationFrame(()=>barsIn([...document.querySelectorAll('#sp-body .catbar i,#sp-body .budbar i')],false));
   const body=clear($('sp-body')),cats=[...a.cats].sort((x,y)=>y[1]-x[1]),see=(n)=>{closeSheet();S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=ym;S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')};
   /* a budget set on a parent category covers everything under it, so budgets get their own short list first */
   const bl=Object.keys(S.budget).map(k=>({k,lim:budLimit(k),sp:budSpent(k,a.cats)})).filter(b=>b.lim!=null).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
@@ -2484,7 +2497,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
     let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);lab(pp[12][0]+6,gy,String(yr-1),'.6')}
   if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
-  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');
+  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0);
   /* the list underneath */
   const body=clear($('sv-body')),say=(ic,col,parts,fn)=>h(fn?'button':'div',Object.assign({class:'say'+(fn?' tap':'')},fn?{onclick:()=>{tick();fn()}}:{}),mark(ic,col,true),h('p',{},parts)),B=t=>h('b',{text:t});
   const seeMonth=k=>{closeSheet();S.fcat='';S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')},seeCat=(k,n)=>{closeSheet();S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')};
@@ -2502,9 +2515,9 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
       if(top&&top.d>=Math.max(1,worst.g.out*.05)){const m=catMeta(top.n);items.push(say(m.i,m.c,['What tipped it: ',B(top.n.split('►').pop().trim()),', '+sh(top.v)+' that month against a usual '+sh(top.usual)+'.'],()=>seeCat(worst.k,top.n)))}}}
   else items.push(say('hourglass','slate',['Best and worst months appear once two months of '+yr+' have entries.']));
   body.append(h('div',{class:'sumh',text:'This year'}),h('div',{class:'card'},items))}
-function openSave(){drawSave();openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
+function openSave(){S.trayT0=performance.now()+200;drawSave();openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
 $('sv-more').addEventListener('click',()=>{tick();closeSheet();go('insights')});
-function openSpend(){drawSpend();openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
+function openSpend(){S.trayT0=performance.now()+200;drawSpend();openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
 $('sp-more').addEventListener('click',()=>{tick();closeSheet();go('insights')});
 function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
 document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
@@ -2750,7 +2763,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='181';let updAt=0;
+const APP_V='183';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
