@@ -208,6 +208,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hchip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px}
 .hchip.in i{background:var(--hinb);color:var(--hin)}
 .hchip.out i{background:var(--houtb);color:var(--hout)}
+/* the two pills that hold them are the same washed white as the account cards below */
+.hchip{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 4px 12px rgba(20,25,50,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hchip{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 4px 12px rgba(0,0,0,.10)}}
+:root[data-theme="dark"] .hchip{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 4px 12px rgba(0,0,0,.10)}
+:root[data-theme="light"] .hchip{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 4px 12px rgba(20,25,50,.05)}
+/* in the light, every small panel inside a header card takes the same hazy white: the three figures on the investment card, and the track behind a spending bar */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .invtot>div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 4px 12px rgba(20,25,50,.05)}:root:not([data-theme="dark"]) .txhero .types{background:color-mix(in srgb,var(--card) 55%,transparent)}}
+:root[data-theme="light"] .invtot>div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 4px 12px rgba(20,25,50,.05)}
 /* money in is green and money out is coral, drawn the way the swipe icons are: a bare arrow in the colour, on a faint wash of it inside a thin ring. Paler in the dark, deeper in the light */
 .hchips{--cin:#1E8A55;--cout:#D9604F}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hchips{--cin:#8FE3B4;--cout:#FFA99C}}:root[data-theme="dark"] .hchips{--cin:#8FE3B4;--cout:#FFA99C}:root[data-theme="light"] .hchips{--cin:#1E8A55;--cout:#D9604F}
 .hchip.in i,.hchip.out i{background:color-mix(in srgb,var(--k) 18%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--k) 75%,transparent)!important;color:var(--k)!important}.hchip.in i{--k:var(--cin)}.hchip.out i{--k:var(--cout)}
@@ -328,7 +336,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #v-home .hero::before,#v-home .hero::after{display:none}#v-home .hero .hsp{margin-left:-16px;margin-right:-16px}
 /* header cards that are not a number with a line: the usual parts step aside for the card's own content */
 #hero-alt{display:none}.hero.alt #hero-alt{display:block}.hero.alt #hero-big,.hero.alt #hero-sub,.hero.alt>.hchips,.hero.alt>.hsp{display:none}
-#hero-alt .big{margin-top:6px}#hero-alt .hrow{display:block;padding:18px 0 0}#hero-alt .hrow .top2{display:flex;justify-content:space-between;gap:10px;font-size:14px}#hero-alt .hrow .top2 b{font:600 14px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+#hero-alt .big{margin-top:6px}#hero-alt .hrow{display:block;padding:14px 0 0}#hero-alt .hrow .top2{display:flex;justify-content:space-between;gap:10px;font-size:14px}#hero-alt .hrow .top2 b{font:600 14px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 #hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}/* the spending bars begin where the account icons begin and end where the account amounts end */
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 /* the row of buttons opens and closes by easing its own height, so the accounts under it glide down and back up; the buttons rise in a moment after */
@@ -2432,7 +2440,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='146';let updAt=0;
+const APP_V='147';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
