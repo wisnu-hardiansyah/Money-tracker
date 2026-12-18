@@ -142,6 +142,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 /* the spending bar is laid over the foot of the coral one and is not see-through where they meet, so no coral shows inside it */
 :root[data-live] .sbars .out{-webkit-backdrop-filter:none}
+/* its legend is drawn to match: white words, and swatches with the columns' own fills and outlines */
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) #hero-alt .legend{color:#fff;opacity:1}:root[data-live]:not([data-theme="light"]) #hero-alt .legend i{width:11px;height:11px}:root[data-live]:not([data-theme="light"]) #hero-alt .legend .lg-in{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .legend .lg-out{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1.3px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .legend .lg-ov{background:rgba(255,150,138,.7)!important;box-shadow:inset 0 0 0 1.3px #fff!important}}
+:root[data-live][data-theme="dark"] #hero-alt .legend{color:#fff;opacity:1}:root[data-live][data-theme="dark"] #hero-alt .legend i{width:11px;height:11px}:root[data-live][data-theme="dark"] #hero-alt .legend .lg-in{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .legend .lg-out{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1.3px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .legend .lg-ov{background:rgba(255,150,138,.7)!important;box-shadow:inset 0 0 0 1.3px #fff!important}
 /* in the dark the saving columns on the home header are drawn stronger: fuller white fills, full white outlines, and the chosen month close to solid */
 @media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .out{background:rgba(255,255,255,.34)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .out{background:rgba(255,255,255,.86)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .inc{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.8)!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .inc{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button:not(.on) .over{background:rgba(255,150,138,.5)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live]:not([data-theme="light"]) #hero-alt .sbars .on .over{background:rgba(255,150,138,.85)!important;box-shadow:inset 0 0 0 1.6px #fff!important}}
 :root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .out{background:rgba(255,255,255,.34)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .out{background:rgba(255,255,255,.86)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .inc{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.8)!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .inc{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1.6px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars button:not(.on) .over{background:rgba(255,150,138,.5)!important;box-shadow:inset 0 0 0 1.4px #fff!important}:root[data-live][data-theme="dark"] #hero-alt .sbars .on .over{background:rgba(255,150,138,.85)!important;box-shadow:inset 0 0 0 1.6px #fff!important}
@@ -358,9 +361,12 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:600px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 44%,transparent);mask-image:linear-gradient(#000 44%,transparent)}
 #l-glow.on{opacity:1}
 #l-glow i{position:absolute;border-radius:50%;will-change:transform;display:none}#l-glow.on i{display:block}
-#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 11s ease-in-out infinite alternate}
-#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 14s ease-in-out infinite alternate}
-#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 8s ease-in-out infinite alternate}
+#l-glow i:nth-child(1){width:120vw;height:120vw;max-width:680px;max-height:680px;left:-45%;top:-120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) var(--ga,58%),transparent),transparent);animation:lg1 8s ease-in-out infinite alternate}
+#l-glow i:nth-child(2){width:105vw;height:105vw;max-width:600px;max-height:600px;right:-45%;top:-40px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 72%,#fff) var(--gb,44%),transparent),transparent);animation:lg2 10s ease-in-out infinite alternate}
+#l-glow i:nth-child(3){width:80vw;height:80vw;max-width:460px;max-height:460px;left:12%;top:110px;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in oklab,var(--g) 80%,#3050ff) var(--gc,30%),transparent),transparent);animation:lg3 6s ease-in-out infinite alternate}
+/* and a stronger band of the same colour along the top edge of the screen, in the manner of the glow at the foot of the app, breathing slowly */
+#l-glow b{position:absolute;left:0;right:0;top:0;height:170px;display:none;background:linear-gradient(90deg,color-mix(in oklab,var(--g) 86%,#fff),var(--g) 30%,color-mix(in oklab,var(--g) 80%,#fff) 62%,var(--g));-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,.5) 18%,rgba(0,0,0,.14) 52%,transparent);animation:lgb 4s ease-in-out infinite alternate}#l-glow.on b{display:block}
+@keyframes lgb{from{opacity:.62}to{opacity:1}}@media (prefers-reduced-motion:reduce){#l-glow b{animation:none}}
 @keyframes lg1{from{transform:translate(0,0) scale(1)}to{transform:translate(16%,9%) scale(1.14)}}
 @keyframes lg2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-18%,12%) scale(.94)}}
 @keyframes lg3{from{transform:translate(-8%,0) scale(.86);opacity:.55}to{transform:translate(10%,-6%) scale(1.16);opacity:1}}
@@ -647,7 +653,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 </style>
 <section class="view" id="v-ledger">
   <h1 class="h1" id="l-h1">Activity</h1>
-  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="l-glow" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
   <div id="l-acc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
@@ -2770,7 +2776,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='187';let updAt=0;
+const APP_V='189';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
