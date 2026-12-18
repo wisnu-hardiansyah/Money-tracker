@@ -1495,7 +1495,7 @@ function renderLedger(){
       hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
         h('div',{class:'la-id'},accMark(fa),h('span',{class:'la-n'},h('b',{text:fa.name}),h('small',{text:[fa.grp||null,fa.ccy].filter(Boolean).join(' · ')}))),
         big,
-        h('div',{class:'hchips la-flow'},h('span',{class:'hchip in','aria-label':'Money in '+sh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:sh(inc)})),h('span',{class:'hchip out','aria-label':'Money out '+sh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:sh(out)})),h('span',{class:'hchip kept','aria-label':'Net '+(net<0?'minus ':'plus ')+sh(Math.abs(net))},h('i',{class:'ph ph-equals'}),h('b',{text:(net<0?'−':'+')+sh(Math.abs(net))}))))}}
+        h('div',{class:'hchips la-flow'},h('span',{class:'hchip in','aria-label':'Money in '+sh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:sh(inc)})),h('span',{class:'hchip out','aria-label':'Money out '+sh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:sh(out)}))))}}
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
@@ -2770,7 +2770,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='186';let updAt=0;
+const APP_V='187';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
