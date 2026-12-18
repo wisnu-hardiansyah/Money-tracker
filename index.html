@@ -171,6 +171,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .htiles span{color:var(--hero-ink);opacity:.66}.htiles b{color:var(--hero-ink)}.htiles b.pos{color:var(--hin)}.htiles b.neg{color:var(--hout)}
 .tiles b{display:block;font:600 15px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sumhero{padding-bottom:0;margin-top:10px}.sumhero .big{font:700 31px/38px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:14px;white-space:nowrap}
+.sumhero .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}
 .sumhero .lbl{font-size:13px;opacity:.8;margin-top:1px}.sumhero .hchips{margin-top:11px;flex-wrap:wrap}.sumhero .hchip.kept i{background:rgba(var(--hov),.16);color:var(--hero-ink)}
 .sumhero svg{display:block;width:calc(100% + 28px);height:112px;margin:6px -14px 0;opacity:.95}.sumhero svg text{font:600 11.5px var(--fb);fill:var(--hline);font-variant-numeric:tabular-nums}
 #sum-top{animation:rise .34s cubic-bezier(.2,.8,.2,1)}
@@ -220,7 +221,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #greet b{display:block;font:700 26px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #greet b .add{font:600 17px/1.5 var(--fd);opacity:.55}
 #v-home .hero{margin-top:0}
-.hero.ihero{margin:0 12px 6px;cursor:default}
+.hero.ihero{margin:0 12px 6px;cursor:default}.sheet .hero.ihero{margin:0 0 6px}.sheet .saycard{margin:12px 0 0}
 /* a faint handle at the middle of the right edge of each section's main card: it says the section can be moved, and touching it starts the move at once */
 .igrip,#insights-body .card>.igrip{position:absolute;right:0;top:50%;z-index:3;width:22px;height:54px;margin-top:-27px;display:grid;place-items:center;touch-action:none;color:var(--hero-ink);opacity:.3}
 .igrip i{display:block;width:3px;height:23px;background:radial-gradient(circle,currentColor 1.4px,transparent 1.7px) center top/3px 8px repeat-y}
@@ -236,6 +237,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.itile .in{animation:none}}
 .ihero .bars{margin-top:16px}.ihero .bars .b{background:rgba(var(--hov),.2)}.ihero .bars .on .b{background:var(--hline)}.ihero .bars .inc{background:var(--hin)}.ihero .bars small{color:var(--hero-ink);opacity:.66}.ihero .bars .on small{opacity:1;font-weight:600}
 .ihero .legend{color:var(--hero-ink);opacity:.8}
+.ihero .invtot{margin-top:14px}.ihero .invtot div{background:rgba(var(--hov),.09)}.ihero .invtot span{color:var(--hero-ink);opacity:.66}.ihero .invtot b{color:var(--hero-ink)}.ihero .invtot b.pos{color:var(--hin)}.ihero .invtot b.neg{color:var(--hout)}
+.ihero .irows{margin:14px -18px -18px;border-top:1px solid rgba(var(--hov),.12)}.ihero .irows .row{padding:12px 18px;color:var(--hero-ink)}.ihero .irows .row+.row{border-top:1px solid rgba(var(--hov),.12)}
+.ihero .irows .t1,.ihero .irows .amt{color:var(--hero-ink)}.ihero .irows .t2{color:var(--hero-ink);opacity:.66}.ihero .irows .t2.pos{color:var(--hin);opacity:1}.ihero .irows .t2.neg{color:var(--hout);opacity:1}
 .sbars{display:flex;align-items:stretch;gap:5px;height:150px;margin-top:16px}
 .sbars button{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .sbars.wide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;margin:16px -18px 0;padding:0 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 14px),transparent)}
@@ -1204,9 +1208,12 @@ function invParts(inSheet){
       rows.push(h('button',{class:'row',onclick:()=>{tick();if(inSheet)closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(cost,a.ccy,{short:true})+' '+how+(hs.length?' · '+hs.length+(hs.length===1?' holding':' holdings'):'')})),
         h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/cost*100).toFixed(1)+'%':'')}))))}
     const gain=val-put,pc=Math.abs(put)>1?gain/put*100:0;
-    body.append(h('div',{class:'card in'},h('div',{class:'readout',style:'flex-direction:column;align-items:flex-start;gap:0'},h('b',{class:gain>=0?'pos':'neg',style:'white-space:nowrap',text:(gain>=0?'+':'−')+fmt(Math.abs(gain),S.disp)}),h('span',{text:(gain>=0?'up ':'down ')+Math.abs(pc).toFixed(1)+'% on what you put in'})),
-      h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(put)})),h('div',{},h('span',{text:'Worth now'}),h('b',{text:sh(val)})),h('div',{},h('span',{text:'Share of net worth'}),h('b',{text:netWorth()>0?Math.round(val/netWorth()*100)+'%':'–'})))),
-      h('div',{class:'card',style:'margin-top:10px'},rows));
+    /* one card in the header's form: what it is all worth, how that compares with what went in, then each account */
+    {const big=h('div',{class:'big'}),vt=fmt(val,S.disp),nt=fmt(netWorth(),S.disp);setBig(big,vt,vt.length>nt.length?vt:nt);
+      body.append(h('div',{class:'hero ihero'},h('div',{class:'top'},h('span',{class:'lbl',text:'Investments'})),big,
+        h('div',{class:'lbl',text:(gain>=0?'Up ':'Down ')+sh(Math.abs(gain))+(Math.abs(put)>1?', '+Math.abs(pc).toFixed(1)+'%,':'')+' on the '+sh(put)+' you put in'}),
+        h('div',{class:'invtot'},h('div',{},h('span',{text:'Put in'}),h('b',{text:sh(put)})),h('div',{},h('span',{text:gain>=0?'Gain':'Loss'}),h('b',{class:gain>=0?'pos':'neg',text:(gain>=0?'+':'−')+sh(Math.abs(gain))})),h('div',{},h('span',{text:'Of net worth'}),h('b',{text:netWorth()>0?Math.round(val/netWorth()*100)+'%':'–'}))),
+        h('div',{class:'irows'},rows)))}
     const it=[],hl=S.hold.filter(x=>pxOf(x.s)!=null&&x.c>0).map(x=>[x.s,(pxOf(x.s)/x.c-1)*100,hVal(x)-x.u*x.c,accById(x.a)]).filter(x=>x[3]);
     if(hl.length>1){hl.sort((a,b)=>b[1]-a[1]);const b=hl[0],w=hl[hl.length-1];
       if(b[1]>0)it.push(['trend-up','pine',['Best holding: ',h('b',{text:b[0]}),', up '+b[1].toFixed(1)+'% on what you paid.']]);
@@ -1273,7 +1280,6 @@ function renderInsights(){
 
   /* 3. investments */
   body=sect('inv');
-  body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('p',{class:'insq',text:'Are they actually working?'}));
   body.append(...invParts(false));
 
   /* the long view: net worth by month, as far back as the data goes */
@@ -1885,7 +1891,8 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
   const box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
   const dnS=dailyNw(SC),chg=SC==='inv'?nw-dnS[dnS.mi].v:o.nw;
-  box.append(h('div',{class:'big',text:fmt(chg,S.disp,{plus:true})}),h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':'last '+per)}));
+  const bigS=h('div',{class:'big'});setBig(bigS,fmt(chg,S.disp,{plus:true}));bigS.style.fontSize='';
+  box.append(bigS,h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':'last '+per)}));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayAgo(i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(sumSvg);
   const kept=o.inc-o.out,chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
@@ -2145,7 +2152,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='109';let updAt=0;
+const APP_V='110';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
