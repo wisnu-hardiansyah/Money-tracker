@@ -263,7 +263,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* header cards that are not a number with a line: the usual parts step aside for the card's own content */
 #hero-alt{display:none}.hero.alt #hero-alt{display:block}.hero.alt #hero-big,.hero.alt #hero-sub,.hero.alt>.hchips,.hero.alt>.hsp{display:none}
 #hero-alt .big{margin-top:6px}#hero-alt .hrow{display:block;padding:18px 0 0}#hero-alt .hrow .top2{display:flex;justify-content:space-between;gap:10px;font-size:14px}#hero-alt .hrow .top2 b{font:600 14px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
-#hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px}
+#hero-alt .hrow .top2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hero-alt .catbar{background:rgba(var(--hov),.13);margin-top:6px}#hero-alt .hrows{margin-top:12px;padding:0 10px}/* the spending bars begin where the account icons begin and end where the account amounts end */
 /* arranging the header, the way widgets are arranged: it wiggles, and a row under it removes this card, adds another, or finishes */
 #hero-edit{display:none;justify-content:center;gap:8px;margin:10px 0 2px}#v-home.hedit #hero-edit{display:flex}#hero-edit{gap:6px}#hero-edit .addc{margin:0;padding-left:11px;padding-right:13px}#hero-edit .addc.ic{width:38px;padding:0;justify-content:center}#hero-edit .addc[disabled]{opacity:.35}
 #v-home.hedit .hero{cursor:default}
@@ -2294,7 +2294,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='122';let updAt=0;
+const APP_V='123';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
