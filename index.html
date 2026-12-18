@@ -193,7 +193,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swb:active{transform:scale(.94)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}}
 :root[data-theme="dark"] .swb{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 34%,color-mix(in srgb,var(--card) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
-.sayh{font-size:14px;letter-spacing:.01em;padding:15px 18px 0;color:var(--hero-ink);opacity:.8}.sayh+.say{border-top:0}
+.sayh{font-size:12.5px;letter-spacing:.02em;padding:18px 18px 2px;color:var(--hero-ink);opacity:.72}.sayh+.say{border-top:0}
+.saycard .say{padding:14px 30px 14px 18px}.saycard .say p{font-size:14px;line-height:1.45}.saycard{padding-bottom:8px}
+/* one gap between every card on Insights */
+#insights-body .isec+.isec{margin-top:12px}
+#insights-body .isec>.card,#insights-body .isec>.hero{margin-top:12px!important;margin-bottom:0!important}
+#insights-body .isec>:first-child,#insights-body .isec>.insq+.card,#insights-body .isec>.insq+.hero{margin-top:0!important}
+#insights-body .isec>.sec{margin-top:16px}#insights-body .isec>.sec:first-child{margin-top:6px!important}
+#insights-body .isec>.note{margin-top:12px}
 .insq{font-size:13.5px;color:var(--mute);margin:-4px 16px 8px}
 .budrow{display:block;width:100%;text-align:left;padding:12px 14px}.budrow+.budrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .budrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budrow .t1{font-weight:600}.budrow .amt{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -217,7 +224,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* a faint handle at the middle of the right edge of each section's main card: it says the section can be moved, and touching it starts the move at once */
 .igrip,#insights-body .card>.igrip{position:absolute;right:0;top:50%;z-index:3;width:22px;height:54px;margin-top:-27px;display:grid;place-items:center;touch-action:none;color:var(--hero-ink);opacity:.3}
 .igrip i{display:block;width:3px;height:23px;background:radial-gradient(circle,currentColor 1.4px,transparent 1.7px) center top/3px 8px repeat-y}
-.isec{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.isec+.isec{margin-top:14px}.isec>.hero.ihero[style]{margin-top:0!important}
+.isec{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #ins-arr{display:flex;flex-direction:column;gap:10px;margin:0 12px}
 .itile{position:relative;border-radius:22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .itile .in{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:22px;color:var(--hero-ink);background:linear-gradient(180deg,rgba(255,255,255,var(--sheen)),rgba(255,255,255,var(--lift)) 46%),radial-gradient(120% 90% at 85% 0%,var(--hbg2),var(--hbg1) 62%);box-shadow:0 8px 22px rgba(10,30,25,.1),var(--hedge);animation:tilewig .27s ease-in-out infinite alternate;transition:box-shadow .2s}
@@ -1188,7 +1195,7 @@ function nwHero(){/* the twin of the home header: the same card, built from the 
   return el}finally{S.span=home}}
 /* what the investments are worth against what went in: the same cards on Insights and in the Investments tray */
 function invParts(inSheet){
-  const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
+  const inv=invAccs(),body={append:(...x)=>out.push(...x)},out=[],sh=v=>fmt(v,S.disp,{short:true}),says=(items)=>items.length?h('div',{class:'card saycard'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
   if(!inv.length)body.append(h('p',{class:'note',text:'Tick "investment account" in an account\'s settings and it is measured here: what you put in, what it is worth, and the difference.'}));
   else{const bal=balances();let val=0,put=0,ok=true;const rows=[];
     for(const a of inv){const hs=holdOf(a.id);let v=bal.get(a.id)||0,cost,how;
@@ -1219,7 +1226,7 @@ function renderInsights(){
   if(!S.insYm||!months.includes(S.insYm))S.insYm=nowYm;
   body=sect('nw');body.append(nwHero());
   const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),sel=agg(S.insYm),isNow=S.insYm===nowYm,day=new Date().getDate(),dim=new Date(+S.insYm.slice(0,4),+S.insYm.slice(5),0).getDate();
-  const says=(items)=>items.length?h('div',{class:'card',style:'margin-top:10px'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
+  const says=(items)=>items.length?h('div',{class:'card saycard'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
 
   /* 1. saving */
   body=sect('save');
@@ -1234,8 +1241,8 @@ function renderInsights(){
   /* one card in the header's own form: label and period, the amount at the header's size, the reading under it, then the months */
   {const big=h('div',{class:'big'}),kt=fmt(kept,S.disp,{plus:true}),nt=fmt(netWorth(),S.disp);setBig(big,kt,kt.length>nt.length?kt:nt);
     body.append(h('div',{class:'hero ihero',style:'margin-top:14px'},h('div',{class:'top'},h('span',{class:'lbl',text:'Saving · '+ymLabel(S.insYm)})),big,
-      h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'Kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' that came in':'More went out than the '+sh(sel.inc)+' that came in'):'Nothing came in yet'}),h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),
-      h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Came in'),h('span',{},h('i',{class:'lg-out'}),'Spent'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Over'):null,h('span',{style:'margin-left:auto',text:m12.length>12?'Slide for earlier months':'Tap a month'}))))}
+      h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'You kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' you earned':'You spent '+sh(-kept)+' more than you earned'):(sel.out>0?'You spent '+sh(sel.out)+' and earned nothing yet':'Nothing earned or spent yet')}),h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),
+      h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Income'),h('span',{},h('i',{class:'lg-out'}),'Spending'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Outstanding'):null)))}
   {const it=[];if(prev.length>=2){const avgNet=prev.reduce((t,a)=>t+a.inc-a.out,0)/prev.length,avgInc=prev.reduce((t,a)=>t+a.inc,0)/prev.length;
       if(avgInc>0)it.push(['piggy-bank',avgNet>=0?'pine':'vermilion',['Over the last '+prev.length+' full months you kept ',h('b',{text:Math.round(avgNet/avgInc*100)+'%'}),' of what came in, about '+sh(avgNet)+' a month.']]);
       it.push(['calendar','indigo',['If that monthly figure holds, net worth reaches ',h('b',{text:sh(netWorth()+avgNet*12)}),' in twelve months. This is a straight line from your own average and ignores investment returns.']])}
@@ -1253,7 +1260,7 @@ function renderInsights(){
         return h('button',{class:'budrow'+(over?' over':''),onclick:()=>openBudget(b.c)},h('div',{class:'top'},h('span',{class:'t1',text:b.c}),h('span',{class:'amt',text:sh(b.sp)+' of '+sh(b.lim)})),
           h('div',{class:'budbar',style:'--c:'+(over?'var(--neg)':(PAL[m.c]||PAL.slate))},h('i',{style:'width:'+Math.min(100,b.sp/b.lim*100)+'%'}),isNow?h('u',{style:'left:'+(frac*100)+'%'}):null),
           h('div',{class:'t2'},over?[h('b',{text:sh(b.sp-b.lim)+' over'})]:[h('b',{text:sh(b.lim-b.sp)+' left'}),ahead?' · spending faster than the month is passing':'']))})))}
-  body.append(h('div',{style:'display:flex;justify-content:center;margin:'+(buds.length?'12px':'0')+' 0 12px'},h('button',{class:'addc','aria-label':'Add a budget',onclick:()=>{tick();if(!allCats().some(c=>!S.budget[c])){toast('Every category already has a budget');return}openBudget(cats.map(c=>c[0]).find(c=>c!=='Uncategorised'&&!S.budget[c])||'')}},ico('plus'),h('span',{text:buds.length?'Add a budget':'Set a monthly budget'}))));
+  body.append(h('div',{style:'display:flex;justify-content:center;margin:12px 0'},h('button',{class:'addc','aria-label':'Add a budget',onclick:()=>{tick();if(!allCats().some(c=>!S.budget[c])){toast('Every category already has a budget');return}openBudget(cats.map(c=>c[0]).find(c=>c!=='Uncategorised'&&!S.budget[c])||'')}},ico('plus'),h('span',{text:buds.length?'Add a budget':'Set a monthly budget'}))));
   if(!cats.length)body.append(h('div',{class:'card'},h('div',{class:'empty',text:'No spending recorded in '+ymLabel(S.insYm)+'.'})));
   else body.append(h('div',{class:'card'},cats.slice(0,12).map(([n,v])=>{const m=catMeta(n);return h('button',{class:'row',onclick:()=>{if(n==='Uncategorised'){S.fcat=n;S.facc='';S.ym=S.insYm;S.q='';$('l-q').value='';go('ledger');render()}else openBudget(n)}},mark(m.i,m.c),
     h('span',{class:'tx'},h('div',{style:'display:flex;justify-content:space-between;gap:10px'},h('span',{class:'t1',text:n}),h('span',{class:'amt',text:fmt(v,S.disp)})),
@@ -1294,7 +1301,7 @@ function renderInsights(){
   const rs=h('div',{class:'types',style:'margin-top:12px;background:var(--bg)'},[[6,'6 months'],[12,'1 year'],[36,'3 years'],[0,'All']].map(([n,l])=>h('button',{class:S.range===n?'on':'',text:l,style:'height:32px;font-size:13px',onclick:()=>{S.range=n;tick();renderInsights()}})));
   body.append(h('div',{class:'sec'},h('h2',{text:'The long view'}),h('span',{class:'sub',text:'net worth by month'})),h('div',{class:'card in'},rd,wrap,rs));
   if(pts.length)setRd(pts.length-1);
-  for(const k of insOrder())if(secs[k]){root.append(secs[k]);const c=secs[k].querySelector('.ihero,.card');if(c)c.append(h('span',{class:'igrip','aria-hidden':'true'},h('i',{})))}
+  for(const k of insOrder())if(secs[k]){root.append(secs[k]);const cs=[secs[k].querySelector('.ihero,.card'),...secs[k].querySelectorAll('.saycard')];for(const c of new Set(cs))if(c)c.append(h('span',{class:'igrip','aria-hidden':'true'},h('i',{})))}
 }
 /* ---------- the sections of Insights can be put in any order. Press and hold one and the page folds into a short stack of tiles, one per section, that wiggle and can be dragged; the others slide out of the way. Done opens it up again in the new order ---------- */
 const INSK=['nw','save','spend','inv','long'];
@@ -2138,7 +2145,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='108';let updAt=0;
+const APP_V='109';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
