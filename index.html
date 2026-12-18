@@ -1803,10 +1803,20 @@ for(const [id,kind] of [['tx-desc','desc'],['tx-payee','payee'],['tx-cat','cat']
   el.addEventListener('blur',()=>{sugHideT=setTimeout(()=>{if(sugKind===kind){sugKind=null;$('sug').classList.remove('on')}},180)})}
 if(window.visualViewport){visualViewport.addEventListener('resize',sugPlace);visualViewport.addEventListener('scroll',sugPlace);visualViewport.addEventListener('scroll',()=>{if(openSheets.length)kbStill()});visualViewport.addEventListener('resize',()=>setTimeout(padSettle,60))}
 addEventListener('orientationchange',()=>setTimeout(padSettle,300));
+/* On the iPhone a tap on a field is taken over by the app. Left to itself the phone focuses the field and then slides the page about to show it, which is the lurch and blink. Here the tray first slides its own contents so the field is clear of where the keys will be, and only then is the field focused, with the phone told not to scroll anything */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const kbField=t=>t&&t.matches&&t.matches('input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]),textarea')&&t.id!=='tx-amt'&&t.id!=='tr-tot'&&t.getAttribute('inputmode')!=='none'&&!t.readOnly&&!t.disabled;
+(function(){if(!IOS)return;let g=null;
+  document.addEventListener('touchstart',e=>{const t=e.target,sh=t.closest&&t.closest('.sheet');g=sh&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),sh}:null},{passive:true,capture:true});
+  document.addEventListener('touchend',e=>{const s0=g;g=null;if(!s0||!e.changedTouches.length)return;const c=e.changedTouches[0];if(Math.abs(c.clientX-s0.x)>10||Math.abs(c.clientY-s0.y)>10||Date.now()-s0.t>700)return;
+    let el=e.target.closest('input,textarea');if(!el){if(e.target.closest('button,select,a,[role=button],#sug'))return;const lb=e.target.closest('label');el=lb&&lb.querySelector('input,textarea')}
+    if(!kbField(el)||el===document.activeElement||!s0.sh.contains(el))return;
+    e.preventDefault();kbPend=Date.now();if(s0.sh.id==='sh-tx'&&s0.sh.classList.contains('calc'))calcShow(false);kbRoom(s0.sh,el,(kbh()||291)+44);
+    try{el.focus({preventScroll:true})}catch(x){el.focus()}try{const n=el.value.length;el.setSelectionRange(n,n)}catch(x){}},{passive:false,capture:true})})();
 document.addEventListener('focusin',e=>{const t=e.target,sh=t&&t.closest&&t.closest('.sheet');if(!sh)return;
   /* room is made before the keyboard arrives, from the height it had last time, so the phone finds the field already clear of it and has no reason to move anything */
-  if(t.matches('input:not([type=date]):not([type=checkbox]):not([type=file]):not([type=range]),textarea')&&t.id!=='tx-amt'&&t.id!=='tr-tot'&&t.getAttribute('inputmode')!=='none'&&!t.readOnly&&'ontouchstart' in window&&/iP(hone|ad|od)/.test(navigator.userAgent)){kbPend=Date.now();kbRoom(sh,t,(kbh()||291)+44);kbStill()}
-  setTimeout(sugPlace,30);for(const d of [120,300,600])setTimeout(kbStill,d);setTimeout(sugPlace,1300)});
+  if(IOS&&kbField(t)){kbPend=Date.now();kbRoom(sh,t,(kbh()||291)+44)}
+  setTimeout(sugPlace,30);setTimeout(sugPlace,1300)});
 document.addEventListener('focusout',e=>{if(e.target&&e.target.closest&&e.target.closest('.sheet'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select'))){kbPend=0;sugPlace()}},60)});
 function txCatMk(){const m=catMeta($('tx-cat').value.trim()),o=$('tx-cat-mk');clear(o);o.style.display='contents';o.append(mark(m.i,m.c,true))}
 $('tx-cat').addEventListener('input',txCatMk);
@@ -2456,7 +2466,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='149';let updAt=0;
+const APP_V='150';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
