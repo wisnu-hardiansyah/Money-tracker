@@ -1031,7 +1031,7 @@ function nwSeries(){const key='nws'+S.disp;if(cache[key])return cache[key];
   return cache[key]=out}
 
 /* ---------- colour themes ---------- */
-const THEMES={green:null,graphite:['#121518','#2A3037'],ink:['#131F3B','#28478C'],plum:['#32203A','#5C3667'],adaptive:'auto',living:['#1C2E66','#3A56C8']};
+const THEMES={green:null,graphite:['#121518','#2A3037'],living:['#1C2E66','#3A56C8']};
 const THEME_NAMES={green:'Green',graphite:'Graphite',ink:'Ink blue',plum:'Plum',adaptive:'Adaptive',living:'Living'};
 const ADAPT={up:['#0E3B33','#15564A'],flat:['#3E3419','#6B5927'],down:['#44231F','#6D3933']};
 function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=netWorth(),st=nw-o.nw,p=Math.abs(st)>1?o.nw/Math.abs(st):0;return p>.005?'up':p<-.005?'down':'flat'}
@@ -1480,11 +1480,11 @@ function renderMore(){
     imp.append(h('p',{style:'margin:0 0 12px',text:'In MoneyWiz, export all accounts as CSV with the app language set to English, then choose that file here. You will see a balance check before anything is saved.'}),fi,
       h('label',{for:'imp-file',class:'btn',style:'display:grid;place-items:center;cursor:pointer',text:'Choose the CSV file'}),h('p',{id:'imp-prog',class:'note',style:'margin:10px 0 0'}))}
   /* theme */
-  const sw=(t)=>{const c=THEMES[t],bg=c==='auto'?'conic-gradient(#15564A 0 33%,#6B5927 0 66%,#6D3933 0)':c?'linear-gradient(135deg,'+c[1]+','+c[0]+')':'linear-gradient(135deg,#15564A,#0E3B33)';
+  const sw=(t)=>{const c=THEMES[t],bg=t==='living'?'conic-gradient(from 200deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF)':c==='auto'?'conic-gradient(#15564A 0 33%,#6B5927 0 66%,#6D3933 0)':c?'linear-gradient(135deg,'+c[1]+','+c[0]+')':'linear-gradient(135deg,#15564A,#0E3B33)';
     return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:e=>setTheme(t,e)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+bg+';box-shadow:'+(S.theme===t?'0 0 0 3px var(--card),0 0 0 5px var(--ink)':'none')}),THEME_NAMES[t])};
   body.append(h('div',{class:'sec'},h('h2',{text:'Theme'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(THEMES).map(sw)),
-    h('p',{class:'note',style:'margin:12px 0 0',text:'Adaptive follows your net worth over the last 30 days: green when it is up, amber when it is flat, a muted red when it is down.'})));
+    h('p',{class:'note',style:'margin:12px 0 0',text:'Living keeps soft colour moving behind the page, with a glow along the bottom edge.'})));
   /* rates */
   const others=[...new Set(S.accounts.map(a=>a.ccy).concat(Object.keys(S.fx)))].filter(c=>c!=='IDR').sort();
   body.append(h('div',{class:'sec'},h('h2',{text:'Exchange rates'}),h('span',{class:'sub',text:S.fxAt?'set '+S.fxAt:''})));
@@ -2322,7 +2322,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='131';let updAt=0;
+const APP_V='132';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
