@@ -123,6 +123,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #home-body .addc{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05);color:#000}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .addc{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12);color:var(--ink)}}
 :root[data-theme="dark"] #home-body .addc{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12);color:var(--ink)}:root[data-theme="light"] #home-body .addc{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05);color:#000}
+/* every category and plain account icon is drawn one way: the sign in its own colour, on a faint wash of that colour, inside a thin ring of it. In the dark the colour is lifted towards white so it reads on the haze */
+:root[data-live] .mk:not(.logo){--mkc:var(--c);background:color-mix(in srgb,var(--mkc) 15%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--mkc) 78%,transparent)!important;color:var(--mkc)!important}
+@media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}}
+:root[data-live][data-theme="dark"] .mk:not(.logo){--mkc:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--mkc) 18%,transparent)!important}:root[data-live][data-theme="light"] .mk:not(.logo){--mkc:var(--c)}
+/* in the light, the In, Out and Net tiles on Activity are the same hazy white as the transaction cards under them */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}}
+:root[data-theme="light"] .htiles div{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -2503,7 +2510,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='160';let updAt=0;
+const APP_V='161';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
