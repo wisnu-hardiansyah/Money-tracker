@@ -56,6 +56,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
+/* in the Living theme the cards hold one even, slightly grey white, whatever colour is passing behind them */
+:root[data-live] .view .card{background:color-mix(in srgb,color-mix(in srgb,var(--card) 94%,#7d8590) 93%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent),0 8px 24px rgba(20,25,50,.06)}
 #edge i{position:absolute;left:0;top:0;bottom:0;width:400%;will-change:transform;background:linear-gradient(90deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF);animation:edgem 16s linear infinite}
 @keyframes edgem{to{transform:translate3d(-50%,0,0)}}@keyframes edgeb{from{opacity:.4}to{opacity:.85}}
 @media (prefers-reduced-motion:reduce){:root[data-live] #amb i,#edge,#edge i{animation:none}}
@@ -2278,7 +2280,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='119';let updAt=0;
+const APP_V='120';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
