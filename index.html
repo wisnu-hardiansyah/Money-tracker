@@ -103,6 +103,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* in the light, a group's name and its total are plain black, and the plus is a black disc with the sign cut out */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #home-body .sec h2,:root:not([data-theme="dark"]) #home-body .sec .sub{color:#000!important;opacity:1}:root:not([data-theme="dark"]) nav .dock #add::before{background:#000!important}}
 :root[data-theme="light"] #home-body .sec h2,:root[data-theme="light"] #home-body .sec .sub{color:#000!important;opacity:1}:root[data-theme="light"] nav .dock #add::before{background:#000!important}
+#gv-hide,label:has(>#grp-hide),#grp-hide{display:none!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink)!important;opacity:1}}
 :root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink)!important;opacity:1}
@@ -1065,7 +1066,7 @@ async function loadAll(){
     if(ls&&THEMES.hasOwnProperty(ls)){S.theme=ls;if(dbT!==ls)db.doc('meta/prefs').set({theme:ls,disp:pf.exists&&Array.isArray(pf.data().disp)?pf.data().disp:[]}).catch(()=>{})}
     else if(dbT){S.theme=dbT;try{localStorage.setItem('mt-theme',dbT)}catch(e){}}}
   if(pf.exists&&Array.isArray(pf.data().disp))S.dispList=pf.data().disp.filter(c=>typeof c==='string'&&/^[A-Z]{3}$/.test(c)).slice(0,2);
-  S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];S.ghide=new Set(gs.exists?(gs.data().hide||[]).filter(x=>typeof x==='string'):[]);S.gcol=new Set(gs.exists?(gs.data().col||[]).filter(x=>typeof x==='string'):[]);
+  S.groups=gs.exists?(gs.data().list||[]).filter(x=>typeof x==='string'&&x):[];/* amounts are hidden in one place only now, the eye in the menu beside the name; a group can no longer be hidden by itself, and any that were are shown again */S.ghide=new Set();S.gcol=new Set(gs.exists?(gs.data().col||[]).filter(x=>typeof x==='string'):[]);
   S.accounts=as.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));
   const parts=new Map();
   for(const d of ms.docs){const x=d.data();if(!x||!x.ym)continue;if(!parts.has(x.ym))parts.set(x.ym,[]);parts.get(x.ym).push(x)}
@@ -1303,7 +1304,7 @@ function _renderHome(){
       continue}
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
     const hid=S.ghide.has(gname),dots='•••••';
-    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 10px -12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
+    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('span',{class:'sub num',style:'padding:12px 0 12px 18px;margin:-12px 10px -12px 0;font-size:13px;color:var(--mute)'},fmt(tot,one?list[0].ccy:S.disp))));
     if(S.gcol.has(gname))continue;
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
@@ -2472,7 +2473,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='151';let updAt=0;
+const APP_V='152';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
