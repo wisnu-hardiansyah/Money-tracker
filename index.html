@@ -1321,7 +1321,15 @@ function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src
 function vivid(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return hex;const n=parseInt(m[1],16),R=(n>>16)/255,G=(n>>8&255)/255,B=(n&255)/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn;let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0,hh=0;
   if(sat<.08)return hex;if(mx===R)hh=((G-B)/d)%6;else if(mx===G)hh=(B-R)/d+2;else hh=(R-G)/d+4;hh=(hh*60+360)%360;sat=Math.max(sat,.82);l=Math.min(.56,Math.max(.44,l));
   const c=(1-Math.abs(2*l-1))*sat,x=c*(1-Math.abs(hh/60%2-1)),q=l-c/2,[r,g,b]=hh<60?[c,x,0]:hh<120?[x,c,0]:hh<180?[0,c,x]:hh<240?[0,x,c]:hh<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(v=>Math.round((v+q)*255).toString(16).padStart(2,'0')).join('')}
-function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;if(g.dataset.a===want&&g.classList.contains('on'))return;g.dataset.a=want;/* reading a logo's colour is real work, so while an icon is in flight it waits until the icon has landed */const wait=Math.max(0,flyUntil-performance.now());(wait?new Promise(r=>setTimeout(r,wait)):Promise.resolve()).then(()=>accGlow(a)).then(c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',vivid(c));g.classList.add('on')})}
+function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g.dataset.a='';return}const want=a.id;if(g.dataset.a===want&&g.classList.contains('on'))return;
+  /* another account's colour must never show here, even for a moment: the old one is taken away at once, not faded */
+  if(g.dataset.a!==want){g.style.transition='none';g.classList.remove('on');void g.offsetWidth;g.style.transition=''}g.dataset.a=want;
+  const show=c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',vivid(c));g.classList.add('on')};
+  /* a colour already known is used straight away: an icon's own colour, or a logo's colour read on an earlier visit */
+  const site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:''),known=!src?(PAL[a.col]||PAL.indigo):glowMemo.has(src)?(glowMemo.get(src)||PAL[a.col]||PAL.indigo):null;
+  if(known){show(known);return}
+  /* reading a logo's colour for the first time is real work, so while an icon is in flight it waits until the icon has landed */
+  const wait=Math.max(0,flyUntil-performance.now());(wait?new Promise(r=>setTimeout(r,wait)):Promise.resolve()).then(()=>accGlow(a)).then(show)}
 /* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
 function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
@@ -1379,19 +1387,23 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
-const AMB_NAMES=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','edgem','edgeb','lg1','lg2','lg3','lgb','ray1','ray2','ray3','heroamb']),AMB_IDLE=6000;
-let ambTouch=performance.now(),ambHoldT=0,ambRest=false,ambTimer=0,ambRamp=0;
-const ambAnims=()=>{try{return document.getAnimations().filter(a=>AMB_NAMES.has(a.animationName))}catch(e){return []}};
-function ambSleep(){if(ambRest)return;ambRest=true;const list=ambAnims(),t0=performance.now(),D=2400;cancelAnimationFrame(ambRamp);
-  /* it glides to a halt over a couple of seconds, quickly at first and then ever more gently, and only then is stopped outright so nothing is left running */
-  (function step(){if(!ambRest)return;const k=Math.min(1,(performance.now()-t0)/D),r=Math.max(.02,(1-k)*(1-k));for(const a of list)try{a.updatePlaybackRate(r)}catch(e){}
-    if(k<1)ambRamp=requestAnimationFrame(step);else{document.documentElement.classList.add('amb-rest');for(const a of list)try{a.updatePlaybackRate(1)}catch(e){}}})()}
-function ambWake(){ambTouch=performance.now();clearTimeout(ambTimer);ambTimer=setTimeout(ambSleep,AMB_IDLE);if(!ambRest)return;ambRest=false;cancelAnimationFrame(ambRamp);document.documentElement.classList.remove('amb-rest');for(const a of ambAnims())try{a.updatePlaybackRate(1)}catch(e){}}
-function ambHold(ms){const until=performance.now()+ms;if(until<=ambHoldT)return;ambHoldT=until;document.documentElement.classList.add('amb-hold');setTimeout(()=>{if(performance.now()>=ambHoldT-8)document.documentElement.classList.remove('amb-hold')},ms)}
+const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
+/* The background is also drawn less often than the rest of the app: the wide drifting lights fifteen times a second, the glow at the foot and the beams thirty. Its animations are held paused and stepped forward by hand at those rates, so the phone composes a new background frame only that often; everything touched or tapped still runs at the screen's full rate. */
+let ambTouch=performance.now(),ambHoldT=0,ambRest=false,ambTimer=0,ambLoop=0,ambRate=1,ambSlowDown=0,ambSeen=new Map(),ambScan=0,ambOdd=false,ambLast=0;
+const ambAnims=()=>{try{return document.getAnimations().filter(a=>AMB_SLOW.has(a.animationName)||AMB_FAST.has(a.animationName))}catch(e){return []}};
+function ambGather(){const live=new Map();for(const a of ambAnims()){if(a.playState==='running')try{a.pause()}catch(e){}live.set(a,AMB_SLOW.has(a.animationName))}ambSeen=live;ambScan=performance.now()}
+function ambStep(){const now=performance.now(),dt=Math.min(120,now-ambLast);ambLast=now;
+  if(now-ambScan>700)ambGather();
+  if(now<ambHoldT)return;
+  if(ambSlowDown){/* coming to rest: quickly at first, then ever more gently */const k=Math.min(1,(now-ambSlowDown)/2400);ambRate=(1-k)*(1-k);if(k>=1){clearInterval(ambLoop);ambLoop=0;ambRest=true;return}}
+  ambOdd=!ambOdd;for(const [a,slow] of ambSeen){if(slow&&!ambOdd)continue;try{a.currentTime=(+a.currentTime||0)+dt*(slow?2:1)*ambRate}catch(e){}}}
+function ambSleep(){if(ambRest||ambSlowDown)return;ambSlowDown=performance.now()}
+function ambWake(){ambTouch=performance.now();clearTimeout(ambTimer);ambTimer=setTimeout(ambSleep,AMB_IDLE);ambSlowDown=0;ambRate=1;ambRest=false;if(!ambLoop&&!document.hidden){ambLast=performance.now();ambGather();ambLoop=setInterval(ambStep,AMB_TICK)}}
+function ambHold(ms){const until=performance.now()+ms;if(until>ambHoldT)ambHoldT=until}
 for(const ev of ['touchstart','mousedown','keydown','wheel'])addEventListener(ev,ambWake,{passive:true,capture:true});
 {let last=0;addEventListener('touchmove',()=>{const n=performance.now();if(n-last>400){last=n;ambWake()}},{passive:true,capture:true})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(ambTimer);ambSleep()}else ambWake()});
-ambTimer=setTimeout(ambSleep,AMB_IDLE);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(ambTimer);clearInterval(ambLoop);ambLoop=0;ambRest=true;ambSlowDown=0}else ambWake()});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)ambWake();
 let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
 const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
 function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary();if(location.hash==='#port')drawPort()}
@@ -2895,7 +2907,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='209';let updAt=0;
+const APP_V='210';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
