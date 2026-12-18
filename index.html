@@ -347,7 +347,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #acc-ist button,#hd-kind button{font-size:13.5px;height:36px}
 #sum-top .lbl b{font-weight:600}#sum-top .lbl b.pos{color:var(--cin)}#sum-top .lbl b.neg{color:var(--cout)}
 /* the top of each summary is not a card: like the home header it sits straight on the tray, and only what follows is carded */
-.sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero svg{margin-bottom:4px}.sumhero .big{margin-top:10px}
+.sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero{margin-bottom:0!important}.sumhero svg{margin-bottom:-10px}.sumhero .big{margin-top:10px}
 #v-ledger{position:relative;isolation:isolate}
 /* the account's own colour, as three soft lights that drift and breathe behind its header and fade into the page */
 #l-glow{position:absolute;z-index:-1;left:0;right:0;top:0;height:470px;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
@@ -366,7 +366,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #l-acc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}#l-acc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .la-n small{font-size:13px;opacity:.7}
 #l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
 /* the summary charts fade out at their edges, like the line in the home header */
-.sumhero svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 72%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 72%,transparent);mask-composite:intersect}
+.sumhero svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
 #sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
 #sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
@@ -2323,7 +2323,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   /* the line follows the balance on record, so its last point is set to the value shown above */
   val[N-1]=is.val;
   const svg=SVG('svg',{role:'img','aria-label':'Value against money invested. Now worth '+fmt(is.val,S.disp)+', with '+fmt(is.put,S.disp)+' invested.'});box.append(svg);
-  const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=132,IN=14,pt=18,pb=16,lo=Math.min(...val,...put),hi=Math.max(...val,...put),rg=(hi-lo)||Math.max(1,Math.abs(hi));
+  const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=160,IN=14,pt=18,pb=44,lo=Math.min(...val,...put),hi=Math.max(...val,...put),rg=(hi-lo)||Math.max(1,Math.abs(hi));
   svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   /* drawn the way the home header draws its line: the same smoothed curve through the same thinned points, a haze under it that fades downward, and a soft fade at the left edge */
   const keep=[];for(let i=0;i<N;i++)if(N<=120||i===N-1||(N-1-i)%3===0)keep.push(i);
@@ -2363,7 +2363,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    chart(sumSvg,pts.map(q=>q.v),112,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -2395,8 +2395,8 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   const chips=h('div',{class:'hchips'},chip('calendar-blank','A day, on average',sh(cur.total/Math.max(1,dn))+' a day'),prev.total>0?chip('clock-counter-clockwise','All of '+mName(pym),mName(pym).slice(0,3)+' '+sh(prev.total)):null,buds.length?chip('target',ts>tl?'Over your budgets by':'Left in your budgets',(ts>tl?'−':'')+sh(Math.abs(tl-ts))+(ts>tl?' over':' left'),ts>tl?'out':'kept'):null);
   box.append(chips);
   /* the two lines share one scale: days across, money up */
-  const svg=SVG('svg',{'aria-hidden':'true'});box.append(svg);const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=112,IN=14,pt=14,pb=18,dims=Math.max(cur.dim,prev.dim),mx=Math.max(1,cur.total,prev.total);
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
+  const svg=SVG('svg',{'aria-hidden':'true'});box.append(svg);const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=140,IN=14,pt=14,pb=46,dims=Math.max(cur.dim,prev.dim),mx=Math.max(1,cur.total,prev.total);
+  svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   const X=d=>IN+(d/dims)*(W-2*IN-26),Y=v=>pt+(1-v/mx)*(H-pt-pb),path=(cum,n)=>{let d='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1);for(let i=0;i<n;i++)d+=' L'+X(i+1).toFixed(1)+' '+Y(cum[i]).toFixed(1);return d};
   const id='sp'+Date.now().toString(36),defs=SVG('defs',{}),g=SVG('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});g.append(SVG('stop',{offset:'0','stop-color':'var(--hline)','stop-opacity':'.26'}),SVG('stop',{offset:'1','stop-color':'var(--hline)','stop-opacity':'0'}));defs.append(g);svg.append(defs);
   if(prev.total>0){const gp=SVG('path',{d:path(prev.cum,prev.dim),fill:'none',stroke:'var(--hline)','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'0.01 4.6',opacity:'.85'});svg.append(gp);
@@ -2429,7 +2429,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
   /* kept so far, adding up through the year */
   const run=(y,upTo)=>{const a=[0];let t=0;for(let m=1;m<=upTo;m++){const g=A(y+'-'+p2m(m));t+=g.inc-g.out;a.push(t)}return a},now=run(yr,cm),hasPrev=[...S.months.keys()].some(k=>k.slice(0,4)===String(yr-1)&&S.months.get(k).rows.length),prev=hasPrev?run(yr-1,12):null;
   const svg=SVG('svg',{role:'img','aria-label':'Kept so far in '+yr+': '+fmt(now[cm],S.disp)+(prev?'. By the same month of '+(yr-1)+': '+fmt(prev[cm],S.disp):'')});box.append(svg);
-  const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=126,IN=14,pt=18,pb=16,all=now.concat(prev||[]),lo=Math.min(0,...all),hi=Math.max(0,...all),rg=(hi-lo)||1;
+  const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=154,IN=14,pt=18,pb=44,all=now.concat(prev||[]),lo=Math.min(0,...all),hi=Math.max(0,...all),rg=(hi-lo)||1;
   svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   const X=m=>IN+m/12*(W-2*IN-46),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),PT=a=>a.map((v,i)=>[X(i),Y(v)]),vp=PT(now),dv=vp.length>1?smoothD(vp):'',id='sv'+uid(),defs=SVG('defs',{});
   const ag=SVG('linearGradient',{id:id+'a',x1:0,x2:0,y1:0,y2:1});ag.append(SVG('stop',{offset:0,'stop-color':'var(--hline)','stop-opacity':.3}),SVG('stop',{offset:1,'stop-color':'var(--hline)','stop-opacity':0}));defs.append(ag);svg.append(defs);
@@ -2706,7 +2706,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='172';let updAt=0;
+const APP_V='173';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
