@@ -339,7 +339,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .budrow{display:block;width:100%;text-align:left;padding:12px 14px}.budrow+.budrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .budrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budrow .t1{font-weight:600}.budrow .amt{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .budbar{position:relative;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-top:8px;overflow:hidden}
-.budbar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--hero2));transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.budbar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--hero2));transition:width .62s cubic-bezier(.2,.9,.25,1)}
 .budbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.45;border-radius:1px}
 .budrow .t2{font-size:12.5px;color:var(--mute);margin-top:5px}.budrow.over .t2 b{color:var(--neg)}
 .invtot{display:flex;gap:8px;margin-top:10px}.invtot div{flex:1;min-width:0;border-radius:14px;padding:9px 11px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
@@ -366,7 +366,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #l-acc{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;color:var(--hero-ink)}#l-acc[hidden]{display:none}
 #v-ledger.acc #l-chips{display:none}#v-ledger.acc .search{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .24s,margin-top .32s cubic-bezier(.2,.8,.2,1)}#v-ledger.acc.findon .search{max-height:60px;margin-top:0;margin-bottom:8px;opacity:1}
 #v-ledger.acc #l-month{margin-top:0!important}#v-ledger.plain .h1{padding-bottom:14px}.lbtn{position:relative;width:40px;height:40px}.lbtn.on{background:var(--ink);color:var(--bg)}.lbtn .fdot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--bg)}.lbtn .fdot[hidden]{display:none}.lbtn[hidden]{display:none}
-#l-acc .la-flow{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:12px;font-size:13.5px;opacity:.86}#l-acc .la-flow b{font-weight:600;font-variant-numeric:tabular-nums}#l-acc .la-flow small{font-size:13px;opacity:.7}
+#l-acc .la-flow{flex-wrap:wrap;margin-top:14px}
 #l-acc .la-top{display:flex;align-items:center;gap:8px}#l-acc .la-id{display:flex;align-items:center;gap:14px;margin-top:18px}#l-acc .la-id .mk{zoom:1.5}
 #l-acc .la-n{min-width:0;display:flex;flex-direction:column;gap:3px}#l-acc .la-n b{font:600 20px/1.2 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .la-n small{font-size:13px;opacity:.7}
 #l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
@@ -378,7 +378,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #hero-alt .hold3{margin-top:10px;flex-wrap:wrap}#hero-alt .hold3~.irows{margin-top:8px}#hero-alt .hold3~.irows .row{padding-top:7px;padding-bottom:7px;min-height:0}
 #sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
-#sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#hero-alt .hchip.kept i,#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
+#sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#hero-alt .hchip.kept i,#l-acc .hchip.kept i,#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
 #sum-body .card{margin:0}
 #sum-body svg{display:block;width:100%;height:76px;margin-top:8px}
@@ -476,7 +476,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 .sbars.wide{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;margin:16px -18px 0;padding:0 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 14px),transparent)}
 .sbars.wide::-webkit-scrollbar{display:none}.sbars.wide button{flex:0 0 calc((100% - 55px)/12)}.sbars.wide small{white-space:nowrap}
 .sbars .col{position:relative;flex:1;display:block}
-.sbars i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:7px 7px 3px 3px;transition:height .45s cubic-bezier(.2,.9,.25,1)}
+.sbars i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:7px 7px 3px 3px;transition:height .62s cubic-bezier(.2,.9,.25,1)}
 .sbars .inc{background:rgba(var(--hov),.07);box-shadow:inset 0 0 0 1.5px rgba(var(--hov),.3)}
 .sbars .out{background:rgba(var(--hov),.3)}.sbars .ov .out{border-radius:0 0 3px 3px}
 .sbars .over{background:var(--hout);border-radius:7px 7px 0 0;opacity:.85}
@@ -660,13 +660,13 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 .readout span{font-size:13px;color:var(--mute)}
 .bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:8px}
 .bars button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;position:relative}
-.bars .b{width:100%;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--ink) 16%,var(--card));min-height:3px;transition:height .45s cubic-bezier(.2,.9,.25,1),background .2s}
+.bars .b{width:100%;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--ink) 16%,var(--card));min-height:3px;transition:height .62s cubic-bezier(.2,.9,.25,1),background .2s}
 .bars .on .b{background:var(--hero2)}
 .bars .inc{position:absolute;left:10%;right:10%;height:2px;background:var(--pos);border-radius:1px}
 .bars small{font-size:10.5px;color:var(--mute)}
 .bars .on small{color:var(--ink);font-weight:600}
 .catbar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
-.catbar i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .45s cubic-bezier(.2,.9,.25,1)}
+.catbar i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .62s cubic-bezier(.2,.9,.25,1)}
 .say{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
 .say+.say{border-top:1px solid var(--line)}
 .say p{margin:0;flex:1}
@@ -1304,6 +1304,8 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
   return d}
 /* one chart style everywhere: a faint grid that fades out toward the edges, a soft fill, a smooth line and a marked last point */
 /* the label at the end of the net worth line shows the change as a percentage or as money; a tap on it switches between the two, on the home header and in the summary alike */
+/* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
+const LINE_MS=1500,BAR_MS=620,BAR_GAP=40;
 let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
 const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
 function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary()}
@@ -1350,7 +1352,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
       if(mk.tap){/* a finger-sized area over the label, so it can be tapped without opening what lies behind it */const hw=Math.max(48,bb.width+22),hh=40,r=SVG('rect',{x:(bb.x+bb.width/2-hw/2).toFixed(1),y:(bb.y+bb.height/2-hh/2).toFixed(1),width:hw.toFixed(1),height:hh,fill:'transparent',role:'button',tabindex:0,'aria-label':mk.say||'Switch'});
         r.style.cssText='pointer-events:all;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none';r.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();mk.tap()});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mk.tap()}});extra.append(r)}}}
   /* on opening the app the line is drawn in from left to right, then the last point lands */
-  const dur=o.dur||1500,el=o.t0?performance.now()-o.t0:dur;
+  const dur=LINE_MS,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     extra.style.opacity=0;extra.style.transition='opacity .5s';
     const cp=SVG('clipPath',{id:id+'c'}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);body.setAttribute('clip-path','url(#'+id+'c)');
@@ -1490,7 +1492,7 @@ function renderLedger(){
       hd.append(h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();go('home')}},ico('caret-left')),h('span',{style:'flex:1'}),fa.inv?h('button',{class:'pill',onclick:()=>{tick();openPort(fa.id)}},ico('chart-line-up'),'Portfolio'):null,gearBtn(fa)),
         h('div',{class:'la-id'},accMark(fa),h('span',{class:'la-n'},h('b',{text:fa.name}),h('small',{text:[fa.grp||null,fa.ccy].filter(Boolean).join(' · ')}))),
         big,
-        h('div',{class:'la-flow','aria-label':'In '+sh(inc)+', out '+sh(out)+', net '+sh(net)},h('span',{},'In ',h('b',{text:sh(inc)})),h('span',{},'Out ',h('b',{text:sh(out)})),h('span',{},'Net ',h('b',{text:(net<0?'−':'+')+sh(Math.abs(net))}))))}}
+        h('div',{class:'hchips la-flow'},h('span',{class:'hchip in','aria-label':'Money in '+sh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:sh(inc)})),h('span',{class:'hchip out','aria-label':'Money out '+sh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:sh(out)})),h('span',{class:'hchip kept','aria-label':'Net '+(net<0?'minus ':'plus ')+sh(Math.abs(net))},h('i',{class:'ph ph-equals'}),h('b',{text:(net<0?'−':'+')+sh(Math.abs(net))}))))}}
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
@@ -2358,9 +2360,9 @@ const spanDays=()=>S.span==='m'?new Date(today()+'T00:00').getDate():S.span,span
 /* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
 function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
-  try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:620,delay:90+i*(up?32:55),easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
+  try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:90+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
 let altSeen='';addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')altSeen=''});
-function chartIn(svg,W,H,t0,dur){dur=dur||700;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const id='ci'+uid(),lines=SVG('g',{}),late=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);
   for(const c of [...svg.children]){const t=c.tagName.toLowerCase();if(t==='defs')continue;(t==='circle'||t==='text'?late:lines).append(c)}
   lines.setAttribute('clip-path','url(#'+id+')');late.style.opacity=0;late.style.transition='opacity .4s';svg.append(defs,lines,late);
@@ -2420,7 +2422,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:700,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -2765,7 +2767,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='184';let updAt=0;
+const APP_V='185';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
