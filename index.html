@@ -208,8 +208,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .hchip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px}
 .hchip.in i{background:var(--hinb);color:var(--hin)}
 .hchip.out i{background:var(--houtb);color:var(--hout)}
-/* the money-in and money-out marks are drawn in the page's own ink, white in the dark and black in the light: a thin ring, a faint fill, and an arrow whose direction says which is which */
-.hchip.in i,.hchip.out i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 70%,transparent)!important;color:var(--hero-ink)!important}
+/* money in is green and money out is coral, drawn the way the swipe icons are: a bare arrow in the colour, on a faint wash of it inside a thin ring. Paler in the dark, deeper in the light */
+.hchips{--cin:#1E8A55;--cout:#D9604F}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hchips{--cin:#8FE3B4;--cout:#FFA99C}}:root[data-theme="dark"] .hchips{--cin:#8FE3B4;--cout:#FFA99C}:root[data-theme="light"] .hchips{--cin:#1E8A55;--cout:#D9604F}
+.hchip.in i,.hchip.out i{background:color-mix(in srgb,var(--k) 18%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--k) 75%,transparent)!important;color:var(--k)!important}.hchip.in i{--k:var(--cin)}.hchip.out i{--k:var(--cout)}
 .hchip b{font:600 13.5px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcl{font-size:11.5px;opacity:.6;margin-left:2px;white-space:nowrap}
 .sbwrap{position:relative;margin:0 -18px;padding:0 18px}.sbwrap .sbars{position:relative}.sbwrap .hgrid{inset:-18px 0 14px!important}
@@ -481,13 +482,13 @@ textarea.field{height:auto;padding:10px 12px}
 #sh-tx.calc #tx-pad button{border-radius:5px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.32);font:400 25px/1 -apple-system,system-ui,'SF Pro Text','Helvetica Neue',sans-serif;color:#000;transition:background .06s}
 #sh-tx.calc #tx-pad button.op{background:#ABB1BB;color:#000;font-size:24px}#sh-tx.calc #tx-pad button[data-k="000"]{font-size:20px}
 #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.32);font-size:24px}
-#sh-tx.calc #tx-pad button:active{transform:none;background:#B6BAC3}#sh-tx.calc #tx-pad button.op:active{background:#fff}#sh-tx.calc #tx-pad button.go:active{background:#0863D1}
+#sh-tx.calc #tx-pad button:active{transform:none}#sh-tx.calc #tx-pad button.hit{background:#A9AEB8;box-shadow:0 1px 0 rgba(0,0,0,.2)}#sh-tx.calc #tx-pad button.op.hit{background:#fff}#sh-tx.calc #tx-pad button.go.hit{background:#0759BD}
 #sh-tx.calc .paddots{flex:none}#sh-tx.calc .paddots i{background:rgba(0,0,0,.22)}#sh-tx.calc .paddots i.on{background:rgba(0,0,0,.6)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.calc #tx-padw{background:#2B2B2D}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button:active{background:#464649}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op:active{background:#6B6B6E}:root:not([data-theme="light"]) #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root:not([data-theme="light"]) #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}}
-:root[data-theme="dark"] .sheet.calc #tx-padw{background:#2B2B2D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button:active{background:#464649}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op:active{background:#6B6B6E}:root[data-theme="dark"] #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root[data-theme="dark"] #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}
-:root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.calc #tx-padw{background:#2B2B2D}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.hit{background:#3A3A3D}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op.hit{background:#7C7C80}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.go.hit{background:#0767C9}:root:not([data-theme="light"]) #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root:not([data-theme="light"]) #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}}
+:root[data-theme="dark"] .sheet.calc #tx-padw{background:#2B2B2D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.hit{background:#3A3A3D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op.hit{background:#7C7C80}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go.hit{background:#0767C9}:root[data-theme="dark"] #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root[data-theme="dark"] #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}
+:root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.hit{background:#A9AEB8}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op.hit{background:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go.hit{background:#0759BD}
 /* the amount at the top of the tray stands a little lower than it did */
-#sh-tx .txhero{padding:10px 14px 12px}#sh-tx .txamt{margin-top:10px}#sh-tx .txamt b,#sh-tx .txamt input{font-size:36px;line-height:42px;height:42px}
+#sh-tx .txhero{padding:10px 14px 12px}#sh-tx .txamt{margin-top:10px}#sh-tx .txamt b,#sh-tx .txamt input{font-size:36px;line-height:42px;height:42px}#sh-tx .txamt b.wrap{white-space:normal;height:auto;line-height:1.3;overflow:visible;overflow-wrap:anywhere;padding:4px 0}
 /* the plain number pad: the same keys without the sums */
 .npad.num{grid-template-columns:repeat(4,1fr)}.npad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
 .npad.flip{animation:padflip .22s cubic-bezier(.2,.8,.2,1)}@keyframes padflip{from{opacity:.2;transform:translateX(var(--fx,18px))}}
@@ -513,6 +514,7 @@ textarea.field{height:auto;padding:10px 12px}
 
 #sug{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;padding:8px 12px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #sug::-webkit-scrollbar{display:none}
+.sheet #sug{position:static;z-index:auto;background:none;border-top:0;border-bottom:1px solid var(--line);padding:2px 12px 10px}
 #sug.on{display:flex}
 #sug button{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 5px;border-radius:21px;background:var(--card);text-align:left;max-width:78vw}
 #sug button .mk{width:32px;height:32px;font-size:16px}
@@ -1766,6 +1768,8 @@ function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX
     let sx=0,sy=0,moved=false;bt.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
     bt.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>8||Math.abs(e.touches[0].clientY-sy)>8)moved=true},{passive:true});
     const pick=e=>{e.preventDefault();e.stopPropagation();if(moved){moved=false;return}sugPick(o)};bt.addEventListener('mousedown',e=>e.preventDefault());bt.addEventListener('touchend',pick);bt.addEventListener('click',pick);b.append(bt)}
+  /* the row sits in the tray itself, directly under the field being typed in, so it is in view whatever the keyboard is doing */
+  {const row=el.closest('.frow');if(row&&b.previousElementSibling!==row)row.after(b)}
   b.scrollLeft=0;sugPlace();b.classList.add('on')}
 function sugPick(o){tick();
   if(sugKind==='cat'){$('tx-cat').value=o.cat;txCatMk();$('sug').classList.remove('on');try{$('tx-cat').blur()}catch(e){}return}
@@ -1787,14 +1791,16 @@ function calcEval(e){e=e.replace(/[-+*\/.]+$/,'');if(!e)return NaN;const tk=e.ma
   for(let i=0;i<tk.length;i++){const t=tk[i];if(t==='*'||t==='/'){const b=parseFloat(tk[++i]),a=st.pop();st.push(t==='*'?a*b:a/b)}else if(t==='+'||t==='-')st.push(t);else st.push(parseFloat(t))}
   let v=st[0];for(let i=1;i<st.length;i+=2)v=st[i]==='+'?v+st[i+1]:v-st[i+1];return isFinite(v)?Math.round(v*100)/100:NaN}
 function calcNum(t){const p=t.split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(p.length>1?'.'+p[1]:'')}
+/* the amount line always shows the whole sum: it is set smaller until it fits, and past the smallest size it runs on to further lines */
+function dispFit(d){d.classList.remove('wrap');let z=36;d.style.fontSize=z+'px';while(z>18&&d.scrollWidth>d.clientWidth+1){z-=2;d.style.fontSize=z+'px'}if(d.scrollWidth>d.clientWidth+1)d.classList.add('wrap')}
 function calcDraw(){const d=$('tx-disp'),e=CALC.s,hasOp=/\d[-+*\/]/.test(e),v=calcEval(e);
   d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);
-  const n=d.textContent.length;d.style.fontSize=(n<=10?42:Math.max(19,Math.round(42*10.5/n)))+'px';
+  dispFit(d);
   $('tx-amt').value=isNaN(v)||v<0?'':String(v);
   const go=$('tx-go');clear(go);if(hasOp)go.textContent='=';else go.append(h('i',{class:'ph-bold ph-check'}));
   const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+calcNum(String(v))}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
 function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);if(!(cur===want||isNaN(cur)&&isNaN(want)&&!$('tx-amt').value)){CALC.s=isNaN(want)?'':String(Math.abs(want))}if(!$('tx-sub').dataset.eq)calcDrawLite()}
-function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);const n=d.textContent.length;d.style.fontSize=(n<=10?42:Math.max(19,Math.round(42*10.5/n)))+'px'}
+function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);dispFit(d)}
 function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
@@ -1823,6 +1829,11 @@ padMode(padCalc);
   /* a sideways move on the pad belongs to the pad alone: the phone must not drag the page behind the tray with it */
   p.addEventListener('touchmove',e=>{const t=e.touches[0];if(g){const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.abs(dx)>Math.abs(dy)){g.h=true}if(!g.done&&Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.5){g.done=true;padSw=Date.now();tick();padMode(!padCalc,dx<0?1:-1)}}if(g&&g.h&&e.cancelable)e.preventDefault()},{passive:false});
   p.addEventListener('touchend',()=>{g=null})})();
+/* a key shows that it has been touched the way the phone's keys do: it changes shade the instant the finger lands and for a moment after it lifts */
+(function(){const p=$('tx-pad');let cur=null;const off=()=>{const b=cur;cur=null;if(b)setTimeout(()=>b.classList.remove('hit'),90)};
+  p.addEventListener('touchstart',e=>{const b=e.target.closest('button');if(cur&&cur!==b)cur.classList.remove('hit');cur=b;if(b)b.classList.add('hit')},{passive:true});
+  p.addEventListener('touchmove',e=>{if(!cur)return;const t=e.touches[0],r=cur.getBoundingClientRect();if(t.clientX<r.left-12||t.clientX>r.right+12||t.clientY<r.top-12||t.clientY>r.bottom+12){cur.classList.remove('hit');cur=null}},{passive:true});
+  p.addEventListener('touchend',off);p.addEventListener('touchcancel',off)})();
 $('tx-pad').addEventListener('click',e=>{if(Date.now()-padSw<350)return;const b=e.target.closest('button');if(!b)return;tick();calcKey(b.dataset.k)});
 /* touching a detail that needs the keyboard puts the calculator away; the account and the date can be changed with it still open */
 $('tx-rest').addEventListener('focusin',e=>{/* words are typed on the phone's own keyboard; the app's pads are for the amount only */if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
@@ -2417,7 +2428,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='144';let updAt=0;
+const APP_V='145';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
