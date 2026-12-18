@@ -371,6 +371,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #l-acc .big{font:700 40px/46px var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#l-acc .big .cur{font-size:.5em;font-weight:500;opacity:.75;margin-right:.3em;letter-spacing:0}#l-acc .lbl{font-size:13px;opacity:.75;margin-top:2px}
 /* the summary charts fade out at their edges, like the line in the home header */
 .sumhero svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 14px),transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
+.sumtop{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:10px;z-index:5}.sumtop h3{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumtop h3 small{font:500 14px var(--fb);color:var(--mute);margin-left:9px;letter-spacing:0}
+#sum-pop{position:absolute;right:0;top:44px;min-width:176px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--shbg,var(--bg)) 88%,var(--ink) 12%);box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 0 0 1px var(--line);animation:rise .2s cubic-bezier(.2,.8,.2,1)}#sum-pop[hidden]{display:none}
+#sum-pop button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:42px;padding:0 12px;border-radius:12px;font-size:15px;text-align:left}#sum-pop button.on{font-weight:600;background:rgba(var(--hov),.1)}
 #sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
 #sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
@@ -848,8 +851,9 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" data-close>Done</button></div>
 </div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
-  <div class="grab"></div><h3>Summary</h3>
-  <div class="txhero sumhero"><div class="types" id="sum-seg"></div><div id="sum-top"></div></div>
+  <div class="grab"></div>
+  <div class="sumtop"><h3>Summary<small id="sum-per"></small></h3><button class="gear" id="sum-cal" aria-label="Choose the period" aria-haspopup="menu" aria-expanded="false"><i class="ph ph-calendar-blank"></i></button><div id="sum-pop" role="menu" hidden></div></div>
+  <div class="txhero sumhero"><div id="sum-top"></div></div>
   <div id="sum-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sum-more">Full insights</button></div>
 </div>
@@ -2380,9 +2384,14 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
   body.append(h('div',{class:'sumh',text:'Accounts'}),h('div',{class:'card'},rows))}
-function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sh-sum').querySelector('h3').textContent='Summary';$('sum-more').textContent='Full insights';
+function sumPop(on){const p=$('sum-pop');p.hidden=!on;$('sum-cal').setAttribute('aria-expanded',on?'true':'false')}
+$('sum-cal').addEventListener('click',e=>{e.stopPropagation();tick();sumPop($('sum-pop').hidden)});
+document.addEventListener('click',e=>{if(!$('sum-pop').hidden&&!e.target.closest('#sum-pop'))sumPop(false)});
+function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sum-more').textContent='Full insights';
   const days=spanDays(),mo=S.span==='m',o=summary(days),nw=hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
-  const seg=clear($('sum-seg'));for(const [n,l] of [['m','Month'],[30,'30 days'],[90,'90 days'],[365,'1 year']])seg.append(h('button',{class:n===S.span?'on':'',text:l,onclick:()=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}}));
+  /* the period is named beside the title and chosen from a short list under the calendar button */
+  {const P=[['m','This month'],[30,'30 days'],[90,'90 days'],[365,'1 year']],pop=clear($('sum-pop'));$('sum-per').textContent=(P.find(x=>x[0]===S.span)||P[0])[1];
+    for(const [n,l] of P)pop.append(h('button',{role:'menuitemradio','aria-checked':n===S.span?'true':'false',class:n===S.span?'on':'',onclick:e=>{e.stopPropagation();sumPop(false);if(n===S.span)return;S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}tick();cache={};S.drawT0=S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},h('span',{text:l}),n===S.span?ico('check'):null))}
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   if(SC==='inv'){drawInvSum(body);return}
   /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
@@ -2740,7 +2749,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='179';let updAt=0;
+const APP_V='180';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
