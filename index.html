@@ -1330,7 +1330,7 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* one chart style everywhere: a faint grid that fades out toward the edges, a soft fill, a smooth line and a marked last point */
 /* the label at the end of the net worth line shows the change as a percentage or as money; a tap on it switches between the two, on the home header and in the summary alike */
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
-const LINE_MS=1500,BAR_MS=620,BAR_GAP=40;
+const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
 const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
 function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary()}
@@ -2795,7 +2795,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='191';let updAt=0;
+const APP_V='192';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
