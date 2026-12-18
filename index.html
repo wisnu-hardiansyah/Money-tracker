@@ -1477,7 +1477,7 @@ function renderLedger(){
   for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const v=fa?r.v:conv(r.v,a.ccy,S.disp);if(v==null){skipped++;continue}if(v>=0)inc+=v;else out-=v}
   const sh=v=>fmt(v,cc,{short:true}),net=inc-out;
   body.append(h('div',{class:'pad',style:'margin-top:10px;padding:0 12px'},fa?null:h('div',{class:'tiles htiles',style:'margin-top:0'},h('div',{},h('span',{text:'In'}),h('b',{class:'pos',text:sh(inc)})),h('div',{},h('span',{text:'Out'}),h('b',{class:'neg',text:sh(out)})),h('div',{},h('span',{text:'Net'}),h('b',{class:net>=0?'pos':'neg',text:sh(net)})))),
-    fa&&!skipped?null:h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
+    fa&&!skipped?'':h('p',{class:'note',text:rows.length.toLocaleString('en-GB')+(rows.length===1?' transaction':' transactions')+(skipped?' · '+skipped+' left out, no exchange rate':'')}));
   /* one account's page opens with its own header, straight on the page like the home header: the icon and name, the balance large, settings in the corner. Search, the filters, the month and the totals follow under it */
   {const hd=clear($('l-acc'));hd.hidden=!fa;$('l-h1').hidden=!!fa;setGlow(fa||null);
     if(fa){const bal=balances().get(fa.id),other=fa.ccy!==S.disp?conv(bal,fa.ccy,S.disp):null,big=h('div',{class:'big'});setBig(big,fmt(bal,fa.ccy));big.style.fontSize='';
@@ -2740,7 +2740,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='178';let updAt=0;
+const APP_V='179';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
