@@ -2800,7 +2800,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='194';let updAt=0;
+const APP_V='195';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2925,7 +2925,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
     requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0)})}
   add(list.length?h('p',{class:'hintl',style:'margin:10px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
     h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},bl?[h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]:[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null,
-      h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add by hand'),/* an account kept as one updated value, with nothing listed in it, has no use for pasting a list of holdings */fundLike?null:h('button',{class:'pill',onclick:()=>{$('ps-text').value=holdOf(a.id).map(x=>[x.s,r6(x.u/lot),r6(x.c),pxOf(x.s)||''].join(' ').trim()).join('\n');$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste list'),
+      fundLike?null:h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add by hand'),/* an account kept as one updated value, with nothing listed in it, has no use for pasting a list of holdings */fundLike?null:h('button',{class:'pill',onclick:()=>{$('ps-text').value=holdOf(a.id).map(x=>[x.s,r6(x.u/lot),r6(x.c),pxOf(x.s)||''].join(' ').trim()).join('\n');$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste list'),
       h('button',{class:'pill',onclick:()=>{while(openSheets.length)closeSheet();goAccount(a.id)}},ico('list'),'Entries')]));
   if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase, Add by hand for something you already own, or Paste list to bring in everything at once.'})));return}
   if(!list.length){const fs=fundStat(a.id);
