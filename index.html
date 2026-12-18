@@ -137,8 +137,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .sbars .col{margin:0 7%}
 :root[data-live] .sbars .inc{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}:root[data-live] .sbars button:not(.on) .inc{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 55%,transparent)!important}:root[data-live] .sbars .on .inc{box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 :root[data-live] .legend .lg-in{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
-:root[data-live] .sbars .over{border-radius:5px 5px 0 0!important;opacity:1!important;background:color-mix(in srgb,var(--neg) 26%,transparent)!important;box-shadow:none!important;border:1.3px solid color-mix(in srgb,var(--hero-ink) 88%,transparent);border-bottom:0;box-sizing:border-box}:root[data-live] .sbars button:not(.on) .over{border-color:color-mix(in srgb,var(--hero-ink) 55%,transparent)}
-:root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;border-color:var(--hero-ink);border-width:1.5px 1.5px 0}
+:root[data-live] .sbars .over{border-radius:5px 5px 0 0!important;opacity:1!important;background:color-mix(in srgb,var(--neg) 26%,transparent)!important;border:0!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}/* the bar below it carries two outlines, income's and spending's, one on the other; the cap has one, so it is drawn at their combined strength */:root[data-live] .sbars button:not(.on) .over{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 80%,transparent)!important}
+:root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 /* the spending bar is laid over the foot of the coral one and is not see-through where they meet, so no coral shows inside it */
 :root[data-live] .sbars .out{-webkit-backdrop-filter:none}
 :root[data-live] .legend .lg-ov{background:color-mix(in srgb,var(--neg) 30%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
@@ -346,7 +346,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .kmix{margin:0 2px 14px}.kbar{display:flex;gap:3px;height:8px}.kbar i{background:var(--ink);border-radius:4px;min-width:4px}.kleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--mute)}.kleg span{display:inline-flex;align-items:center;gap:6px}.kleg i{width:8px;height:8px;border-radius:50%;background:var(--ink)}.kleg b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 #acc-ist button,#hd-kind button{font-size:13.5px;height:36px}
 #sum-top .lbl b{font-weight:600}#sum-top .lbl b.pos{color:var(--cin)}#sum-top .lbl b.neg{color:var(--cout)}
-#sp-body .card{margin-left:0;margin-right:0}#sp-body .sumh{margin-left:4px}
+/* the top of each summary is not a card: like the home header it sits straight on the tray, and only what follows is carded */
+.sumhero{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;padding:0 2px!important;margin-top:6px}.sumhero::after{display:none}.sumhero svg{margin-bottom:4px}.sumhero .big{margin-top:10px}
+#sp-body .card,#sv-body .card{margin-left:0;margin-right:0}#sp-body .sumh,#sv-body .sumh{margin-left:4px}#sv-body button.say{width:100%;text-align:left;font:inherit;color:inherit}#sv-body .say b{font-weight:600}
 #sh-spend .sprow{align-items:flex-start}#sh-spend .sprow .mk{margin-top:1px}#sh-spend .spl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#sh-spend .spl .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sh-spend .spl .amt{flex:none;font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
 #sh-spend .sprow .catbar,#sh-spend .sprow .budbar{margin-top:7px}#sh-spend .sprow .t2{margin-top:5px}#sh-spend .sprow .t2.neg{color:var(--neg)}#sh-spend .sumhero .hchip.kept i{background:color-mix(in srgb,var(--hero-ink) 12%,transparent)!important;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 60%,transparent)!important;color:var(--hero-ink)!important}
 .sumh{font:600 12.5px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 8px}
@@ -594,7 +596,7 @@ textarea.field{height:auto;padding:10px 12px}
 @keyframes navL{from{opacity:.35;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
 @keyframes navR{from{opacity:.35;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
 /* every tray that opens from the home header is the same height, whatever it holds; the content scrolls inside and the buttons stay at the foot */
-#sh-sum,#sh-spend{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*{flex:none}#sh-sum>.acts,#sh-spend>.acts{margin-top:auto;padding-top:14px}
+#sh-sum,#sh-spend,#sh-save{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*,#sh-save>*{flex:none}#sh-sum>.acts,#sh-spend>.acts,#sh-save>.acts{margin-top:auto;padding-top:14px}
 #sh-sum .types button{font-size:13.5px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s}
 #port-body{padding:calc(env(safe-area-inset-top) + 14px) 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
@@ -808,6 +810,12 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="txhero sumhero"><div id="sp-top"></div></div>
   <div id="sp-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sp-more">Full insights</button></div>
+</div>
+<div class="sheet" id="sh-save" role="dialog" aria-label="Saving this year">
+  <div class="grab"></div><h3>Summary</h3>
+  <div class="txhero sumhero"><div id="sv-top"></div></div>
+  <div id="sv-body"></div>
+  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">Full insights</button></div>
 </div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
   <div class="grab"></div><h3>Summary</h3>
@@ -2284,6 +2292,8 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   /* drawn the way the home header draws its line: the same smoothed curve through the same thinned points, a haze under it that fades downward, and a soft fade at the left edge */
   const keep=[];for(let i=0;i<N;i++)if(N<=120||i===N-1||(N-1-i)%3===0)keep.push(i);
+  /* each point is the average of the days around it, so jumps on the days money is added become slopes. The line no longer passes through each day's exact figure; only its last point is exact */
+  {const w=Math.max(2,Math.round(N/16)),avg=a=>a.map((_,i)=>{let t=0,c=0;for(let j=Math.max(0,i-w);j<=Math.min(N-1,i+w);j++){t+=a[j];c++}return t/c}),sv=avg(val),sp=avg(put);sv[N-1]=val[N-1];sp[N-1]=put[N-1];for(let i=0;i<N;i++){val[i]=sv[i];put[i]=sp[i]}}
   const X=i=>IN+(N>1?i/(N-1):1)*(W-2*IN-6),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),PT=a=>keep.map(i=>[X(i),Y(a[i])]),vp=PT(val),pp=PT(put),dv=smoothD(vp),dp=smoothD(pp);
   const ex=X(N-1),ey=Y(val[N-1]),py=Y(put[N-1]),id='iv'+uid(),defs=SVG('defs',{});
   const ag=SVG('linearGradient',{id:id+'a',x1:0,x2:0,y1:0,y2:1});ag.append(SVG('stop',{offset:0,'stop-color':'var(--hline)','stop-opacity':.3}),SVG('stop',{offset:1,'stop-color':'var(--hline)','stop-opacity':0}));
@@ -2374,12 +2384,53 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   body.append(h('div',{class:'sumh',text:'Biggest purchases'}));
   body.append(h('div',{class:'card'},bigs.length?bigs.map(o=>{const r=o.r,m=catMeta(r.c||''),acc=accById(r.a),when=new Date(r.d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();setTimeout(()=>openTx(r),260)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:r.n||r.p||(r.c?r.c.split('►').pop().trim():'Purchase')}),h('div',{class:'t2',text:[when,r.p&&r.n?r.p:null,acc?acc.name:null].filter(Boolean).join(' · ')})),h('span',{class:'amt',text:fmt(o.v,S.disp,{short:o.v>=1e7})}))}):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:'No purchases yet this month.'}))))}
+/* ---------- the saving tray answers one thing: am I keeping money over time? What was kept this month and the rate on top; one line of what has been kept, adding up month by month this year, with last year as a ghost behind it; then the best month, the worst, and the category that tipped the worst one ---------- */
+function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5,7),sh=v=>fmt(v,S.disp,{short:true}),p2m=m=>String(m).padStart(2,'0');
+  const mName=(k,o)=>new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString('en-GB',o||{month:'long'}),A=k=>agg(k),cur=A(ym),kept=cur.inc-cur.out,rate=cur.inc>0?kept/cur.inc*100:null;
+  const box=clear($('sv-top')),big=h('div',{class:'big'});setBig(big,fmt(kept,S.disp,{plus:true}));big.style.fontSize='';
+  box.append(big,h('div',{class:'lbl',text:rate==null?(cur.out>0?'Nothing has come in yet in '+mName(ym):'Kept so far in '+mName(ym)):kept>=0?'Kept in '+mName(ym)+', '+Math.round(rate)+'% of what came in':'Spent more than came in during '+mName(ym)}));
+  const chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
+  box.append(h('div',{class:'hchips'},chip('in','arrow-down-left','Came in this month',sh(cur.inc)),chip('out','arrow-up-right','Spent this month',sh(cur.out))));
+  /* kept so far, adding up through the year */
+  const run=(y,upTo)=>{const a=[0];let t=0;for(let m=1;m<=upTo;m++){const g=A(y+'-'+p2m(m));t+=g.inc-g.out;a.push(t)}return a},now=run(yr,cm),hasPrev=[...S.months.keys()].some(k=>k.slice(0,4)===String(yr-1)&&S.months.get(k).rows.length),prev=hasPrev?run(yr-1,12):null;
+  const svg=SVG('svg',{role:'img','aria-label':'Kept so far in '+yr+': '+fmt(now[cm],S.disp)+(prev?'. By the same month of '+(yr-1)+': '+fmt(prev[cm],S.disp):'')});box.append(svg);
+  const W=Math.max(200,Math.round(svg.getBoundingClientRect().width)||340),H=126,IN=14,pt=18,pb=16,all=now.concat(prev||[]),lo=Math.min(0,...all),hi=Math.max(0,...all),rg=(hi-lo)||1;
+  svg.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
+  const X=m=>IN+m/12*(W-2*IN-46),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),PT=a=>a.map((v,i)=>[X(i),Y(v)]),vp=PT(now),dv=vp.length>1?smoothD(vp):'',id='sv'+uid(),defs=SVG('defs',{});
+  const ag=SVG('linearGradient',{id:id+'a',x1:0,x2:0,y1:0,y2:1});ag.append(SVG('stop',{offset:0,'stop-color':'var(--hline)','stop-opacity':.3}),SVG('stop',{offset:1,'stop-color':'var(--hline)','stop-opacity':0}));defs.append(ag);svg.append(defs);
+  if(lo<0)svg.append(SVG('line',{x1:IN,x2:W-IN,y1:Y(0).toFixed(1),y2:Y(0).toFixed(1),stroke:'var(--hline)','stroke-width':'1',opacity:'.22'}));
+  const lab=(x,y,t,o,anchor)=>{const e=SVG('text',{x:x.toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':anchor||'start',opacity:o});e.textContent=t;svg.append(e)};
+  const ex=vp[vp.length-1][0],ey=vp[vp.length-1][1];
+  if(prev){const pp=PT(prev);svg.append(SVG('path',{d:smoothD(pp),fill:'none',stroke:'var(--hline)','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'1 5',opacity:'.55'}));
+    let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);lab(pp[12][0]+6,gy,String(yr-1),'.6')}
+  if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
+  svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
+  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');
+  /* the list underneath */
+  const body=clear($('sv-body')),say=(ic,col,parts,fn)=>h(fn?'button':'div',Object.assign({class:'say'+(fn?' tap':'')},fn?{onclick:()=>{tick();fn()}}:{}),mark(ic,col,true),h('p',{},parts)),B=t=>h('b',{text:t});
+  const seeMonth=k=>{closeSheet();S.fcat='';S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')},seeCat=(k,n)=>{closeSheet();S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')};
+  const ms=[];for(let m=1;m<=cm;m++){const k=yr+'-'+p2m(m),g=A(k);if(g.n>0&&(g.inc>0||g.out>0))ms.push({k,g,kept:g.inc-g.out})}
+  /* the month still running is left out of best and worst once there are finished months to compare */
+  const done=ms.filter(x=>x.k!==ym),pool=done.length>=2?done:ms,items=[];
+  const yKept=now[cm],yInc=ms.reduce((t,x)=>t+x.g.inc,0);
+  items.push(say('piggy-bank',yKept>=0?'pine':'vermilion',yKept>=0?['Kept ',B(sh(yKept)),' so far in '+yr+(yInc>0?', '+Math.round(yKept/yInc*100)+'% of what came in.':'.')]:['Spent ',B(sh(-yKept)),' more than came in so far in '+yr+'.']));
+  if(prev&&Math.abs(prev[cm])>1){const d=yKept-prev[cm];items.push(say('calendar-blank','indigo',[B(sh(Math.abs(d))),(d>=0?' ahead of':' behind')+' where '+(yr-1)+' stood by the end of '+mName(ym)+'.']))}
+  if(pool.length>=2){const best=pool.reduce((a,b)=>b.kept>a.kept?b:a),worst=pool.reduce((a,b)=>b.kept<a.kept?b:a);
+    items.push(say('trend-up','pine',['Best month: ',B(mName(best.k)),best.kept>=0?', kept '+sh(best.kept)+(best.g.inc>0?' ('+Math.round(best.kept/best.g.inc*100)+'%).':'.'):', '+sh(-best.kept)+' over.'],()=>seeMonth(best.k)));
+    if(worst.k!==best.k){items.push(say('trend-down','vermilion',['Worst month: ',B(mName(worst.k)),worst.kept>=0?', kept only '+sh(worst.kept)+'.':', spent '+sh(-worst.kept)+' more than came in.'],()=>seeMonth(worst.k)));
+      /* what tipped it: the category furthest above its usual level in the other months */
+      const others=ms.filter(x=>x.k!==worst.k&&x.k!==ym);let top=null;if(others.length)for(const [n,v] of worst.g.cats){const usual=others.reduce((t,x)=>t+(x.g.cats.get(n)||0),0)/others.length,d=v-usual;if(d>0&&(!top||d>top.d))top={n,d,v,usual}}
+      if(top&&top.d>=Math.max(1,worst.g.out*.05)){const m=catMeta(top.n);items.push(say(m.i,m.c,['What tipped it: ',B(top.n.split('►').pop().trim()),', '+sh(top.v)+' that month against a usual '+sh(top.usual)+'.'],()=>seeCat(worst.k,top.n)))}}}
+  else items.push(say('hourglass','slate',['Best and worst months appear once two months of '+yr+' have entries.']));
+  body.append(h('div',{class:'sumh',text:'This year'}),h('div',{class:'card'},items))}
+function openSave(){drawSave();openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
+$('sv-more').addEventListener('click',()=>{tick();closeSheet();go('insights')});
 function openSpend(){drawSpend();openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
 $('sp-more').addEventListener('click',()=>{tick();closeSheet();go('insights')});
 function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
 document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
   if(e.target.closest('button')||!S.accounts.length)return;tick();const c=S.hcard||'nw';
-  if(c==='spend'){openSpend();return}if(c==='save'){go('insights');return}if(c==='hold'){openSummary('inv');return}
+  if(c==='spend'){openSpend();return}if(c==='save'){openSave();return}if(c==='hold'){openSummary('inv');return}
   if(c==='nw'||c==='inv'){openSummary(c);return}const a=accById(c.slice(4));
   if(!a){openSummary();return}if(a.inv)openPort(a.id);else goAccount(a.id)});
 let heroSw=0;
@@ -2620,7 +2671,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='169';let updAt=0;
+const APP_V='171';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
