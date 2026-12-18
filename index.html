@@ -247,6 +247,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <div id="amb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="topfade" aria-hidden="true"></div>
 <div id="edge" aria-hidden="true"><i></i></div>
+<div id="fadeT" aria-hidden="true"></div><div id="fadeB" aria-hidden="true"></div>
 <main id="scroll">
 <div id="status" role="status"></div>
 
@@ -331,6 +332,22 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* Buy and Sell side by side behind a holding: one wash in two colours, the way Edit and Archive share theirs, mirrored to the right-hand side */
 .swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
 .swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
+.ledmore{height:1px}
+.ppg{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:18px -16px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.ppg::-webkit-scrollbar{display:none}
+.ppg>.pcard{flex:0 0 100%;min-width:0;height:142px;scroll-snap-align:start;scroll-snap-stop:always;position:relative;box-sizing:border-box}
+.pacc .ppg .hsp{margin:0}.ppg .hsp .hgrid{inset:0}
+.pdots{display:flex;justify-content:center;gap:5px;height:12px;align-items:center;margin-top:6px}.pdots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}.pdots i.on{width:14px;opacity:.6}
+.psplit{display:flex;align-items:center;gap:20px;padding:0 26px}.pdn{width:128px;height:128px;flex:none}.pdn .sweep{transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1)}.psplit.in .pdn .sweep{stroke-dashoffset:0}
+.pdn-n{font:700 22px var(--fd);fill:var(--ink)}.pdn-l{font:500 10px var(--fb);fill:var(--mute)}
+.pleg{flex:1;min-width:0;display:grid;gap:5px;opacity:0;transform:translateY(4px);transition:opacity .45s .35s,transform .45s .35s}.psplit.in .pleg{opacity:1;transform:none}
+.pleg>div{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}.pleg i{width:8px;height:8px;border-radius:50%;flex:none}.pleg b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pleg span{color:var(--mute)}
+.pmov{--cin:#1E8A55;--cout:#D9604F}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pmov{--cin:#5FE8A2;--cout:#FF8E7C}}:root[data-theme="dark"] .pmov{--cin:#5FE8A2;--cout:#FF8E7C}
+.pmov{padding:2px 22px 0;display:flex;flex-direction:column;justify-content:center;gap:9px}.pmh{font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:1px}
+.pmr{display:grid;grid-template-columns:52px 1fr 58px 62px;align-items:center;gap:8px;font-size:13px}.pmr b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmb{height:7px;border-radius:4px;background:rgba(var(--hov),.1);overflow:hidden;display:block}.pmb i{display:block;height:100%;border-radius:4px;transform:scaleX(0);transform-origin:left;transition:transform .62s cubic-bezier(.2,.8,.2,1)}.pmov.in .pmb i{transform:none}
+.pmr.up .pmb i{background:var(--cin,#1E8A55)}.pmr.dn .pmb i{background:var(--cout,#CF4A31)}.pmr.up .pmp{color:var(--cin,#1E8A55)}.pmr.dn .pmp{color:var(--cout,#CF4A31)}.pmp{text-align:right;font-weight:600}.pma{text-align:right;color:var(--mute);font-size:12px}
+@media (prefers-reduced-motion:reduce){.pdn .sweep,.pleg,.pmb i{transition:none}}
+#p-acc .la-flow{flex-wrap:nowrap;gap:5px}#p-acc .la-flow .hchip{padding:0 8px 0 3px;gap:4px}#p-acc .la-flow .hchip b{font-size:13px}#p-acc .la-flow button.hchip.cal{padding:0 8px 0 3px;gap:2px;flex:none}#p-acc .la-flow.tight button.hchip.cal{padding:0 4px}#p-acc .la-flow.tight button.hchip.cal b{display:none}button.hchip.cal{border:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}button.hchip.cal:active{transform:scale(.94)}button.hchip.cal i{font-size:14px;opacity:.85}
 .holdh{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}.sortb{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;font:600 13px var(--fb);color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sortb i{font-size:17px}
 .swacts.buy{--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.buy{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.buy{--sb:#5FE8A2}:root[data-theme="light"] .swacts.buy{--sb:#1E8A55}.swacts.l.buy::before{width:calc(100% + 14px);background:linear-gradient(90deg,color-mix(in srgb,var(--sb) 22%,transparent) 0,color-mix(in srgb,var(--sb) 12%,transparent) 62%,transparent)}.swacts.l.buy .swb{color:var(--sb)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}}
@@ -740,7 +757,13 @@ nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 /* the page also fades out at the top, under the clock and the battery, the same way it does at the bottom */
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-#scroll{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
+/* The soft edges at the top and foot of every page used to be a mask over the whole scrolling page, which the phone had to rework for every frame of a scroll. They are now two fixed strips of the page's own background laid over the content, which cost nothing while scrolling. On an account's page the top strip stays away until the header has scrolled off, as before. */
+#fadeT,#fadeB{position:fixed;left:0;right:0;z-index:2;pointer-events:none;--fb:#ECEFE9;--ft:#FDFDFC}
+#fadeT{top:0;height:calc(env(safe-area-inset-top) + 10px);opacity:var(--acch,1);background:linear-gradient(to bottom,var(--ft) 0,var(--ft) 28%,color-mix(in srgb,var(--ft) 72%,transparent) 62%,transparent)}
+#fadeB{bottom:0;height:calc(140px + env(safe-area-inset-bottom)*.4);background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--fb) 86%,transparent) 47%,var(--fb) 76%,var(--fb) 100%)}
+:root[data-live] #fadeT,:root[data-live] #fadeB{--fb:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #fadeT,:root:not([data-theme="light"]) #fadeB{--fb:var(--bg);--ft:#2B2F41}}
+:root[data-theme="dark"] #fadeT,:root[data-theme="dark"] #fadeB{--fb:var(--bg);--ft:#2B2F41}:root[data-theme="light"] #fadeT,:root[data-theme="light"] #fadeB{--fb:var(--bg);--ft:#FDFDFC}
 /* no mark under the open tab: its icon is simply the brighter one */
 #pill{display:none}
 /* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
@@ -1600,11 +1623,20 @@ function renderLedger(){
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);
-  for(const r of rows){if(r.d!==cur){cur=r.d;
-      body.append(h('div',{class:'day'},h('span',{text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined})}),fa?h('span',{class:'num',text:fmt(dayNet.get(r.d),fa.ccy,{plus:true})}):null));
-      card=h('div',{class:'card'});body.append(card)}
-    card.append(txRow(r))}
-  if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))}
+  /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
+  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),first=Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
+  const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
+        body.append(h('div',{class:'day'},h('span',{text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined})}),fa?h('span',{class:'num',text:fmt(dayNet.get(r.d),fa.ccy,{plus:true})}):null));
+        card=h('div',{class:'card'});body.append(card)}
+      card.append(txRow(r))}LED.n=upTo};
+  fill(first);
+  if(LED.n>=rows.length){foot();return}
+  const more=h('div',{class:'ledmore','aria-hidden':'true'});body.append(more);
+  const next=()=>{if(LED.key!==key||!more.isConnected)return;more.remove();fill(LED.n+60);if(LED.n>=rows.length){if(LED.io){LED.io.disconnect();LED.io=null}foot();return}body.append(more)};
+  if('IntersectionObserver' in window){LED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))next()},{root:$('scroll'),rootMargin:'0px 0px 1100px 0px'});LED.io.observe(more)}
+  else{fill(rows.length);more.remove();foot()}}
+const LED={key:'',n:0,io:null};
 function drawLF(){const b=clear($('lf-body')),amt=S.fmin!=null||S.fmax!=null,row=(ic,label,val,on,kind)=>h('button',{class:'row',onclick:()=>{tick();openFilter(kind)}},h('span',{class:'mk sm',style:'--c:var(--'+(on?'ink':'mute')+')'},ico(ic,on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),h('div',{class:'t2',text:val})),ico('caret-right'));
   b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),document.body.classList.contains('accpg')?null:row('bank','Account',S.facc&&accById(S.facc)?accById(S.facc).name:'All accounts',!!S.facc,'account'),row('tag','Category',S.fcat||'All categories',!!S.fcat,'category'),
     row('coins','Amount',amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Any amount',amt,'amount'));
@@ -1645,7 +1677,7 @@ $('bud-see').addEventListener('click',()=>{const c=$('bud-cat').value;closeSheet
 /* a small list that drops from a button, in the same style as the currency list */
 function popMenu(bt,items){const old=$('cur-pop');if(old){old.remove();if(old._for===bt)return}const r=bt.getBoundingClientRect();
   const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},items.map(o=>h('button',{role:'option',class:o.on?'on':'','aria-selected':o.on?'true':'false',onclick:e=>{e.stopPropagation();pop.remove();if(!o.on)o.fn()}},o.label,o.on?h('i',{class:'ph-bold ph-check'}):null)));
-  pop._for=bt;document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));
+  pop._for=bt;document.body.append(pop);/* a menu dropped from a button near the left edge opens rightwards from it, never off the screen */if(pop.getBoundingClientRect().left<8){pop.style.right='auto';pop.style.left=Math.max(8,r.left)+'px'}requestAnimationFrame(()=>pop.classList.add('on'));
   const shut=e=>{if(pop.contains(e.target)||bt.contains(e.target))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 function nwHero(){/* the twin of the home header: the same card, built from the same parts, so size, type and line match exactly. Its period is its own, chosen from the small calendar */
@@ -1689,14 +1721,16 @@ function invParts(inSheet){
     const c=says(it);if(c)body.append(c)}
 
   return out}
-function renderInsights(){
+function renderInsights(part){
   if(S.insArr){renderInsArr();return}
   const oldBars=document.querySelector('#insights-body .sbars.wide'),oldX=oldBars?oldBars.scrollLeft:null;
-  const root=clear($('insights-body')),secs={},sect=k=>(secs[k]=h('section',{class:'isec','data-k':k}));let body=root;root.classList.remove('arranging');
+  /* picking a month changes only the saving and spending sections, so only those two are swapped; the net worth, investment and long-run sections stay as they are, charts and all */
+  const live=k=>document.querySelector('#insights-body>section.isec[data-k="'+k+'"]'),partial=part==='month'&&S.accounts.length&&!!live('save')&&!!live('spend');
+  const root=partial?$('insights-body'):clear($('insights-body')),secs={},sect=k=>(secs[k]=h('section',{class:'isec','data-k':k}));let body=root;root.classList.remove('arranging');
   if(!S.accounts.length){body.append(h('div',{class:'empty',text:S.ready?'Insights appear once you have accounts and transactions.':'Loading your data'}));return}
   const ser=nwSeries(),months=span(),sh=v=>fmt(v,S.disp,{short:true}),nowYm=months[months.length-1];
   if(!S.insYm||!months.includes(S.insYm))S.insYm=nowYm;
-  body=sect('nw');body.append(nwHero());
+  body=sect('nw');if(!partial)body.append(nwHero());
   const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),sel=agg(S.insYm),isNow=S.insYm===nowYm,day=new Date().getDate(),dim=new Date(+S.insYm.slice(0,4),+S.insYm.slice(5),0).getDate();
   const says=(items)=>items.length?h('div',{class:'card saycard'},h('div',{class:'sayh',text:'Insight'}),items.map(x=>h('div',{class:'say'},mark(x[0],x[1],true),h('p',{},x[2])))):null;
 
@@ -1706,7 +1740,7 @@ function renderInsights(){
   const first=months.findIndex(ym=>agg(ym).n>0),kept=sel.inc-sel.out,m12=months.slice(Math.max(0,Math.min(first<0?months.length:first,months.length-12))),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
   /* one shape per month: the outline is what came in, the fill rising inside it is what went out, so the empty part at the top is what was kept. Spending past the outline shows above it in red */
   const bars=h('div',{class:'sbars'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
-    return h('button',{class:(ym===S.insYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym)+': '+sh(a.inc)+' in, '+sh(a.out)+' out',onclick:()=>{S.insYm=ym;tick();renderInsights()}},
+    return h('button',{class:(ym===S.insYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym)+': '+sh(a.inc)+' in, '+sh(a.out)+' out',onclick:()=>{if(S.insYm===ym)return;S.insYm=ym;tick();renderInsights('month')}},
       h('span',{class:'col'},ovH>0?h('i',{class:'over',style:'bottom:0;height:'+(inH+ovH)+'%'}):null,a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,false?h('i',{class:'x'}):null),/* in a long row each January carries its year in place of its name */h('small',{style:m12.length>12&&ym.slice(5)==='01'?'font-weight:700;opacity:.9':null,text:m12.length>12&&ym.slice(5)==='01'?ym.slice(0,4):ymLabel(ym,true)}))}));
   if(m12.length>12){bars.classList.add('wide');const keepX=oldX!=null&&S.sbN===m12.length?oldX:null;S.sbN=m12.length;
     requestAnimationFrame(()=>{bars.scrollLeft=keepX!=null?keepX:bars.scrollWidth})}
@@ -1772,7 +1806,7 @@ function renderInsights(){
   const rs=h('div',{class:'types',style:'margin-top:12px;background:var(--bg)'},[[6,'6 months'],[12,'1 year'],[36,'3 years'],[0,'All']].map(([n,l])=>h('button',{class:S.range===n?'on':'',text:l,style:'height:32px;font-size:13px',onclick:()=>{S.range=n;tick();renderInsights()}})));
   body.append(h('div',{class:'sec'},h('h2',{text:'The long view'}),h('span',{class:'sub',text:'net worth by month'})),h('div',{class:'card in'},rd,wrap,rs));
   if(pts.length)setRd(pts.length-1);
-  for(const k of insOrder())if(secs[k]){root.append(secs[k]);const cs=[secs[k].querySelector('.ihero,.card'),...secs[k].querySelectorAll('.saycard')];for(const c of new Set(cs))if(c)c.append(h('span',{class:'igrip','aria-hidden':'true'},h('i',{})))}
+  for(const k of insOrder())if(secs[k]){if(partial){if(k!=='save'&&k!=='spend')continue;live(k).replaceWith(secs[k])}else root.append(secs[k]);const cs=[secs[k].querySelector('.ihero,.card'),...secs[k].querySelectorAll('.saycard')];for(const c of new Set(cs))if(c)c.append(h('span',{class:'igrip','aria-hidden':'true'},h('i',{})))}
 }
 /* ---------- the sections of Insights can be put in any order. Press and hold one and the page folds into a short stack of tiles, one per section, that wiggle and can be dragged; the others slide out of the way. Done opens it up again in the new order ---------- */
 const INSK=['nw','save','spend','inv','long'];
@@ -2448,6 +2482,8 @@ let dotsT=0,lastDots='',dotsOn=false;function dotsWake(){const d=$('hero-dots');
 function hcDots(){const l=hcards(),d=clear($('hero-dots'));if(!dotsOn||l.length<2)return;for(const c of l)d.append(h('i',{class:c===S.hcard?'on':''}))}
 function dailyNw(sc){sc=sc||'nw';const key='dnw'+S.disp+S.span+sc;if(cache[key])return cache[key];const end=today(),p=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
   let from,mark;if(S.span==='m'){const d0=new Date(end.slice(0,7)+'-01T00:00');d0.setMonth(d0.getMonth()-1);from=iso(d0);mark=end.slice(0,7)+'-01'}
+  else if(S.span==='ytd'){mark=end.slice(0,4)+'-01-01';const d0=new Date(mark+'T00:00');d0.setDate(d0.getDate()-Math.max(4,Math.round((new Date(end+'T00:00')-d0)/864e5*.18)));from=iso(d0)}
+  else if(S.span==='all'){let f=end;for(const [ym,m] of S.months){if(ym>f.slice(0,7))continue;for(const r of m.rows){if(r.d<f){const a=accById(r.a);if(a&&hcIn(a,sc))f=r.d}}}mark=from=f}
   else{mark=dayAgo(S.span-1);from=dayAgo(Math.round(S.span*(S.span>200?1.22:1.4)))}
   const delta=new Map();
   for(const [ym,m] of S.months){if(ym<from.slice(0,7))continue;for(const r of m.rows){if(r.d<from||r.d>end)continue;const a=accById(r.a);if(!a||!hcIn(a,sc))continue;const c=conv(r.v,a.ccy,S.disp);if(c!=null)delta.set(r.d,(delta.get(r.d)||0)+c)}}
@@ -2471,8 +2507,9 @@ function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches
 /* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
 const hT0=new Map();
 /* the line the home header draws, for any scope: net worth, all investments, or one account. The same drawing serves an investment account's own page */
-function heroLine(svg,sc,now,t0){const dn=dailyNw(sc),base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0;
-  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,fade:1,inset:16,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%3===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+function heroLine(svg,sc,now,t0,sp){const home=S.span;if(sp!=null)S.span=sp;try{heroLine0(svg,sc,now,t0)}finally{S.span=home}}
+function heroLine0(svg,sc,now,t0){const dn=dailyNw(sc),base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,stp=Math.max(3,Math.ceil(dn.length/260)),pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%stp===0;
+  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
@@ -2913,7 +2950,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='211';let updAt=0;
+const APP_V='213';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -3017,8 +3054,28 @@ function symMark(sym,tone){const m=h('span',{class:'mk tk',style:'--c:var(--'+(t
     if(f.data&&symSite(sym)===site){const q=S.sym[sym]||(S.sym[sym]={});q.fav={v:2,site,data:f.data,bg:f.bg,full:f.full};saveSym()}
     paintSym(m,sym,f,site)}).catch(()=>{});
   return m}
+/* the stretch of time the line on an investment account's page covers */
+const PSPANS=[[7,'Week','1W'],[30,'Month','1M'],['ytd','Year to date','YTD'],[365,'1 year','1Y'],['all','All time','All']];let PSP=30;try{const v=localStorage.getItem('mt-pspan'),f=PSPANS.find(p=>String(p[0])===v);if(f)PSP=f[0]}catch(e){}
 let PT=null,PS={k:'value',d:-1};try{const j=JSON.parse(localStorage.getItem('mt-psort')||'null');if(j&&['value','gain','name','lots'].includes(j.k)&&(j.d===1||j.d===-1))PS=j}catch(e){}
 const PSORT={value:['Value','Largest first','Smallest first',-1],gain:['Gain','Top gainers first','Top losers first',-1],name:['Name','A to Z','Z to A',1],lots:['Lots','Most first','Fewest first',-1]};
+/* On a page with holdings the foot of the header is three cards side by side, swiped like the home header: the value line, how the account is split (the five largest and the rest), and the holdings that have moved furthest from what was paid. The page keeps to the card it was on while it is open. */
+const PDCOL=['#5B8DEF','#2FC49B','#F2B33D','#EF6F6C','#A77BF3','#8A94A6'];let PCARD=0,PCACC=null;
+function portCards(a,list,svg){const line=h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg);if(!list.length)return [line];
+  if(PCACC!==a.id){PCACC=a.id;PCARD=0}
+  const tot=list.reduce((t,x)=>t+hVal(x),0)||1,by=list.slice().sort((x,y)=>hVal(y)-hVal(x)),top=by.slice(0,5).map(x=>[x.s,hVal(x)]),rest=by.slice(5).reduce((t,x)=>t+hVal(x),0);if(rest>0)top.push([by.length-5===1?by[5].s:'Others',rest]);
+  /* the split, as a ring */
+  const R=44,C=2*Math.PI*R,dn=SVG('svg',{viewBox:'0 0 120 120',class:'pdn','aria-hidden':'true'}),mid='pm'+uid(),mk=SVG('mask',{id:mid}),sw=SVG('circle',{cx:60,cy:60,r:R,fill:'none',stroke:'#fff','stroke-width':20,'stroke-dasharray':C.toFixed(2),'stroke-dashoffset':C.toFixed(2),transform:'rotate(-90 60 60)',class:'sweep'}),g=SVG('g',{mask:'url(#'+mid+')'});mk.append(sw);dn.append(mk,g);
+  let at=0;const gap=top.length>1?2.4:0;top.forEach(([n,v],i)=>{const len=v/tot*C,show=Math.max(.6,len-gap);g.append(SVG('circle',{cx:60,cy:60,r:R,fill:'none',stroke:PDCOL[i],'stroke-width':13,'stroke-linecap':'butt','stroke-dasharray':show.toFixed(2)+' '+(C-show).toFixed(2),'stroke-dashoffset':(-at-gap/2).toFixed(2),transform:'rotate(-90 60 60)'}));at+=len});
+  const t1=SVG('text',{x:60,y:58,'text-anchor':'middle',class:'pdn-n'});t1.textContent=list.length;const t2=SVG('text',{x:60,y:73,'text-anchor':'middle',class:'pdn-l'});t2.textContent=list.length===1?'holding':'holdings';dn.append(t1,t2);
+  const split=h('div',{class:'pcard psplit','aria-label':'Split: '+top.map(([n,v])=>n+' '+Math.round(v/tot*100)+' percent').join(', ')},dn,h('div',{class:'pleg'},top.map(([n,v],i)=>h('div',{},h('i',{style:'background:'+PDCOL[i]}),h('b',{text:n}),h('span',{class:'num',text:S.hide?'••':(v/tot*100).toFixed(v/tot<.1?1:0)+'%'})))));
+  /* the movers: furthest up and furthest down against what was paid */
+  const gp=x=>x.c>0&&x.u>0?(hVal(x)-x.u*x.c)/(x.u*x.c)*100:0,srt=list.slice().sort((x,y)=>gp(y)-gp(x)),pick=srt.length<=4?srt:[srt[0],srt[1],srt[srt.length-2],srt[srt.length-1]],mx=Math.max(1,...pick.map(x=>Math.abs(gp(x))));
+  const mov=h('div',{class:'pcard pmov'},h('div',{class:'pmh',text:'Movers · against what you paid'}),pick.map((x,i)=>{const p=gp(x),amt=hVal(x)-x.u*x.c;return h('div',{class:'pmr '+(p>=0?'up':'dn'),'aria-label':x.s+' '+(p>=0?'up ':'down ')+Math.abs(p).toFixed(1)+' percent'},h('b',{text:x.s}),h('span',{class:'pmb'},h('i',{style:'width:'+Math.max(3,Math.abs(p)/mx*100).toFixed(1)+'%;transition-delay:'+(i*BAR_GAP)+'ms'})),h('span',{class:'num pmp',text:(p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%'}),h('span',{class:'num pma',text:S.hide?'••':(amt>=0?'+':'−')+fmt(Math.abs(amt),a.ccy,{short:true})}))}));
+  const panes=[h('div',{class:'pcard'},line),split,mov],pg=h('div',{class:'ppg'},panes),dots=h('div',{class:'pdots','aria-hidden':'true'},panes.map((p,i)=>h('i',{class:i===PCARD?'on':''})));
+  const seen=i=>{if(panes[i]&&!panes[i].classList.contains('in')){panes[i].classList.add('in');if(i>0)ambHold(i===1?900:BAR_MS+200)}};
+  let raf=0;pg.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const i=Math.max(0,Math.min(2,Math.round(pg.scrollLeft/(pg.clientWidth||1))));if(i!==PCARD){PCARD=i;tick();[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))}seen(i)})},{passive:true});
+  requestAnimationFrame(()=>{if(!pg.isConnected)return;if(PCARD){pg.style.scrollSnapType='none';pg.scrollLeft=PCARD*pg.clientWidth;pg.style.scrollSnapType=''}requestAnimationFrame(()=>seen(PCARD))});
+  return [pg,dots]}
 function openPort(id){PT=id;S.portT0=performance.now()+340;while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else go('port')}
 function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
@@ -3031,14 +3088,16 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   /* the page opens like the home header does for investments, but for this one account: its icon and name, what it is worth, the same three small pills, and the same line, all on the account's own colour */
   {const hd=clear($('p-acc')),big=h('div',{class:'big'}),row=invSum().rows.find(r=>r.a.id===a.id),cost=row?row.cost:st.cost,g=row?row.g:st.gain,gp=Math.abs(cost)>1?g/cost*100:null,sh=v=>fmt(v,a.ccy,{short:true}),svg=SVG('svg',{id:'port-spark',viewBox:'0 0 320 46',preserveAspectRatio:'none'});
     setBig(big,fmt(val,a.ccy));big.style.fontSize='';setGlow(a,'p-glow');
+    /* a small calendar pill after the others picks how far back the line goes. Only the line is drawn again, nothing else on the page */
+    const pn=()=>PSPANS.find(p=>p[0]===PSP)||PSPANS[1],cb=h('b',{text:pn()[2]}),calb=h('button',{class:'hchip cal','aria-label':'Chart period: '+pn()[1]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(calb,PSPANS.map(p=>({label:p[1],on:p[0]===PSP,fn:()=>{PSP=p[0];try{localStorage.setItem('mt-pspan',String(PSP))}catch(e){}tick();cb.textContent=p[2];calb.setAttribute('aria-label','Chart period: '+p[1]+'. Tap to change');if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),performance.now(),PSP)}})))}},h('i',{class:'ph ph-calendar-blank'}),cb);
     /* gathered first and the empty places dropped, since a bare append would write the word null onto the page */
     hd.append(...[h('div',{class:'la-top'},h('button',{class:'gear','aria-label':'Back to home',onclick:()=>{tick();accBack()}},ico('caret-left')),h('span',{style:'flex:1'}),gearBtn(a)),
       h('div',{class:'la-id'},accMark(a),h('span',{class:'la-n'},h('b',{text:a.name}),h('small',{text:[a.grp||null,a.ccy].filter(Boolean).join(' · ')}))),big,
       !list.length&&!hs?h('div',{class:'lbl',text:(d=>d?'Last updated '+new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===yr?undefined:'numeric'}):'Not updated yet')(fundStat(a.id).last)}):null,
-      h('div',{class:'hchips la-flow'},h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':(g>=0?'Gain ':'Loss ')+sh(Math.abs(g))},h('i',{class:'ph ph-trend-'+(g>=0?'up':'down')}),h('b',{text:(g>=0?'+':'−')+sh(Math.abs(g))})),gp==null||S.hide?null:h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':'Return '+gp.toFixed(1)+' percent'},h('i',{class:'ph ph-percent'}),h('b',{text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))),
-      h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg)].filter(Boolean));
-    requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0)})}
-  add(list.length?h('p',{class:'hintl',style:'margin:10px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
+      h('div',{class:'hchips la-flow'},h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':(g>=0?'Gain ':'Loss ')+sh(Math.abs(g))},h('i',{class:'ph ph-trend-'+(g>=0?'up':'down')}),h('b',{text:(g>=0?'+':'−')+sh(Math.abs(g))})),gp==null||S.hide?null:h('span',{class:'hchip '+(g>=0?'in':'out'),'aria-label':'Return '+gp.toFixed(1)+' percent'},h('i',{class:'ph ph-percent'}),h('b',{text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'})),calb),
+      ...portCards(a,list,svg)].filter(Boolean));
+    requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0,PSP);/* when the four pills do not fit on one line, the calendar keeps its icon and drops its letters */const fl=calb.parentNode;if(fl){fl.classList.remove('tight');if(fl.scrollWidth>fl.clientWidth+1)fl.classList.add('tight')}})}
+  add(list.length&&st.noPx===st.n?h('p',{class:'hintl',style:'margin:10px 0 0',text:'No prices yet. Each stock is shown at what you paid until a price arrives.'}):null,
     null);
   /* with nothing listed, the two ways to bring in what is already owned are offered here, since they are needed once and then never again */
   if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0 0 12px;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase. If you already own things here, bring them in once:'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add one'),h('button',{class:'pill',onclick:()=>{$('ps-text').value='';$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste a list'))));return}
