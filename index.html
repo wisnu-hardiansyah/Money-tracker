@@ -58,6 +58,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, white carrying a little of the chart's own colour, the same tint as the fill under the line, whatever is passing behind them */
 :root[data-live] .view .card{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent),0 8px 24px rgba(20,25,50,.05)}
+/* in the dark, a group's name and its total are as white as the account names under them */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-body .sec h2,:root:not([data-theme="light"]) #home-body .sec .sub{color:var(--ink);opacity:1}}
+:root[data-theme="dark"] #home-body .sec h2,:root[data-theme="dark"] #home-body .sec .sub{color:var(--ink);opacity:1}
 /* in the dark the cards are the same thin veil of light that fills the space under the chart line, so the colours behind come through them as they do through the chart */
 @media (prefers-color-scheme:dark){:root[data-live]:not([data-theme="light"]) .view .card{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12)}}
 :root[data-live][data-theme="dark"] .view .card{background:linear-gradient(180deg,rgba(var(--hov),.16),rgba(var(--hov),.10));box-shadow:inset 0 0 0 1px rgba(var(--hov),.10),0 8px 24px rgba(0,0,0,.12)}
@@ -2297,7 +2300,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='124';let updAt=0;
+const APP_V='125';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
