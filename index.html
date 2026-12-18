@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -299,7 +299,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #me-pop .mrow.col{flex-wrap:wrap;padding-top:10px;padding-bottom:10px;row-gap:8px}#me-pop .opts{display:flex;gap:6px;width:100%;padding-left:30px;flex-wrap:wrap}
 #me-pop .opts button{height:30px;padding:0 11px;border-radius:15px;font:600 12.5px var(--fb);color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 #me-pop .opts button.on{color:#fff;background:var(--hero2)}
-#me-pop .opts button.sw{width:30px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}#me-pop .opts button.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+#me-pop .opts button.sw{width:30px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}#me-pop .opts button.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 /* the menu is small and wordless: currencies, the theme swatches behind a palette mark, then two round buttons. Its surface is the same washed white as the account cards */
 #me-pop{width:auto;min-width:0;padding:12px;display:flex;flex-direction:column;gap:12px;border-radius:24px;background:color-mix(in srgb,var(--card) 66%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 16px 40px rgba(10,20,40,.2),inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent)}
 #me-pop .opts{padding-left:0;width:auto;align-items:center;gap:8px;flex-wrap:nowrap}#me-pop .opts .lead{font-size:20px;opacity:.7;width:30px;text-align:center;color:var(--ink)}
@@ -955,7 +955,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'green',span:(v=>v==='30'||v==='90'||v==='365'?+v:'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'living',mode:null,span:(v=>v==='30'||v==='90'||v==='365'?+v:'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -1085,13 +1085,18 @@ function nwSeries(){const key='nws'+S.disp;if(cache[key])return cache[key];
   return cache[key]=out}
 
 /* ---------- colour themes ---------- */
-const THEMES={green:null,graphite:['#121518','#2A3037'],living:['#1C2E66','#3A56C8']};
+const THEMES={living:['#1C2E66','#3A56C8']};
+/* one look for the whole app, the moving colour, in two modes. '' follows the phone's own light or dark setting */
+const MODES={'':'Auto',light:'Light',dark:'Dark'},MODE_SW={'':'linear-gradient(135deg,#F4F5F8 0 50%,#171C3A 50% 100%)',light:'#F4F5F8',dark:'#171C3A'};
+function setMode(m){S.mode=MODES.hasOwnProperty(m)?m:'';try{localStorage.setItem('mt-mode',S.mode)}catch(e){}tick();applyTheme();render()}
 const THEME_NAMES={green:'Green',graphite:'Graphite',ink:'Ink blue',plum:'Plum',adaptive:'Adaptive',living:'Living'};
 const ADAPT={up:['#0E3B33','#15564A'],flat:['#3E3419','#6B5927'],down:['#44231F','#6D3933']};
 function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=netWorth(),st=nw-o.nw,p=Math.abs(st)>1?o.nw/Math.abs(st):0;return p>.005?'up':p<-.005?'down':'flat'}
-function applyTheme(){let c=THEMES[S.theme];if(c==='auto')c=ADAPT[adaptKey()];document.documentElement.toggleAttribute('data-live',S.theme==='living');
+function applyTheme(){if(!THEMES.hasOwnProperty(S.theme))S.theme='living';if(S.mode==null){try{S.mode=localStorage.getItem('mt-mode')||''}catch(e){S.mode=''}if(!MODES.hasOwnProperty(S.mode))S.mode=''}
+  let c=THEMES[S.theme];document.documentElement.toggleAttribute('data-live',true);if(S.mode)document.documentElement.setAttribute('data-theme',S.mode);else document.documentElement.removeAttribute('data-theme');
   const r=document.documentElement.style;if(!c){r.removeProperty('--hero');r.removeProperty('--hero2')}else{r.setProperty('--hero',c[0]);r.setProperty('--hero2',c[1])}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c?c[0]:'#0E3B33')}
+  const dk=S.mode?S.mode==='dark':matchMedia('(prefers-color-scheme:dark)').matches,m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dk?'#0D1124':'#ECEFE9')}
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>applyTheme())}catch(e){}
 const savePrefs=()=>tryW(()=>S.db.doc('meta/prefs').set({theme:S.theme,disp:S.dispList||[]}));
 const CCY_NAMES={IDR:'Indonesian rupiah',GBP:'Pound sterling',USD:'US dollar',EUR:'Euro',SGD:'Singapore dollar',JPY:'Japanese yen',AUD:'Australian dollar',MYR:'Malaysian ringgit'};
 const allCcys=()=>[...new Set(['IDR',...S.accounts.map(a=>a.ccy),...Object.keys(S.fx)])].filter(c=>S.fx[c]);
@@ -1543,8 +1548,9 @@ function renderMore(){
   const sw=(t)=>{const c=THEMES[t],bg=t==='living'?'conic-gradient(from 200deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF)':c==='auto'?'conic-gradient(#15564A 0 33%,#6B5927 0 66%,#6D3933 0)':c?'linear-gradient(135deg,'+c[1]+','+c[0]+')':'linear-gradient(135deg,#15564A,#0E3B33)';
     return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:e=>setTheme(t,e)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+bg+';box-shadow:'+(S.theme===t?'0 0 0 3px var(--card),0 0 0 5px var(--ink)':'none')}),THEME_NAMES[t])};
-  body.append(h('div',{class:'sec'},h('h2',{text:'Theme'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(THEMES).map(sw)),
-    h('p',{class:'note',style:'margin:12px 0 0',text:'Living keeps soft colour moving behind the page, with a glow along the bottom edge.'})));
+  body.append(h('div',{class:'sec'},h('h2',{text:'Appearance'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(MODES).map(m=>h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.mode===m?600:500)+';color:'+(S.mode===m?'var(--ink)':'var(--mute)'),'aria-pressed':S.mode===m?'true':'false',onclick:()=>setMode(m)},
+      h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+MODE_SW[m]+';box-shadow:'+(S.mode===m?'0 0 0 3px var(--bg),0 0 0 5px var(--ink)':'inset 0 0 0 1px rgba(128,128,128,.35)')}),MODES[m]))),
+    h('p',{class:'note',style:'margin:12px 0 0',text:'Auto follows the phone: light by day and dark at night, if the phone is set to change by itself.'})));
   /* rates */
   const others=[...new Set(S.accounts.map(a=>a.ccy).concat(Object.keys(S.fx)))].filter(c=>c!=='IDR').sort();
   body.append(h('div',{class:'sec'},h('h2',{text:'Exchange rates'}),h('span',{class:'sub',text:S.fxAt?'set '+S.fxAt:''})));
@@ -2007,7 +2013,7 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
   const ib=(icon,label,fn)=>h('button',{class:'mic',role:'menuitem','aria-label':label,onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}));
   pop.append(
     h('div',{class:'opts'},ccys.length?ccys.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false','aria-label':'Show amounts in '+c,text:c,onclick:()=>{shut();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}})):h('button',{class:'on',text:S.disp})),
-    h('div',{class:'opts'},h('i',{class:'ph ph-palette lead','aria-hidden':'true'}),Object.keys(THEMES).map(t=>h('button',{class:'sw'+(t===S.theme?' on':''),style:'--c:'+SW[t],'aria-label':((typeof THEME_NAMES!=='undefined'&&THEME_NAMES[t])||t)+' theme',onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setTheme(t,e)}}))),
+    h('div',{class:'opts'},Object.keys(MODES).map(m=>h('button',{class:'sw'+(m===S.mode?' on':''),style:'--c:'+MODE_SW[m],'aria-label':MODES[m]+' mode','aria-pressed':m===S.mode?'true':'false',onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setMode(m)}}))),
     h('div',{class:'opts'},ib(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),ib('gear-six','Settings',()=>go('more'))));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 $('me-btn').addEventListener('click',()=>{tick();meMenu()});
@@ -2388,7 +2394,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='139';let updAt=0;
+const APP_V='140';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
