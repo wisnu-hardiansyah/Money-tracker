@@ -476,6 +476,19 @@ textarea.field{height:auto;padding:10px 12px}
 #sh-tx.calc .grab,#sh-tx.keys .grab{flex:none}
 .sheet.calc #tx-padw,.sheet.keys #tx-padw{display:block;position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:7px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 -1px 0 color-mix(in srgb,var(--card) 70%,transparent),0 -10px 26px rgba(10,30,25,.08)}
 .sheet.calc .npad button{background:color-mix(in srgb,var(--card) 80%,transparent)}.sheet.calc .npad button.op{background:color-mix(in srgb,var(--hero2) 16%,color-mix(in srgb,var(--card) 70%,transparent))}.sheet.calc .npad button.go{background:color-mix(in srgb,var(--hero2) 34%,color-mix(in srgb,var(--card) 70%,transparent))}
+/* the number pad and the calculator are built to stand in for the phone's keyboard: the same height as it, the same flat grey panel, the same small rounded keys with a hairline of shadow, and the system's own lettering */
+.sheet.calc #tx-padw{height:calc(var(--kbh,291px) + 0px);box-sizing:border-box;display:flex;flex-direction:column;padding:6px 3px calc(4px + env(safe-area-inset-bottom));border-radius:0;background:#D1D4DA;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+#sh-tx.calc #tx-pad{flex:1;height:auto;min-height:0;margin-top:2px;gap:6px;padding:0 3px}
+#sh-tx.calc #tx-pad button{border-radius:5px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.32);font:400 25px/1 -apple-system,system-ui,'SF Pro Text','Helvetica Neue',sans-serif;color:#000;transition:background .06s}
+#sh-tx.calc #tx-pad button.op{background:#ABB1BB;color:#000;font-size:24px}#sh-tx.calc #tx-pad button[data-k="000"]{font-size:20px}
+#sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.32);font-size:24px}
+#sh-tx.calc #tx-pad button:active{transform:none;background:#B6BAC3}#sh-tx.calc #tx-pad button.op:active{background:#fff}#sh-tx.calc #tx-pad button.go:active{background:#0863D1}
+#sh-tx.calc .paddots{flex:none}#sh-tx.calc .paddots i{background:rgba(0,0,0,.22)}#sh-tx.calc .paddots i.on{background:rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet.calc #tx-padw{background:#2B2B2D}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button:active{background:#464649}:root:not([data-theme="light"]) #sh-tx.calc #tx-pad button.op:active{background:#6B6B6E}:root:not([data-theme="light"]) #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root:not([data-theme="light"]) #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}}
+:root[data-theme="dark"] .sheet.calc #tx-padw{background:#2B2B2D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button:active{background:#464649}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op:active{background:#6B6B6E}:root[data-theme="dark"] #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root[data-theme="dark"] #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}
+:root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}
+/* the amount at the top of the tray stands a little lower than it did */
+#sh-tx .txhero{padding:10px 14px 12px}#sh-tx .txamt{margin-top:10px}#sh-tx .txamt b,#sh-tx .txamt input{font-size:36px;line-height:42px;height:42px}
 /* the plain number pad: the same keys without the sums */
 .npad.num{grid-template-columns:repeat(4,1fr)}.npad.num .op:not([data-k=back]):not([data-k=clear]){display:none}
 .npad.flip{animation:padflip .22s cubic-bezier(.2,.8,.2,1)}@keyframes padflip{from{opacity:.2;transform:translateX(var(--fx,18px))}}
@@ -675,10 +688,10 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="frow" id="tx-to-w"><span id="tx-to-mk"></span><span class="fl">To</span><select id="tx-to"></select><i class="ph ph-caret-up-down"></i></label>
     <label class="frow" id="tx-toamt-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph-fill ph-arrows-left-right"></i></span><span class="fl" id="tx-toamt-l">Amount received</span><input id="tx-toamt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     <label class="frow"><span class="mk sm" style="--c:#4254C5"><i class="ph-fill ph-calendar-blank"></i></span><span class="fl">Date</span><input id="tx-date" type="date"></label>
-    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" inputmode="none" autocomplete="off" autocorrect="off" placeholder="None"></label>
-    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" inputmode="none" autocomplete="off" placeholder="Who or what"></label>
-    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" inputmode="none" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
-    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" inputmode="none" autocomplete="off" placeholder="Optional"><button type="button" id="tx-att" class="attb" aria-label="Attach a photo, screenshot or PDF"><i class="ph ph-paperclip"></i></button></label>
+    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" autocomplete="off" autocorrect="off" placeholder="None"></label>
+    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" autocomplete="off" placeholder="Who or what"></label>
+    <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
+    <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" autocomplete="off" placeholder="Optional"><button type="button" id="tx-att" class="attb" aria-label="Attach a photo, screenshot or PDF"><i class="ph ph-paperclip"></i></button></label>
     <div id="tx-atts"></div><input type="file" id="att-file" accept="image/*,application/pdf" multiple hidden>
   </div>
   <datalist id="cat-list"></datalist>
@@ -1732,7 +1745,9 @@ function sugFor(kind,q){q=q.trim().toLowerCase();const list=sugIndex()[kind==='d
     const word=i===0||/[^a-z0-9]/.test(t[i-1]);out.push([(i===0?4:word?2:0)+(o.last.slice(0,10)>recent?1:0),o])}
   out.sort((x,y)=>y[0]-x[0]||(q?y[1].cnt-x[1].cnt:0)||y[1].last.localeCompare(x[1].last));return out.slice(0,8).map(x=>x[1])}
 let sugKind=null,sugHideT=0;
-function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;b.style.bottom=($('sh-tx').classList.contains('keys')?$('tx-padw').offsetHeight:kb)+'px';
+function kbh(){let v=0;try{v=+localStorage.getItem('mt-kbh')||0}catch(e){}return v>=200&&v<=420?v:0}
+function kbhSet(){const v=kbh();document.documentElement.style.setProperty('--kbh',(v||291)+'px')}kbhSet();
+function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;if(kb>=200&&kb<=420&&Math.abs(kb-kbh())>2){try{localStorage.setItem('mt-kbh',Math.round(kb))}catch(e){}kbhSet()}b.style.bottom=($('sh-tx').classList.contains('keys')?$('tx-padw').offsetHeight:kb)+'px';
   /* while the keyboard is up, the open tray sits on top of it and shrinks to the space that is left */
   for(const sh of document.querySelectorAll('.sheet')){const top=openSheets.length&&sh.id===openSheets[openSheets.length-1]&&kb>60;
     if(top){const f=document.activeElement,hero=f&&(f.id==='tx-amt'||f.id==='tr-tot')&&sh.contains(f)?sh.querySelector('.txhero'):null;
@@ -1787,7 +1802,7 @@ function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&doc
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
   if(on)sh.classList.remove('keys');sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;$('tx-scroll').scrollTop=0;calcDraw()}
 /* with the pad up the tray keeps the height it has without it; the pad lies over the lower details */
-function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=full+'px';
+function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=Math.min(Math.round(innerHeight*.94),full+44)+'px';
   /* room under the details equal to the pad, so the last row and Save can be scrolled clear of it */
   sc.style.paddingBottom=($('tx-padw').offsetHeight+10)+'px'}
 function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
@@ -1811,8 +1826,8 @@ padMode(padCalc);
   p.addEventListener('touchend',()=>{g=null})})();
 $('tx-pad').addEventListener('click',e=>{if(Date.now()-padSw<350)return;const b=e.target.closest('button');if(!b)return;tick();calcKey(b.dataset.k)});
 /* touching a detail that needs the keyboard puts the calculator away; the account and the date can be changed with it still open */
-$('tx-rest').addEventListener('focusin',e=>{if(KBF.includes(e.target.id)){kbShow(e.target);return}if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
-$('tx-rest').addEventListener('focusout',e=>{if(!KBF.includes(e.target.id))return;setTimeout(()=>{if(!KBF.includes(document.activeElement&&document.activeElement.id))kbHide()},0)});
+$('tx-rest').addEventListener('focusin',e=>{/* words are typed on the phone's own keyboard; the app's pads are for the amount only */if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
+
 /* ---------- letters are typed on the app's own keyboard too, so the tray never jumps and every key looks the same ---------- */
 const KBF=['tx-cat','tx-payee','tx-desc','tx-memo'],KB={el:null,shift:false,lock:false,sym:false,rep:0,shT:0};
 const KBL=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']],KBS=[['1','2','3','4','5','6','7','8','9','0'],['-','/',':',';','(',')','&','@','"'],['.',',','?','!',"'",'+','%']];
@@ -2403,7 +2418,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='142';let updAt=0;
+const APP_V='143';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
