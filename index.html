@@ -1781,7 +1781,8 @@ function sugPick(o){tick();
 for(const [id,kind] of [['tx-desc','desc'],['tx-payee','payee'],['tx-cat','cat']]){const el=$(id);
   el.addEventListener('focus',()=>{clearTimeout(sugHideT);sugKind=kind;sugDraw()});el.addEventListener('input',()=>{sugKind=kind;sugDraw()});
   el.addEventListener('blur',()=>{sugHideT=setTimeout(()=>{if(sugKind===kind){sugKind=null;$('sug').classList.remove('on')}},180)})}
-if(window.visualViewport){visualViewport.addEventListener('resize',sugPlace);visualViewport.addEventListener('scroll',sugPlace)}
+if(window.visualViewport){visualViewport.addEventListener('resize',sugPlace);visualViewport.addEventListener('scroll',sugPlace);visualViewport.addEventListener('resize',()=>setTimeout(padSettle,60))}
+addEventListener('orientationchange',()=>setTimeout(padSettle,300));
 document.addEventListener('focusin',e=>{if(e.target&&e.target.closest&&e.target.closest('.sheet'))setTimeout(sugPlace,30)});
 function txCatMk(){const m=catMeta($('tx-cat').value.trim()),o=$('tx-cat-mk');clear(o);o.style.display='contents';o.append(mark(m.i,m.c,true))}
 $('tx-cat').addEventListener('input',txCatMk);
@@ -1801,13 +1802,16 @@ function calcDraw(){const d=$('tx-disp'),e=CALC.s,hasOp=/\d[-+*\/]/.test(e),v=ca
   const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+calcNum(String(v))}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
 function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);if(!(cur===want||isNaN(cur)&&isNaN(want)&&!$('tx-amt').value)){CALC.s=isNaN(want)?'':String(Math.abs(want))}if(!$('tx-sub').dataset.eq)calcDrawLite()}
 function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;d.textContent=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';d.classList.toggle('zero',!e);dispFit(d)}
-function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');
+/* after the phone's keyboard goes away it can leave the page nudged up and the tray still holding the place it had above the keys, which pushes the bottom row of the pad off the screen. The tray is put back on the bottom edge, the page is put back to its top, and the height is worked out again once the keyboard has finished leaving */
+function padSettle(){const sh=$('sh-tx');if(!sh.classList.contains('calc'))return;const vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;if(kb>60)return;
+  sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}calcFit()}
+function calcShow(on){const sh=$('sh-tx');if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
   if(!on&&/\d[-+*\/]/.test(CALC.s)){const v=calcEval(CALC.s);if(!isNaN(v)&&v>=0)CALC.s=String(v)}
   if(on)sh.classList.remove('keys');sh.classList.toggle('calc',!!on);calcFit();sh.scrollTop=0;$('tx-scroll').scrollTop=0;calcDraw()}
 /* with the pad up the tray keeps the height it has without it; the pad lies over the lower details */
-function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');sh.style.height=Math.min(Math.round(innerHeight*.94),full+44)+'px';
+function calcFit(){const sh=$('sh-tx'),sc=$('tx-scroll'),c=sh.classList,k=c.contains('keys'),n=c.contains('calc');sc.style.paddingBottom='';if(!k&&!n){sh.style.height='';return}c.remove('keys','calc');sh.style.height='';const full=sh.offsetHeight;if(k)c.add('keys');if(n)c.add('calc');/* never shorter than the pad with the amount above it, never taller than the screen */sh.style.height=Math.min(Math.round(innerHeight*.94),Math.max(full+44,$('tx-padw').offsetHeight+190))+'px';
   /* room under the details equal to the pad, so the last row and Save can be scrolled clear of it */
   sc.style.paddingBottom=($('tx-padw').offsetHeight+10)+'px'}
 function calcKey(k){let e=CALC.s;const last=(e.match(/(\d*\.?\d*)$/)||[''])[0];
@@ -2428,7 +2432,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='145';let updAt=0;
+const APP_V='146';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
