@@ -328,6 +328,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* Edit is blue and Archive is amber, each a bare icon, on a faint wash of the same two colours that fades out towards the row, the way Delete sits on its coral. Paler in the dark so they glow on the navy, deeper in the light so they hold on white */
 /* the wash runs a little past the two icons, so the amber reaches toward the account's own icon and fades out there; the icons sit on top of it */
 .swacts.l{--se:#1F6FB8;--sa:#B5721A;background:none}.swacts.l::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(100% + 18px);background:linear-gradient(90deg,color-mix(in srgb,var(--se) 22%,transparent) 0,color-mix(in srgb,var(--se) 14%,transparent) 26%,color-mix(in srgb,var(--sa) 14%,transparent) 52%,color-mix(in srgb,var(--sa) 13%,transparent) 80%,color-mix(in srgb,var(--sa) 5%,transparent) 93%,transparent);pointer-events:none;z-index:0}.swacts.l .swb{position:relative;z-index:1}
+/* Buy and Sell side by side behind a holding: one wash in two colours, the way Edit and Archive share theirs, mirrored to the right-hand side */
+.swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
+.swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
+.holdh{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}.sortb{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;font:600 13px var(--fb);color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sortb i{font-size:17px}
 .swacts.buy{--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.buy{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.buy{--sb:#5FE8A2}:root[data-theme="light"] .swacts.buy{--sb:#1E8A55}.swacts.l.buy::before{width:calc(100% + 14px);background:linear-gradient(90deg,color-mix(in srgb,var(--sb) 22%,transparent) 0,color-mix(in srgb,var(--sb) 12%,transparent) 62%,transparent)}.swacts.l.buy .swb{color:var(--sb)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}}
 :root[data-theme="dark"] .swacts.l{--se:#8CC8FF;--sa:#FFCF7A}:root[data-theme="light"] .swacts.l{--se:#1F6FB8;--sa:#B5721A}
@@ -2136,7 +2140,7 @@ $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
 function fundMove(a,dir){const o=a.cash&&accById(a.cash)?accById(a.cash):(S.accounts.find(x=>x.id!==a.id&&!x.inv&&x.ccy===a.ccy)||S.accounts.find(x=>x.id!==a.id&&!x.inv)||S.accounts.find(x=>x.id!==a.id));if(!o){toast('Add another account first, to move money from');return}
   openTx(null);TX.type='xfer';$('tx-acc').value=dir>0?o.id:a.id;$('tx-to').value=dir>0?a.id:o.id;txLayout()}
 $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
-  if(tradable(pa)){openTrade(pa.id,'buy');try{$('tr-tot').focus({preventScroll:true})}catch(e){}return}
+  if(tradable(pa)||(pa&&pa.inv&&!isBal(pa)&&(pa.ist==='hold'||holdOf(pa.id).length))){openTrade(pa.id,'buy');try{$('tr-tot').focus({preventScroll:true})}catch(e){}return}
   if(pa&&pa.inv){fundMove(pa,1);return}
   if(pa&&location.hash==='#port'){const keep=S.facc;S.facc=pa.id;openTx(null);S.facc=keep;return}openTx(null)});
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}btn.disabled=false}
@@ -2733,11 +2737,11 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
 })();
 
 /* ---------- a holding slides both ways, in the manner of the account and transaction rows: to the right it uncovers Buy, to the left Sell ---------- */
-(function(){const host=$('port-body'),W=66;let g=null;
-  function begin(row,dir){const sym=row.dataset.sym,card=row.parentNode;card.style.position='relative';
-    const b=h('button',{class:'swb'+(dir>0?'':' del'),'aria-label':(dir>0?'Buy more ':'Sell ')+sym,onclick:e=>{e.stopPropagation();closeSwipe();openTrade(PT,dir>0?'buy':'sell',sym)}},h('i',{class:'ph ph-'+(dir>0?'plus':'minus')+'-circle'}));
-    const acts=h('div',{style:'position:absolute;'+(dir>0?'left:0':'right:0')+';top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;padding:5px;box-sizing:border-box',class:'swacts '+(dir>0?'l buy':'r')},b);
-    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient('+(dir>0?90:270)+'deg,transparent,#000 12px)';row.style.transition='none';return {row,acts,dir}}
+(function(){const host=$('port-body'),W=114;let g=null;
+  function begin(row,dir){if(dir>0)return null;const sym=row.dataset.sym,card=row.parentNode;card.style.position='relative';
+    const B=(cls,ic,label,type)=>h('button',{class:'swb '+cls,'aria-label':label+' '+sym,onclick:e=>{e.stopPropagation();closeSwipe();openTrade(PT,type,sym)}},h('i',{class:'ph ph-'+ic}));
+    const acts=h('div',{style:'position:absolute;right:0;top:'+row.offsetTop+'px;height:'+row.offsetHeight+'px;width:'+W+'px;display:flex;gap:5px;padding:5px 5px 5px 0;box-sizing:border-box',class:'swacts r two'},B('buy','plus-circle','Buy more','buy'),B('sell','minus-circle','Sell','sell'));
+    card.insertBefore(acts,card.firstChild);row.style.position='relative';row.style.zIndex='1';row.style.webkitMaskImage=row.style.maskImage='linear-gradient(270deg,transparent,#000 12px)';row.style.transition='none';return {row,acts,dir}}
   function start(x,y,target){const inActs=swipe&&swipe.acts.contains(target),row=inActs?swipe.row:target.closest&&target.closest('[data-sym]'),same=swipe&&row===swipe.row;if(swipe&&!same)closeSwipe();
     g=row?{x,y,row,on:false,base:same?W*swipe.dir:0,s:same?swipe:null,cx:same?W*swipe.dir:0}:null}
   function move(x,y,ev){if(!g)return;const dx=x-g.x,dy=y-g.y;
@@ -2863,7 +2867,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='205';let updAt=0;
+const APP_V='206';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -2989,7 +2993,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg)].filter(Boolean));
     requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0)})}
   add(list.length?h('p',{class:'hintl',style:'margin:10px 0 0',text:st.noPx===st.n?'No prices yet. Each stock is shown at what you paid until a price arrives.':'Prices from '+(st.at?new Date(st.at+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–')+(st.noPx?' · '+st.noPx+' still at what you paid':'')+(st.old&&st.old<st.at?' · oldest '+new Date(st.old+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')}):null,
-    bl||fundLike?null:h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0'},[h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'buy')},ico('plus'),'Buy'),list.length?h('button',{class:'pill solid',onclick:()=>openTrade(a.id,'sell')},ico('minus'),'Sell'):null]));
+    null);
   /* with nothing listed, the two ways to bring in what is already owned are offered here, since they are needed once and then never again */
   if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0 0 12px;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase. If you already own things here, bring them in once:'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add one'),h('button',{class:'pill',onclick:()=>{$('ps-text').value='';$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste a list'))));return}
   if(!list.length){
@@ -3003,8 +3007,10 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       h('div',{class:'sumh',style:'margin:20px 4px 8px',text:'Recent'}),
       h('div',{class:'card',style:'margin:0'},hist.length?hist.slice(0,6).map(r=>{const k=kind(r);return h('button',{class:'row',onclick:()=>{tick();openTx(r)}},mark(k[0],k[2],true),h('span',{class:'tx'},h('div',{class:'t1',text:k[1]}),h('div',{class:'t2',text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:r.d.slice(0,4)===yr?undefined:'numeric'})})),h('span',{class:'amt'+(r.j?(r.v>=0?' pos':' neg'):''),text:fmt(r.v,a.ccy,{plus:true,short:Math.abs(r.v)>=1e8})}))}):h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:'Nothing yet. Top up to add money, or update the value.'}))),
       hist.length>6?h('button',{class:'pill',style:'margin:12px auto 0;display:flex',onclick:()=>{tick();goAccount(a.id)}},'See all '+hist.length.toLocaleString('en-GB')):null);return}
-  body.append(h('div',{class:'chips',style:'padding:0 0 10px'},Object.keys(PSORT).map(k=>{const o=PSORT[k],on=PS.k===k,first=PS.d===o[3];return h('button',{class:'chip'+(on?' on':''),'aria-label':'Sort by '+o[0]+(on?', now '+(first?o[1]:o[2]):''),onclick:()=>{PS=on?{k,d:-PS.d}:{k,d:o[3]};try{localStorage.setItem('mt-psort',JSON.stringify(PS))}catch(e){}tick();drawPort()}},k==='lots'&&lot===1?'Units':o[0],on?ico(PS.d<0?'arrow-down':'arrow-up'):null)})),
-    h('p',{class:'hintl',style:'margin:-4px 2px 8px',text:'Sorted by '+PSORT[PS.k][0].toLowerCase()+': '+(PS.d===PSORT[PS.k][3]?PSORT[PS.k][1]:PSORT[PS.k][2]).toLowerCase()+'. Tap again to reverse.'}));
+  /* one label for the list, and beside it a single button that names the order and opens the choices */
+  {const cur=PSORT[PS.k],how=(PS.d===cur[3]?cur[1]:cur[2]).toLowerCase(),nm=k=>k==='lots'&&lot===1?'Units':PSORT[k][0],set=v=>{PS=v;try{localStorage.setItem('mt-psort',JSON.stringify(PS))}catch(e){}tick();drawPort()};
+    const bt=h('button',{class:'sortb','aria-label':'Sorted by '+nm(PS.k).toLowerCase()+', '+how+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(bt,Object.keys(PSORT).map(k=>({label:nm(k),on:PS.k===k,fn:()=>set({k,d:PSORT[k][3]})})).concat([{label:'Reverse the order',on:false,fn:()=>set({k:PS.k,d:-PS.d})}]))}},h('span',{text:nm(PS.k)}),ico(PS.d<0?'sort-descending':'sort-ascending'));
+    body.append(h('div',{class:'holdh'},h('span',{class:'sumh',style:'margin:0',text:'Holdings'}),bt))}
   /* the split by kind, shown once the account holds more than one kind */
   const mix=new Map();for(const x of list)mix.set(kindOf(x.s),(mix.get(kindOf(x.s))||0)+hVal(x));const kinds=Object.keys(KINDS).filter(k=>mix.get(k)>0),mt=kinds.reduce((t,k)=>t+mix.get(k),0);
   if(kinds.length>1&&mt>0)body.append(h('div',{class:'kmix',role:'img','aria-label':'Split: '+kinds.map(k=>KINDS[k][1]+' '+Math.round(mix.get(k)/mt*100)+' percent').join(', ')},h('div',{class:'kbar'},kinds.map((k,i)=>h('i',{style:'flex:'+(mix.get(k)/mt).toFixed(4)+';opacity:'+[1,.58,.34,.18][i]}))),h('div',{class:'kleg'},kinds.map((k,i)=>h('span',{},h('i',{style:'opacity:'+[1,.58,.34,.18][i]}),KINDS[k][1]+' ',h('b',{text:Math.round(mix.get(k)/mt*100)+'%'}))))));
@@ -3014,7 +3020,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:(kinds.length>1?KINDS[kindOf(x.s)][0]+' · ':'')+lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
       h('span',{class:'amt',style:'text-align:right'},fmt(v,a.ccy),p==null||S.hide?null:h('div',{class:'t2',style:'color:var(--'+(g>=0?'pos':'neg')+')',text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))))}
   body.append(card,h('div',{class:'tiles'},h('div',{},h('span',{text:'You paid'}),h('b',{text:fmt(st.cost,a.ccy,{short:true})})),h('div',{},h('span',{text:'Sold in '+yr}),h('b',{class:sold>=0?'pos':'neg',text:fmt(sold,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Dividends '+yr}),h('b',{class:'pos',text:fmt(div,a.ccy,{short:true})}))),
-    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Slide a row right to buy more of it, or left to sell. Tap a row to correct it, set its type or type a price.'}))}
+    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Slide a row left to buy more of it or sell. Tap a row to correct it, set its type or type a price.'}))}
 
 let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
