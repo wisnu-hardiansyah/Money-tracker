@@ -45,6 +45,20 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @media (prefers-color-scheme:dark){#sb{display:none}}
 #amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #amb i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;will-change:transform}
+#amb i:nth-child(n+3){display:none}
+/* the Living theme: five soft lights in different colours drift across the page all the time, and a band of light breathes along the bottom edge of the screen */
+:root[data-live] #amb i{display:block;width:95vmax;height:95vmax}
+:root[data-live] #amb i:nth-child(1){left:-50vmax;top:-30vmax;right:auto;bottom:auto;background:radial-gradient(closest-side,rgba(47,107,255,.34),transparent);animation:lv1 19s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(2){right:-55vmax;top:-5vmax;left:auto;bottom:auto;background:radial-gradient(closest-side,rgba(138,91,255,.30),transparent);animation:lv2 23s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(3){left:-35vmax;bottom:-45vmax;top:auto;right:auto;background:radial-gradient(closest-side,rgba(53,214,194,.30),transparent);animation:lv3 17s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(4){right:-40vmax;bottom:-50vmax;left:auto;top:auto;background:radial-gradient(closest-side,rgba(255,111,168,.26),transparent);animation:lv4 21s ease-in-out infinite alternate}
+:root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.22),transparent);animation:lv5 27s ease-in-out infinite alternate}
+@keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
+#edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
+:root[data-live] #edge{display:block}
+#edge i{position:absolute;left:0;top:0;bottom:0;width:400%;will-change:transform;background:linear-gradient(90deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF);animation:edgem 16s linear infinite}
+@keyframes edgem{to{transform:translate3d(-50%,0,0)}}@keyframes edgeb{from{opacity:.4}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){:root[data-live] #amb i,#edge,#edge i{animation:none}}
 #amb i:nth-child(1){left:-45vmax;top:-10vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--hero2) 20%,transparent),transparent);animation:amb1 47s ease-in-out infinite alternate}
 #amb i:nth-child(2){right:-50vmax;top:22vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 15%,transparent),transparent);animation:amb2 61s ease-in-out infinite alternate}
 #amb i:nth-child(3){left:-20vmax;bottom:-55vmax;background:radial-gradient(closest-side,color-mix(in srgb,#4254C5 11%,transparent),transparent);animation:amb3 53s ease-in-out infinite alternate}
@@ -102,6 +116,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @keyframes bob{from{transform:translateY(-1.2px) rotate(-.5deg)}to{transform:translateY(1.2px) rotate(.5deg)}}
 .ghostrow .mk{transform:scale(1.12);transition:transform .2s}
 #home-body [data-acc]::after,.ghostrow::after{content:'';flex:none;width:0;height:12px;margin-left:0;opacity:0;color:var(--mute);background:linear-gradient(currentColor,currentColor) top/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom/100% 2px no-repeat;border-radius:1px;transition:width .2s,opacity .2s,margin .2s}
+/* at rest the hidden grip takes no room at all, so an amount ends as far from the screen edge as the icon begins */
+#home-body:not(.arranging) [data-acc]::after{margin-left:-12px}
 #home-body.arranging [data-acc]::after,.ghostrow::after{width:18px;margin-left:2px;opacity:.55}
 .ghostrow::after{opacity:.9;color:var(--ink)}
 #home-body .sec.gdrop{background:color-mix(in srgb,var(--accent) 24%,transparent)}
@@ -127,7 +143,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <div id="ptr" aria-hidden="true"><i class="ph ph-arrow-clockwise"></i></div>
 <div id="sb" aria-hidden="true"></div>
-<div id="amb" aria-hidden="true"><i></i><i></i></div>
+<div id="amb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="edge" aria-hidden="true"><i></i></div>
 <main id="scroll">
 <div id="status" role="status"></div>
 
@@ -219,8 +236,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #greet{display:block;width:fit-content;max-width:calc(100% - 32px);text-align:left;margin:0;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
 #greet-row{display:flex;align-items:flex-end;justify-content:space-between}#greet-row #greet{flex:0 1 auto;min-width:0;max-width:calc(100% - 72px)}
 /* the round button across from the name: one place for what changes the whole app */
-#me-btn{flex:none;width:40px;height:40px;margin:0 16px 10px 0;border-radius:50%;display:grid;place-items:center;font:700 16px var(--fd);color:var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 2px 8px rgba(10,30,25,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s}
-#me-btn:active{transform:scale(.92)}#me-btn i{font-size:19px}
+#me-btn{flex:none;width:32px;height:32px;margin:0 16px 11px 0;border-radius:50%;display:grid;place-items:center;font:700 13.5px var(--fd);color:var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 2px 8px rgba(10,30,25,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s}
+#me-btn:active{transform:scale(.92)}#me-btn i{font-size:16px}#me-btn::after{content:'';position:absolute;inset:-8px}#me-btn{position:relative}
 #me-pop{position:fixed;z-index:8;width:262px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.24),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #me-pop.on{transform:none;opacity:1}
 #me-pop .mrow{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:0 12px;border-radius:16px;font:600 14.5px var(--fb);color:var(--ink);text-align:left}
@@ -238,6 +255,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #v-home .hero{margin-top:12px;height:318px;box-sizing:border-box;overflow:hidden}#v-home .hero svg{height:142px}
 /* the home header is no longer a card: no surface, no edge, no shadow. Its content sits straight on the page, in line with the name above and the labels below, and the chart runs from one screen edge to the other */
 #v-home .hero{margin-left:0;margin-right:0;padding-left:16px;padding-right:16px;border-radius:0;background:none;box-shadow:none;--chip:color-mix(in srgb,var(--bg) 84%,transparent)}
+/* the words sit a little nearer the name; the chart and the other lower halves stay where they were, and every view puts its label, number and line at the same heights */
+#v-home .hero{padding-top:6px}#v-home .hero>.hsp{margin-top:22px}#v-home #hero-alt>.big{margin-top:10px}#hero-alt>.lbl{margin-bottom:16px}
 #v-home .hero::before,#v-home .hero::after{display:none}#v-home .hero .hsp{margin-left:-16px;margin-right:-16px}
 /* header cards that are not a number with a line: the usual parts step aside for the card's own content */
 #hero-alt{display:none}.hero.alt #hero-alt{display:block}.hero.alt #hero-big,.hero.alt #hero-sub,.hero.alt>.hchips,.hero.alt>.hsp{display:none}
@@ -970,11 +989,11 @@ function nwSeries(){const key='nws'+S.disp;if(cache[key])return cache[key];
   return cache[key]=out}
 
 /* ---------- colour themes ---------- */
-const THEMES={green:null,graphite:['#121518','#2A3037'],ink:['#131F3B','#28478C'],plum:['#32203A','#5C3667'],adaptive:'auto'};
-const THEME_NAMES={green:'Green',graphite:'Graphite',ink:'Ink blue',plum:'Plum',adaptive:'Adaptive'};
+const THEMES={green:null,graphite:['#121518','#2A3037'],ink:['#131F3B','#28478C'],plum:['#32203A','#5C3667'],adaptive:'auto',living:['#1C2E66','#3A56C8']};
+const THEME_NAMES={green:'Green',graphite:'Graphite',ink:'Ink blue',plum:'Plum',adaptive:'Adaptive',living:'Living'};
 const ADAPT={up:['#0E3B33','#15564A'],flat:['#3E3419','#6B5927'],down:['#44231F','#6D3933']};
 function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=netWorth(),st=nw-o.nw,p=Math.abs(st)>1?o.nw/Math.abs(st):0;return p>.005?'up':p<-.005?'down':'flat'}
-function applyTheme(){let c=THEMES[S.theme];if(c==='auto')c=ADAPT[adaptKey()];
+function applyTheme(){let c=THEMES[S.theme];if(c==='auto')c=ADAPT[adaptKey()];document.documentElement.toggleAttribute('data-live',S.theme==='living');
   const r=document.documentElement.style;if(!c){r.removeProperty('--hero');r.removeProperty('--hero2')}else{r.setProperty('--hero',c[0]);r.setProperty('--hero2',c[1])}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c?c[0]:'#0E3B33')}
 const savePrefs=()=>tryW(()=>S.db.doc('meta/prefs').set({theme:S.theme,disp:S.dispList||[]}));
@@ -1024,7 +1043,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
   /* inset: an inner border for the header chart. The last point with its glow, the markers and every label stay inside it, in line with the gear and the label above */
-  const IN=o.inset||0,[pt,pb,pl,pr]=o.npad||(IN?[8,6,2,IN+8]:[8,6,2,9]),X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
+  const IN=o.inset||0,[pt,pb,pl,pr]=o.npad||(IN?[12,18,2,IN+8]:[8,6,2,9])/* the header's curve is smoothed, and a smoothed curve dips a little past its lowest point: room is kept under and over it so that it is never cut */,X=i=>pl+i*(W-pl-pr)/(vals.length-1),Y=v=>H-pb-(v-lo)*(H-pt-pb)/(hi-lo),pts=vals.map((v,i)=>[X(i),Y(v)]),id='c'+uid();
   const st=(el,css)=>{el.style.cssText=css;return el},defs=SVG('defs',{});
   const rg=SVG('radialGradient',{id:id+'r',cx:.5,cy:.45,r:.62});[[0,1],[.55,.9],[1,0]].forEach(([f,a])=>rg.append(SVG('stop',{offset:f,'stop-color':'#fff','stop-opacity':a})));
   const mk=SVG('mask',{id:id+'m',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H});mk.append(SVG('rect',{x:0,y:0,width:W,height:H,fill:'url(#'+id+'r)'}));
@@ -1139,7 +1158,7 @@ function _renderHome(){
       continue}
     const one=list.every(a=>a.ccy===list[0].ccy),tot=one?list.reduce((t,a)=>t+bal.get(a.id),0):list.reduce((t,a)=>{const c=conv(bal.get(a.id),a.ccy,S.disp);return c==null?t:t+c},0);
     const hid=S.ghide.has(gname),dots='•••••';
-    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 22px -12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
+    body.append(h('div',{class:'sec gh','data-grp':useG?gname:null,role:'button','aria-label':'Edit group '+gname,onclick:()=>{if(Date.now()-dragJust<600)return;tick();openGV(gname,!useG||gname==='Other')}},h('h2',{role:'button','aria-label':(S.gcol.has(gname)?'Expand ':'Collapse ')+gname,style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;foldGroup(gname,e.currentTarget.parentNode)}},gname,h('i',{class:'ph ph-caret-'+(S.gcol.has(gname)?'right':'down'),style:'font-size:11px;opacity:.6'})),h('button',{class:'sub num','aria-label':(hid?'Show':'Hide')+' the amounts in '+gname,style:'padding:12px 0 12px 18px;margin:-12px 10px -12px 0;font-size:13px;color:var(--mute)',onclick:async e=>{e.stopPropagation();if(Date.now()-dragJust<600)return;if(S.ghide.has(gname))S.ghide.delete(gname);else S.ghide.add(gname);tick();renderHome();try{await saveGroups()}catch(err){toast(errMsg(err))}}},hid?dots:fmt(tot,one?list[0].ccy:S.disp))));
     if(S.gcol.has(gname))continue;
     body.append(h('div',{class:'card'},list.map(a=>h('button',{class:'row','data-acc':a.id,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}if(a.inv){tick();openPort(a.id)}else goAccount(a.id)}},
       accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),a.inv&&!hid&&!S.hide?(a.invSet&&holdOf(a.id).length?(st=>h('div',{class:'t2',style:'color:var(--'+(st.gain>=0?'pos':'neg')+')',text:(st.gain>=0?'Up ':'Down ')+fmt(Math.abs(st.gain),a.ccy,{short:true})+' · '+st.n+' held'}))(invStat(a.id)):(fs=>h('div',{class:'t2',style:'color:var(--'+(fs.gy>=0?'pos':'neg')+')',text:fmt(fs.gy,a.ccy,{short:true,plus:true})+' this year'}))(fundStat(a.id))):a.nw===false?h('div',{class:'t2',text:'Not in net worth'}):null),
@@ -1880,7 +1899,7 @@ async function eraseAll(){if(!await ask('Erase everything?','All accounts, trans
 /* ---------- press and hold the currency switch to choose its currencies ---------- */
 let segLP=0;
 /* the currency of the header: a small list that drops from the button itself, so the same thumb picks the next one */
-function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();return}const r=bt.getBoundingClientRect(),ccys=allCcys(),SW={green:'#1F5A4A',graphite:'#2A3037',ink:'#28478C',plum:'#5C3667',adaptive:'conic-gradient(#1F5A4A,#28478C,#5C3667,#2A3037,#1F5A4A)'};
+function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();return}const r=bt.getBoundingClientRect(),ccys=allCcys(),SW={green:'#1F5A4A',graphite:'#2A3037',ink:'#28478C',plum:'#5C3667',adaptive:'conic-gradient(#1F5A4A,#28478C,#5C3667,#2A3037,#1F5A4A)',living:'conic-gradient(from 200deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF)'};
   const pop=h('div',{id:'me-pop',role:'menu',style:'top:'+(r.bottom+8)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'}),shut=e=>{if(e&&(pop.contains(e.target)||bt.contains(e.target)))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   const row=(icon,label,fn)=>h('button',{class:'mrow',role:'menuitem',onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}),h('span',{text:label}));
   pop.append(
@@ -2253,12 +2272,12 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
   const end=async()=>{if(!p)return;const s0=p;p=null;if(!s0.on)return;dragJust=Date.now();
     if(s0.d<64){set(0,true);return}
     busyR=true;ind.classList.add('spin');ind.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';ind.style.transform='translateY(8px)';ind.firstChild.style.transform='';
-    try{await doRefresh()}catch(e){}busyR=false;ind.classList.remove('spin');set(0,true)};
+    try{await Promise.race([doRefresh(),new Promise(r=>setTimeout(r,12000))])}catch(e){}busyR=false;ind.classList.remove('spin');set(0,true)};
   sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='117';let updAt=0;
+const APP_V='118';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
