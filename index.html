@@ -137,11 +137,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .sbars .col{margin:0 7%}
 :root[data-live] .sbars .inc{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}:root[data-live] .sbars button:not(.on) .inc{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--hero-ink) 55%,transparent)!important}:root[data-live] .sbars .on .inc{box-shadow:inset 0 0 0 1.5px var(--hero-ink)!important}
 :root[data-live] .legend .lg-in{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
-:root[data-live] .sbars .over{border-radius:5px 5px 0 0!important;opacity:1!important;background:color-mix(in srgb,var(--neg) 26%,transparent)!important;box-shadow:none!important;border:1.3px solid color-mix(in srgb,var(--neg) 85%,transparent);border-bottom:0;box-sizing:border-box}
-:root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;border-color:var(--neg);border-width:1.5px 1.5px 0}
+:root[data-live] .sbars .over{border-radius:5px 5px 0 0!important;opacity:1!important;background:color-mix(in srgb,var(--neg) 26%,transparent)!important;box-shadow:none!important;border:1.3px solid color-mix(in srgb,var(--hero-ink) 88%,transparent);border-bottom:0;box-sizing:border-box}:root[data-live] .sbars button:not(.on) .over{border-color:color-mix(in srgb,var(--hero-ink) 55%,transparent)}
+:root[data-live] .sbars .on .over{background:color-mix(in srgb,var(--neg) 42%,transparent)!important;border-color:var(--hero-ink);border-width:1.5px 1.5px 0}
 /* the spending bar is laid over the foot of the coral one and is not see-through where they meet, so no coral shows inside it */
 :root[data-live] .sbars .out{-webkit-backdrop-filter:none}
-:root[data-live] .legend .lg-ov{background:color-mix(in srgb,var(--neg) 30%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--neg) 85%,transparent)!important}
+:root[data-live] .legend .lg-ov{background:color-mix(in srgb,var(--neg) 30%,transparent)!important;box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--hero-ink) 88%,transparent)!important}
 /* no rules between the accounts on the investment view */
 #hero-alt .irows,#hero-alt .irows .row{border:0!important;box-shadow:none!important}#hero-alt .irows .row::before,#hero-alt .irows .row::after{display:none!important}
 /* in the dark, a group's name and its total are as white as the account names under them */
@@ -2527,7 +2527,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='163';let updAt=0;
+const APP_V='164';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
