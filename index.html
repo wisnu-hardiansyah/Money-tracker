@@ -935,9 +935,9 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="frow" id="tx-to-w"><span id="tx-to-mk"></span><span class="fl">To</span><select id="tx-to"></select><i class="ph ph-caret-up-down"></i></label>
     <label class="frow" id="tx-toamt-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph-fill ph-arrows-left-right"></i></span><span class="fl" id="tx-toamt-l">Amount received</span><input id="tx-toamt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     <label class="frow"><span class="mk sm" style="--c:#4254C5"><i class="ph-fill ph-calendar-blank"></i></span><span class="fl">Date</span><input id="tx-date" type="date"></label>
-    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" autocomplete="off" autocorrect="off" placeholder="None"></label>
-    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" autocomplete="off" placeholder="Who or what"></label>
     <label class="frow"><span class="mk sm" style="--c:#8A5A2B"><i class="ph-fill ph-pencil-simple-line"></i></span><span class="fl">Description</span><input id="tx-desc" autocomplete="off" autocorrect="off" placeholder="What it was"></label>
+    <label class="frow"><span class="mk sm" style="--c:#2587BF"><i class="ph-fill ph-storefront"></i></span><span class="fl">Payee</span><input id="tx-payee" autocomplete="off" placeholder="Who or what"></label>
+    <label class="frow" id="tx-cat-w"><span id="tx-cat-mk"></span><span class="fl">Category</span><input id="tx-cat" autocomplete="off" autocorrect="off" placeholder="None"></label>
     <label class="frow"><span class="mk sm" style="--c:#5F6C75"><i class="ph-fill ph-note-pencil"></i></span><span class="fl">Memo</span><input id="tx-memo" autocomplete="off" placeholder="Optional"><button type="button" id="tx-att" class="attb" aria-label="Attach a photo, screenshot or PDF"><i class="ph ph-paperclip"></i></button></label>
     <div id="tx-atts"></div><input type="file" id="att-file" accept="image/*,application/pdf" multiple hidden>
   </div>
@@ -2641,7 +2641,7 @@ $('tx-pad').addEventListener('click',e=>{if(Date.now()-padSw<350)return;const b=
 $('tx-rest').addEventListener('focusin',e=>{/* words are typed on the phone's own keyboard; the app's pads are for the amount only */if($('sh-tx').classList.contains('calc')&&e.target.matches('input:not([type=date])'))calcShow(false)});
 
 /* ---------- letters are typed on the app's own keyboard too, so the tray never jumps and every key looks the same ---------- */
-const KBF=['tx-cat','tx-payee','tx-desc','tx-memo'],KB={el:null,shift:false,lock:false,sym:false,rep:0,shT:0};
+const KBF=['tx-desc','tx-payee','tx-cat','tx-memo'],KB={el:null,shift:false,lock:false,sym:false,rep:0,shT:0};
 const KBL=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']],KBS=[['1','2','3','4','5','6','7','8','9','0'],['-','/',':',';','(',')','&','@','"'],['.',',','?','!',"'",'+','%']];
 function kbDraw(){const host=clear($('tx-kb')),L=KB.sym?KBS:KBL,up=!KB.sym&&(KB.shift||KB.lock),key=(k,cls,label,aria)=>h('button',{'data-k':k,class:cls||'',tabindex:'-1','aria-label':aria||null},label!=null?label:(up?k.toUpperCase():k));
   host.append(h('div',{class:'kr'},L[0].map(k=>key(k))),h('div',{class:'kr'},h('span',{class:'half'}),L[1].map(k=>key(k)),h('span',{class:'half'})),
@@ -3472,7 +3472,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='245';let updAt=0;
+const APP_V='246';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
