@@ -346,7 +346,8 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .ihero2 .hsp{position:relative;margin:14px -18px 0}.ihero2 .hsp svg{display:block;width:100%;height:150px;opacity:.95}.ihero2 .hsp svg text{font:600 11.5px var(--fb);fill:var(--hline);font-variant-numeric:tabular-nums}.ihero2 .hsp .hgrid{inset:0}
 .itiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.itiles.two{grid-template-columns:1fr 1fr}.itl{background:var(--card);border-radius:18px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:1px}.itl span{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itl b{font:700 16px/1.3 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itl small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isech{display:flex;justify-content:space-between;align-items:center}.ileg{display:flex;align-items:center;gap:6px;font:600 11.5px var(--fb);letter-spacing:0;text-transform:none}.ileg i{width:10px;height:10px;border-radius:3px;margin-left:8px}.ileg i.a,.icols i.inc{background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--ink) 72%,transparent)}.ileg i.b,.icols i.out{background:color-mix(in srgb,var(--ink) 84%,transparent)}
-.icc{padding:16px 12px 10px}.icols{display:flex;align-items:stretch;gap:6px;height:150px}.icols.wide{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.icols.wide::-webkit-scrollbar{display:none}.icols.wide .icol{flex:0 0 24px}
+.icols.pre .iup,.icols.pre .idn{visibility:hidden}.icc{padding:16px 12px 10px}
+.ipg .card.icc{position:relative;background:none!important;box-shadow:none!important;border:0!important;border-radius:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:14px 2px 2px;margin-left:-2px;margin-right:-2px;overflow:visible}.ipg .card.icc::before{content:"";position:absolute;inset:0 -14px 22px;pointer-events:none;background-image:radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px),radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse at 50% 55%,#000 0,transparent 78%);opacity:.8}.ipg .card.icc::after{display:none!important}.ipg .card.icc>*{position:relative}.icols{display:flex;align-items:stretch;gap:6px;height:150px}.icols.wide{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.icols.wide::-webkit-scrollbar{display:none}.icols.wide .icol{flex:0 0 24px}
 .icol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}.icol small{flex:none;text-align:center;font:600 10.5px var(--fb);color:var(--mute);margin-top:6px;white-space:nowrap}.icol.on small{color:var(--ink)}
 .iup,.idn{flex:1;min-height:0;display:flex;gap:2px;justify-content:center}.iup{align-items:flex-end}.idn{align-items:flex-start}.icols.both .iup{border-bottom:1px solid rgba(var(--hov),.22)}.icols.down .idn{border-top:1px solid rgba(var(--hov),.22)}
 .icols i{display:block;flex:1;max-width:16px;border-radius:5px;min-height:0}/* the rise and fall bars are drawn as the home header draws its own: a tinted fill inside a crisp outline in the page's ink */.icols i.up{background:color-mix(in srgb,var(--pos) 62%,transparent);box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--ink) 86%,transparent)}.icols i.dn{background:color-mix(in srgb,var(--neg) 62%,transparent);box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--ink) 86%,transparent)}.icols.stack .iup{flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:1.5px}.icols.stack i{flex:none;width:100%;max-width:20px;background:var(--ink);border-radius:3px}
@@ -358,7 +359,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 /* Settings */
 .setl{padding:0 16px}.setl .card{margin:0}.setl .sumh:first-child{margin-top:4px}.setl .row .t2.neg{color:var(--neg)}.setl label.row{cursor:pointer}
 #more-body.ipg .sec{padding-left:2px;padding-right:2px}#more-body.ipg .pad{padding-left:0;padding-right:0}
-:root.amb-off #stars i{animation-play-state:paused!important}
+:root.amb-off .stars i{animation-play-state:paused!important}
 .clist .crow{position:relative;transition:background .15s}.clist .crow.sub{padding-left:40px}.clist .crow.sub .mk{width:28px;height:28px;font-size:14px}.clist .crow>i:last-child{color:var(--mute);opacity:.55;font-size:18px}
 .clist .crow.lift{z-index:5;background:var(--shbg,var(--bg));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px var(--line);border-radius:16px;transition:none;pointer-events:none}
 .clist .crow.tb::before,.clist .crow.ta::after{content:"";position:absolute;left:14px;right:14px;height:3px;border-radius:2px;background:var(--ink);z-index:4}.clist .crow.tb::before{top:-2px}.clist .crow.ta::after{bottom:-2px}.clist .crow.ti{background:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}
@@ -537,15 +538,15 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 #v-home.hedit .hero{cursor:default}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-#v-home{position:relative;isolation:isolate}
+#v-home,#v-ledger,#v-insights,#v-more{position:relative;isolation:isolate}body.accpg #v-ledger>.stars{display:none!important}
 /* dark theme, Home only: a few faint stars over the top of the page, down to about the big number. They are part of the page, so they leave with it when it is scrolled. Each of the three layers is one small element carrying its stars as shadows; one layer is still and two breathe slowly by opacity alone, and they rest with the other drifting lights */
-#stars{display:none;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
-#stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
-#stars b{position:absolute;width:64px;height:1.5px;border-radius:1px;opacity:0;transform-origin:100% 50%;margin-left:-64px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 40%,rgba(255,255,255,.95));will-change:transform,opacity;pointer-events:none}
-#stars i:nth-child(2){animation:star1 5.6s ease-in-out infinite alternate}#stars i:nth-child(3){animation:star2 7.4s ease-in-out infinite alternate}
+.stars{display:none;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
+.stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
+.stars b{position:absolute;width:64px;height:1.5px;border-radius:1px;opacity:0;transform-origin:100% 50%;margin-left:-64px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 40%,rgba(255,255,255,.95));will-change:transform,opacity;pointer-events:none}
+.stars i:nth-child(2){animation:star1 5.6s ease-in-out infinite alternate}.stars i:nth-child(3){animation:star2 7.4s ease-in-out infinite alternate}
 @keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stars{display:block}}:root[data-theme="dark"] #stars{display:block}
-@media (prefers-reduced-motion:reduce){#stars i{animation:none!important}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{display:block}}:root[data-theme="dark"] .stars{display:block}
+@media (prefers-reduced-motion:reduce){.stars i{animation:none!important}}
 #hero-ring{position:absolute;left:6px;right:6px;border-radius:30px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.85,.25,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 26px 70px rgba(10,20,40,.20),0 4px 14px rgba(10,20,40,.08),inset 0 0 0 1px rgba(var(--hov),.10);--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C)}
 #v-home.hedit #hero-ring{opacity:1;transform:none}
 /* the colours travel round the card's edge as one long gradient, each running into the next with no head or tail: a fine line, with a wider and much fainter band of the same colours just inside it. A wheel of colour turns behind a fixed cut-out of the edge, so the phone only has to turn a picture it has already drawn */
@@ -632,7 +633,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #att-view .bar button{flex:1;height:48px;border-radius:24px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:15px}#att-view .bar button.rm{color:#FFB4A6}
 </style>
 <section class="view" id="v-home">
-  <div id="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="stars" class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
     <button type="button" id="me-btn" aria-label="Menu: currency, theme, hide amounts, settings" aria-haspopup="true"></button></div>
   <div id="hero-ring" aria-hidden="true"><span class="rg"><i></i></span><span class="rg b"><i></i></span></div>
@@ -1929,12 +1930,12 @@ const INSK=['nw','save','spend','inv','long'];
 function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')||'[]')}catch(e){}o=(Array.isArray(o)?o:[]).filter((k,i,a)=>INSK.includes(k)&&a.indexOf(k)===i);for(const k of INSK)if(!o.includes(k))o.push(k);return o}
 
 /* the stars: placed once, from a fixed seed, so the sky is the same every time */
-(function(){const el=$('stars');if(!el)return;let sd=20261219;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},W=Math.min(560,window.innerWidth||375),H=230,L=[[],[],[]];
+(function(){const el=$('stars');if(!el)return;/* the same sky stands at the top of Activity, Insights and Settings: a copy of the layer in each */const skies=[el];for(const id of ['v-ledger','v-insights','v-more']){const v=$(id);if(!v)continue;const c=h('div',{class:'stars','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}));v.prepend(c);skies.push(c)}let sd=20261219;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},W=Math.min(560,window.innerWidth||375),H=230,L=[[],[],[]];
   for(let i=0;i<64;i++){const x=(rnd()*W).toFixed(1),y=(Math.pow(rnd(),1.5)*H).toFixed(1),big=rnd()<.16,a=(.3+rnd()*.5+(big?.15:0)).toFixed(2),sp=big?.55:rnd()<.5?.1:0,glow=big?2.2:0;L[i%3].push(x+'px '+y+'px '+glow+'px '+sp+'px rgba('+(rnd()<.25?'198,214,255':'255,255,255')+','+a+')')}
-  [...el.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')});
+  for(const sky of skies)[...sky.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')});
   /* now and then one star falls: a short streak that crosses part of the sky and is gone in under a second. One small element moved by transform and opacity, a few times a minute at most, and never while the page is hidden, off Home, scrolled past the sky, or resting */
-  const sh=h('b',{});el.append(sh);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const fall=()=>{setTimeout(fall,7000+rnd()*13000);if(calm||document.hidden||!sh.animate||location.hash&&location.hash!=='#home'||getComputedStyle(el).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
+  for(const sky of skies)sky.append(h('b',{}));const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const fall=()=>{setTimeout(fall,7000+rnd()*13000);const now=document.querySelector('.view.on>.stars'),sh=now&&now.querySelector('b');if(calm||document.hidden||!sh||!sh.animate||getComputedStyle(now).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
     const x=W*(.3+rnd()*.65),y=6+rnd()*70,len=90+rnd()*90,ang=148+rnd()*22,r=ang*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;sh.style.left=x.toFixed(0)+'px';sh.style.top=y.toFixed(0)+'px';
     sh.animate([{transform:'translate3d(0,0,0) rotate('+ang+'deg) scaleX(.3)',opacity:0},{opacity:.85,offset:.25},{transform:'translate3d('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px,0) rotate('+ang+'deg) scaleX(1)',opacity:0}],{duration:700+rnd()*500,easing:'cubic-bezier(.3,.1,.6,1)'})};
   setTimeout(fall,3500)})();
@@ -1971,13 +1972,19 @@ function insLine(hero,all,yms,now,endLabel,say){const i0=all.findIndex(q=>q.ym>=
   let lead=Math.min(i0,Math.max(1,Math.round(inR.length*.22)));const pre=lead?all.slice(i0-lead,i0).map(q=>q.v):new Array(lead=Math.max(1,Math.round(inR.length*.14))).fill(inR[0].v),pts=pre.concat(inR.map(q=>q.v));pts[pts.length-1]=now;
   const svg=SVG('svg',{role:'img','aria-label':say});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
   const marks=[{i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true},{i:pts.length-1,label:endLabel}];
-  requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks})})}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now()+60,fade:1,inset:16,marks})}))}
 const insSec=(b,t,right)=>b.append(h('div',{class:'sumh isech'},h('span',{text:t}),right||null));
 /* columns of bars that stand on one line or hang from it; cols is a list of {label, bars:[{v,cls}], say}. Long runs scroll sideways and open at their newest end */
 function insCols(cols,opt){opt=opt||{};const mx=Math.max(1e-9,...cols.flatMap(c=>c.bars.map(q=>Math.abs(q.v)))),neg=cols.some(c=>c.bars.some(q=>q.v<0)),pos=cols.some(c=>c.bars.some(q=>q.v>0))||!neg,box=h('div',{class:'icols'+(cols.length>12?' wide':'')+(neg&&pos?' both':neg?' down':''),role:'img','aria-label':opt.say||''}),els=[];
   for(const c of cols){const up=h('div',{class:'iup'}),dn=h('div',{class:'idn'});for(const q of c.bars){const el=h('i',{class:q.cls||'',style:'height:'+Math.max(q.v?2:0,Math.abs(q.v)/mx*100).toFixed(1)+'%'});(q.v<0?dn:up).append(el);els.push(el)}
     box.append(h('div',{class:'icol'+(c.on?' on':''),title:c.say||''},pos?up:null,neg?dn:null,h('small',{text:c.label})))}
-  requestAnimationFrame(()=>{if(box.scrollWidth>box.clientWidth)box.scrollLeft=box.scrollWidth;const ups=els.filter(e=>e.parentNode.className==='iup'),dns=els.filter(e=>e.parentNode.className==='idn');barsIn(ups,true);for(const e of dns)e.style.transformOrigin='50% 0';if(dns.length&&dns[0].animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)dns.forEach((e,i)=>e.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:BAR_MS,delay:i*BAR_GAP,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))});return box}
+  requestAnimationFrame(()=>{if(box.scrollWidth>box.clientWidth)box.scrollLeft=box.scrollWidth});insGrow(box);return box}
+/* How a bar chart on these pages comes in. Three things keep it smooth on the phone: a chart grows only when it is actually on screen, so a page never animates charts nobody is looking at; it waits two frames, until the page itself has finished being drawn; and each column moves as one piece, not bar by bar, which halves or better the number of things in motion at once */
+const insIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){insIO.unobserve(e.target);const f=e.target._grow;e.target._grow=null;if(f)f()}},{root:null,threshold:.2}):null;
+function insGrow(box){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm||!box.animate)return;box.classList.add('pre');
+  box._grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!box.isConnected)return;const cols=[...box.children],n=cols.length,gap=Math.min(BAR_GAP,Math.round(360/Math.max(1,n)));ambHold(BAR_MS+n*gap+160);box.classList.remove('pre');
+    cols.forEach((c,i)=>{for(const part of c.children){if(part.tagName==='SMALL')continue;part.style.transformOrigin=part.className==='idn'?'50% 0':'50% 100%';part.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:BAR_MS,delay:i*gap,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}})}));
+  if(insIO)insIO.observe(box);else box._grow()}
 const insTile=(l,v,s,cls)=>h('div',{class:'itl'},h('span',{text:l}),h('b',{class:'num '+(cls||''),text:v}),h('small',{text:s||''}));
 const insShare=(mk,t1,t2,amt,share,op)=>h('div',{class:'row ishr'},mk,h('span',{class:'tx'},h('div',{class:'isl'},h('span',{class:'t1',text:t1}),h('span',{class:'amt num',text:amt})),h('div',{class:'ibar'},h('i',{style:'width:'+Math.max(1.5,Math.min(100,share*100)).toFixed(1)+'%'+(op?';opacity:'+op:'')})),h('div',{class:'t2',text:t2})));
 const INSP={
@@ -2010,7 +2017,7 @@ spend(b,yms,per){const tot=new Map(),bym=new Map(yms.map(k=>[k,new Map()])),big5
   const top=cats.slice(0,5).map(c=>c[0]),ops=[.92,.66,.46,.31,.2,.11];
   insSec(b,'Categories over time');const stack=h('div',{class:'icols stack'+(yms.length>12?' wide':''),role:'img','aria-label':'Spending by category each month'}),mxm=Math.max(1e-9,...yms.map(k=>[...bym.get(k).values()].reduce((t,v)=>t+v,0))),sel=[];
   for(const ym of yms){const m=bym.get(ym),up=h('div',{class:'iup'});let rest=[...m.values()].reduce((t,v)=>t+v,0);const seg=(v,i)=>{if(v>0){const el=h('i',{style:'height:'+(v/mxm*100).toFixed(2)+'%;opacity:'+ops[i]});up.append(el)}};top.forEach((k,i)=>{const v=m.get(k)||0;rest-=v;seg(v,i)});seg(Math.max(0,rest),5);sel.push(up);stack.append(h('div',{class:'icol'},up,h('small',{text:insMl(ym,yms.length)})))}
-  requestAnimationFrame(()=>{if(stack.scrollWidth>stack.clientWidth)stack.scrollLeft=stack.scrollWidth;barsIn(sel,true)});
+  requestAnimationFrame(()=>{if(stack.scrollWidth>stack.clientWidth)stack.scrollLeft=stack.scrollWidth});insGrow(stack);
   const leg=h('div',{class:'card'});top.forEach((k,i)=>{const m=catMeta(k);leg.append(insShare(h('i',{class:'idot',style:'opacity:'+ops[i]}),short(k),Math.round(tot.get(k)/out*100)+'% · '+insSh(tot.get(k)/n)+' a month',insSh(tot.get(k)),tot.get(k)/cats[0][1],ops[i]))});
   {const rest=cats.slice(5).reduce((t,c)=>t+c[1],0);if(rest>0)leg.append(insShare(h('i',{class:'idot',style:'opacity:'+ops[5]}),'Everything else',Math.round(rest/out*100)+'% · '+(cats.length-5)+' categories',insSh(rest),rest/cats[0][1],ops[5]))}
   b.append(h('div',{class:'card icc'},stack),leg);
@@ -2155,9 +2162,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 const SETP={
 acc(body){
   if(S.accounts.length){const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
-    body.append(h('div',{class:'sec'},h('h2',{text:'Accounts'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>openAcc(null)},ico('plus'),'Add account'),
-      lack.length?h('button',{class:'pill',onclick:async ev=>{ev.currentTarget.disabled=true;try{for(const a of lack){a.site=guessSite(a.name);const d=Object.assign({},a);delete d.id;await tryW(()=>S.db.doc('accounts/'+a.id).set(d))}tick();toast('Icons added to '+lack.length+' accounts');render()}catch(e){toast(errMsg(e))}}},ico('globe'),'Find icons for '+lack.length+' accounts'):null),
-      h('p',{class:'note',style:'margin:10px 0 0',text:'On the home page: press and hold an account to move it, hold it over another to group them, and swipe it to the right for Edit and Archive. Tap a group name to fold it.'})));
+    /* the card that offered Add account and Find icons stood here; accounts are added from Home */
     body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
   /* account groups */
   const gn=groupNames();
@@ -3344,9 +3349,16 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
     cv.classList.remove('rise');nx.classList.remove('rise');cv.style.transition='none';cv.style.willChange='transform';sc.style.overflowY='hidden';return true}
   function place(dx){/* the marker in the bottom bar travels with the page, the same fraction of the way */pillTo(g.p0+(g.p1-g.p0)*Math.min(1,Math.abs(dx)/g.W),g.tr||'none');g.cv.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)';g.nx.style.transform='translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0)'}
   function move(x,y,ev){if(!g)return;if(TXS&&!g.on)return;let dx=x-g.x;const dy=y-g.y;
-    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6)return;if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
+    /* inside a page of Settings or Insights, a swipe back goes up one level, to the list it was opened from, and not across to the neighbouring tab */
+    if(g.back){if(ev.cancelable)ev.preventDefault();g.dx=Math.max(0,dx);g.cv.style.transform='translate3d('+(g.dx*.45).toFixed(1)+'px,0,0)';g.cv.style.opacity=String(Math.max(.55,1-g.dx/420));return}
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6)return;
+      const c0=cur();if(dx>0&&((c0==='more'&&typeof SET!=='undefined'&&SET.pg)||(c0==='insights'&&typeof INS!=='undefined'&&INS.pg))){g.back=c0;g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
+      if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
     if(ev.cancelable)ev.preventDefault();if(dx*g.dir>0)dx=0;g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.dx=dx;place(dx)}
-  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;busy=true;
+  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;
+    if(s0.back){const cv=s0.cv,go=s0.dx>64;cv.style.transition='transform .26s cubic-bezier(.22,.8,.26,1),opacity .26s';cv.style.transform='';cv.style.opacity='';setTimeout(()=>{cv.style.transition=''},300);
+      if(go){dragJust=Date.now();tick();if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
+    busy=true;
     const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.3||(Math.abs(s0.dx)>22&&v>.35&&performance.now()-s0.lt<120);
     const ms=Math.round(260+140*(1-Math.min(1,Math.abs(s0.dx)/s0.W))),tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1)';
     s0.cv.style.transition=tr;s0.nx.style.transition=tr;s0.tr=tr;g=s0;place(yes?-s0.dir*s0.W:0);g=null;if(yes){dragJust=Date.now();tick();markDock(s0.to,true)}
@@ -3381,7 +3393,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='236';let updAt=0;
+const APP_V='237';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
