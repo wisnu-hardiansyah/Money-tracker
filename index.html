@@ -977,7 +977,7 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="row" for="acc-open" id="acc-open-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-flag-banner"></i></span><span class="t1">Starting balance</span><input class="ain" id="acc-open" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
   <div id="acc-inv-w"><div class="types actype" id="acc-ist" role="group" aria-label="How you track it"><button type="button" data-s="hold">Holdings, one by one</button><button type="button" data-s="bal">One balance</button></div>
-    <p class="hintl" id="acc-ist-h" style="margin:8px 4px 0"></p>
+    <p class="hintl" id="acc-ist-h" style="margin:10px 4px 14px"></p>
     <div class="card acrows">
       <label class="row" for="acc-cash"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-arrows-left-right"></i></span><span class="t1">Cash account</span><select class="ain" id="acc-cash"></select></label>
       <label class="row" for="acc-lot" id="acc-lot-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-stack"></i></span><span class="t1">Shares in one lot</span><input class="ain" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></label>
@@ -1485,6 +1485,14 @@ function glowRead(d,N){const bins=new Map();let tot=0;
   const strong=all.filter(c=>!c.neu&&c.share>=.012).sort((x,y)=>y.share*y.sat*y.sat-x.share*x.sat*x.sat)[0],
     dkc=main.filter(c=>c.l>=.3).sort((x,y)=>y.l-x.l)[0]||strong,ltc=main.filter(c=>c.l<=.8).sort((x,y)=>x.l-y.l)[0]||strong;
   return {dk:dkc?dkc.hex:'',lt:ltc?(ltc.l<.12?'#1c2433':ltc.hex):''}}
+/* the colour a holding is drawn in wherever it stands for itself, as in the ring that splits an account: the main colour of its own icon, read the same way an account's glow is, so it is the lightest of the icon's main colours on a dark page and the darkest on a light one. With no icon there is no colour, and the piece keeps the page's ink */
+function symCol(sym){const o=S.sym[sym]||{},site=symSite(sym),src=okPic(o.img)?o.img:(site&&okFav(o.fav,site)?o.fav.data:''),alt=okTone(o.tone)?o.tone.col:null;if(!src)return Promise.resolve(alt);
+  if(symColMemo.has(src))return Promise.resolve(symColMemo.get(src)||alt);
+  /* the dominant colour: every pixel that has colour in it counts, the more vivid the more it counts; white, black and grey are the icon's paper and ink and are left out. An icon with no colour at all gives none */
+  return new Promise(res=>{const im=new Image();im.onerror=()=>res(alt);im.onload=()=>{let out=null;try{const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let R=0,G=0,B=0,W=0,n=0;
+      for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),ch=mx-mn;if(ch<38)continue;const w=ch*ch;R+=d[i]*w;G+=d[i+1]*w;B+=d[i+2]*w;W+=w;n++}
+      if(n>N*N*.025)out='#'+[R/W,G/W,B/W].map(q=>Math.round(q).toString(16).padStart(2,'0')).join('')}catch(e){}symColMemo.set(src,out);res(out||alt)};im.src=src})}
+const symColMemo=new Map();
 function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:'');if(!src)return Promise.resolve(base);
   if(glowMemo.has(src))return Promise.resolve(glowPick(glowMemo.get(src),base));
   return new Promise(res=>{const im=new Image();im.onerror=()=>res(base);im.onload=()=>{let out=null;try{const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);out=glowRead(x.getImageData(0,0,N,N).data,N)}catch(e){}glowMemo.set(src,out);res(glowPick(out,base))};im.src=src})}
@@ -3536,7 +3544,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='257';let updAt=0;
+const APP_V='258';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -3667,10 +3675,12 @@ function portCards(a,list,svg){PCS=null;const line=h('div',{class:'hsp'},h('div'
   const tot=list.reduce((t,x)=>t+hVal(x),0)||1,by=list.slice().sort((x,y)=>hVal(y)-hVal(x)),top=by.slice(0,5).map(x=>[x.s,hVal(x)]),rest=by.slice(5).reduce((t,x)=>t+hVal(x),0);if(rest>0)top.push([by.length-5===1?by[5].s:'Others',rest]);
   /* the split, as a ring */
   const R=44,C=2*Math.PI*R,dn=SVG('svg',{viewBox:'0 0 120 120',class:'pdn','aria-hidden':'true'}),mid='pm'+uid(),mk=SVG('mask',{id:mid}),sw=SVG('circle',{cx:60,cy:60,r:R,fill:'none',stroke:'#fff','stroke-width':20,'stroke-dasharray':C.toFixed(2),'stroke-dashoffset':C.toFixed(2),transform:'rotate(-90 60 60)',class:'sweep'}),g=SVG('g',{mask:'url(#'+mid+')'});mk.append(sw);dn.append(mk,g);
-  let at=0;const gap=top.length>1?2.4:0;top.forEach(([n,v],i)=>{const len=v/tot*C,show=Math.max(.6,len-gap);g.append(SVG('circle',{cx:60,cy:60,r:R,fill:'none',class:'seg','stroke-opacity':PDOP[i],'stroke-width':13,'stroke-linecap':'butt','stroke-dasharray':show.toFixed(2)+' '+(C-show).toFixed(2),'stroke-dashoffset':(-at-gap/2).toFixed(2),transform:'rotate(-90 60 60)'}));at+=len});
+  let at=0;const gap=top.length>1?2.4:0,segs=[];top.forEach(([n,v],i)=>{const len=v/tot*C,show=Math.max(.6,len-gap);const sg=SVG('circle',{cx:60,cy:60,r:R,fill:'none',class:'seg','stroke-opacity':PDOP[i],'stroke-width':13,'stroke-linecap':'butt','stroke-dasharray':show.toFixed(2)+' '+(C-show).toFixed(2),'stroke-dashoffset':(-at-gap/2).toFixed(2),transform:'rotate(-90 60 60)'});g.append(sg);segs.push(sg);at+=len});
   for(const rr of [R+6.5,R-6.5])g.append(SVG('circle',{cx:60,cy:60,r:rr,fill:'none',class:'rim'}));
   const t1=SVG('text',{x:60,y:58,'text-anchor':'middle',class:'pdn-n'});t1.textContent=list.length;const t2=SVG('text',{x:60,y:73,'text-anchor':'middle',class:'pdn-l'});t2.textContent=list.length===1?'holding':'holdings';dn.append(t1,t2);
   const split=h('div',{class:'pcard psplit','aria-label':'Split: '+top.map(([n,v])=>n+' '+Math.round(v/tot*100)+' percent').join(', ')},h('div',{class:'hgrid','aria-hidden':'true'}),dn,h('div',{class:'pleg'},top.map(([n,v],i)=>h('div',{},h('i',{style:'background:color-mix(in srgb,var(--hline) '+Math.round(PDOP[i]*100)+'%,transparent)'}),h('b',{text:n}),h('span',{class:'num',text:S.hide?'••':(v/tot*100).toFixed(v/tot<.1?1:0)+'%'})))));
+  /* each holding's piece of the ring, and its dot in the list beside it, takes the main colour of that holding's own icon; what is gathered as Others stays in the page's faint ink */
+  {const dots=split.querySelectorAll('.pleg i');top.forEach(([n],i)=>{if(n==='Others'||!list.some(x=>x.s===n))return;symCol(n).then(col=>{if(!col||!segs[i]||!segs[i].isConnected)return;segs[i].style.stroke=col;segs[i].setAttribute('stroke-opacity','1');if(dots[i])dots[i].style.background=col}).catch(()=>{})})}
   /* the movers: furthest up and furthest down against what was paid */
   const gp=x=>x.c>0&&x.u>0?(hVal(x)-x.u*x.c)/(x.u*x.c)*100:0,srt=list.slice().sort((x,y)=>gp(y)-gp(x)),pick=srt.length<=4?srt:[srt[0],srt[1],srt[srt.length-2],srt[srt.length-1]],mx=Math.max(1,...pick.map(x=>Math.abs(gp(x))));
   const mov=h('div',{class:'pcard pmov'},h('div',{class:'hgrid','aria-hidden':'true'}),h('div',{class:'pmh',text:'Movers · against what you paid'}),pick.map((x,i)=>{const p=gp(x),amt=hVal(x)-x.u*x.c;return h('div',{class:'pmr '+(p>=0?'up':'dn'),'aria-label':x.s+' '+(p>=0?'up ':'down ')+Math.abs(p).toFixed(1)+' percent'},h('b',{text:x.s}),h('span',{class:'pmb'},h('i',{style:'width:'+Math.max(3,Math.abs(p)/mx*100).toFixed(1)+'%;transition-delay:'+(i*BAR_GAP)+'ms'})),h('span',{class:'num pmp',text:(p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%'}),h('span',{class:'num pma',text:S.hide?'••':(amt>=0?'+':'−')+fmt(Math.abs(amt),a.ccy,{short:true})}))}));
