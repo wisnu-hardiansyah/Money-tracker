@@ -11,10 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Money Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout idea: one deep pine panel carries the figure that matters; everything below is calm white rows with round marks. Marigold is reserved for the add action. */
 :root{--bg:#ECEFE9;--card:#FFFFFF;--ink:#14201C;--mute:#6A7771;--line:#E2E6E0;--hero:#0E3B33;--hero2:#15564A;--hero-ink:color-mix(in srgb,var(--hero) 80%,#050d0b);--hbg1:color-mix(in srgb,var(--hero2) 11%,#fff);--hbg2:color-mix(in srgb,var(--hero) 26%,#fff);--hov:12,44,38;--hline:color-mix(in srgb,var(--hero) 86%,#000);--hring:rgba(255,255,255,.8);--hin:#1A8656;--hinb:rgba(26,134,86,.15);--hout:#CC4129;--houtb:rgba(204,65,41,.14);--hedge:inset 0 0 0 1px rgba(255,255,255,.75);--accent:#F0A22E;--pos:#1A8656;--neg:#CC4129;--sheen:.08;--lift:0;--edge:.07;--hshadow:0 14px 34px color-mix(in srgb,var(--hero) 16%,transparent);--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Onest',system-ui,-apple-system,sans-serif}
@@ -2354,7 +2351,7 @@ INSP.income=function(b,yms,per){const cat=new Map(),src=new Map(),bym=new Map(ym
 INSP.payee=function(b,yms,per){const py=new Map();let out=0,named=0;
   insRows(yms,(r,c)=>{if(c>=0)return;const v=-c;out+=v;const s=(r.p||'').trim();if(!s)return;named+=v;const o=py.get(s)||{v:0,n:0,last:'',c:new Map()};o.v+=v;o.n++;if(r.d>o.last)o.last=r.d;if(r.c)o.c.set(r.c,(o.c.get(r.c)||0)+v);py.set(s,o)});
   const all=[...py],big=h('div',{class:'big'});setBig(big,String(all.length));big.style.fontSize='';
-  big.setAttribute('aria-label',all.length+(all.length===1?' place you paid':' places you paid')+' over '+per);b.append(h('div',{class:'ihero2'},big));
+  
   if(!all.length){b.append(h('p',{class:'note',text:'No spending with a payee filled in was found in this period.'}));return}
   const byV=all.slice().sort((x,y)=>y[1].v-x[1].v),byN=all.slice().sort((x,y)=>y[1].n-x[1].n||y[1].v-x[1].v),topc=o=>{const t=[...o.c].sort((x,y)=>y[1]-x[1])[0];return t?t[0]:''};
   b.lastChild.append(h('div',{class:'itiles'},insTile('Largest',byV[0][0],insSh(byV[0][1].v)),insTile('Most often',byN[0][0],byN[0][1].n+' times'),insTile('With a payee',Math.round(named/(out||1)*100)+'%','of spending')));
@@ -3802,8 +3799,10 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
   sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
 })();
 
+/* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='311';let updAt=0;
+const APP_V='312';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
