@@ -3743,8 +3743,12 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
       if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
     if(ev.cancelable)ev.preventDefault();if(dx*g.dir>0)dx=0;g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.dx=dx;place(dx)}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;
+    /* out of an account: the page stays where the finger left it until Home has taken its place, so it never jumps back to the middle for a frame first */
+    if(s0.back==='acc'&&s0.dx>64){const cv=s0.cv;dragJust=Date.now();tick();let fd=null;try{fd=cv.animate([{opacity:getComputedStyle(cv).opacity},{opacity:0}],{duration:80,easing:'ease-out',fill:'forwards'})}catch(e){}
+      /* the page lets go where the finger left it and fades away at once; Home then eases in through the gap, the same way it does from the back arrow */
+      setTimeout(()=>accBack(),60);setTimeout(()=>{if(fd)try{fd.cancel()}catch(e){}cv.style.transition='';cv.style.transform='';cv.style.opacity=''},260);return}
     if(s0.back){const cv=s0.cv,go=s0.dx>64;cv.style.transition='transform .26s cubic-bezier(.22,.8,.26,1),opacity .26s';cv.style.transform='';cv.style.opacity='';setTimeout(()=>{cv.style.transition=''},300);
-      if(go){dragJust=Date.now();if(s0.back==='link'){goBackLink();return}tick();if(s0.back==='acc'){cv.style.transition='';accBack();return}if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
+      if(go){dragJust=Date.now();if(s0.back==='link'){goBackLink();return}tick();if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
     busy=true;
     const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.3||(Math.abs(s0.dx)>22&&v>.35&&performance.now()-s0.lt<120);
     const ms=Math.round(260+140*(1-Math.min(1,Math.abs(s0.dx)/s0.W))),tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1)';
@@ -3780,7 +3784,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='288';let updAt=0;
+const APP_V='289';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
