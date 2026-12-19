@@ -333,6 +333,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
 .swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
 .ledmore{height:1px}
+/* Home saving chart: the part of income that was kept, the stretch of the income bar standing above spending, is filled a soft green */
+html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srgb,var(--pos) 40%,transparent);background:linear-gradient(to bottom,var(--kg) 0,var(--kg) var(--kp),color-mix(in srgb,var(--hero-ink) 7%,transparent) var(--kp))!important}
+@media (prefers-color-scheme:dark){html:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button .col i.inc.kp{--kg:rgba(95,232,162,.42)}}html:root[data-live][data-theme="dark"] #hero-alt .sbars button .col i.inc.kp{--kg:rgba(95,232,162,.42)}html:root[data-live] #hero-alt .sbars button:not(.on) .col i.inc.kp{opacity:.8!important}
 /* Insights: the grid and its pages */
 .igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 16px 0}
 .icard{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px;padding:14px 14px 13px;border-radius:22px;background:var(--card);min-height:132px;min-width:0;transition:transform .14s;box-shadow:var(--hedge,none)}.icard:active{transform:scale(.97)}
@@ -2737,7 +2740,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
   if(c==='save'){if(!S.hYm||!months.includes(S.hYm))S.hYm=nowYm;const sel=agg(S.hYm),kept=sel.inc-sel.out,m12=months.slice(-12),ag=m12.map(agg),mx=Math.max(1,...ag.map(a=>Math.max(a.out,a.inc)));
     $('hero-name').textContent='Saving · '+ymLabel(S.hYm);B(fmt(kept,S.disp,{plus:true}));
     const bars=h('div',{class:'sbars',style:'height:164px'},m12.map((ym,i)=>{const a=ag[i],inH=a.inc/mx*100,outH=Math.min(a.out,a.inc)/mx*100,ovH=Math.max(0,a.out-a.inc)/mx*100;
-      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},ovH>0?h('i',{class:'over',style:'bottom:0;height:'+(inH+ovH)+'%'}):null,a.inc>0?h('i',{class:'inc',style:'height:'+inH+'%'}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,false?h('i',{class:'x'}):null),h('small',{text:ymLabel(ym,true)}))}));
+      return h('button',{class:(ym===S.hYm?'on':'')+(ovH>0?' ov':''),'aria-label':ymLabel(ym),onclick:e=>{if(S.hEdit||Date.now()-heroSw<400)return;e.stopPropagation();S.hYm=ym;tick();again()}},h('span',{class:'col'},ovH>0?h('i',{class:'over',style:'bottom:0;height:'+(inH+ovH)+'%'}):null,a.inc>0?h('i',{class:'inc'+(inH>outH+.5?' kp':''),style:'height:'+inH+'%'+(inH>outH+.5?';--kp:'+((1-outH/inH)*100).toFixed(1)+'%':'')}):null,outH>0?h('i',{class:'out',style:'height:'+outH+'%'}):null,false?h('i',{class:'x'}):null),h('small',{text:ymLabel(ym,true)}))}));
     host.append(big,h('div',{class:'lbl',text:sel.inc>0?(kept>=0?'You kept '+Math.round(kept/sel.inc*100)+'% of the '+sh(sel.inc)+' you earned':'You spent '+sh(-kept)+' more than you earned'):(sel.out>0?'You spent '+sh(sel.out)+' and earned nothing yet':'Nothing earned or spent yet')}),
       h('div',{class:'sbwrap'},h('div',{class:'hgrid','aria-hidden':'true'}),bars),h('div',{class:'legend'},h('span',{},h('i',{class:'lg-in'}),'Income'),h('span',{},h('i',{class:'lg-out'}),'Spending'),ag.some(a=>a.out>a.inc)?h('span',{},h('i',{class:'lg-ov'}),'Overspent'):null));return}
   if(c==='spend'){const sel=agg(nowYm),cats=[...sel.cats].sort((a,b)=>b[1]-a[1]).slice(0,4),buds=Object.keys(S.budget).map(k=>({lim:budLimit(k),sp:budSpent(k,sel.cats)})).filter(b=>b.lim!=null),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
@@ -3265,7 +3268,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='232';let updAt=0;
+const APP_V='233';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
