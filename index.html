@@ -2354,7 +2354,7 @@ INSP.income=function(b,yms,per){const cat=new Map(),src=new Map(),bym=new Map(ym
 INSP.payee=function(b,yms,per){const py=new Map();let out=0,named=0;
   insRows(yms,(r,c)=>{if(c>=0)return;const v=-c;out+=v;const s=(r.p||'').trim();if(!s)return;named+=v;const o=py.get(s)||{v:0,n:0,last:'',c:new Map()};o.v+=v;o.n++;if(r.d>o.last)o.last=r.d;if(r.c)o.c.set(r.c,(o.c.get(r.c)||0)+v);py.set(s,o)});
   const all=[...py],big=h('div',{class:'big'});setBig(big,String(all.length));big.style.fontSize='';
-  b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl',text:(all.length===1?'place you paid':'places you paid')+' over '+per})));
+  big.setAttribute('aria-label',all.length+(all.length===1?' place you paid':' places you paid')+' over '+per);b.append(h('div',{class:'ihero2'},big));
   if(!all.length){b.append(h('p',{class:'note',text:'No spending with a payee filled in was found in this period.'}));return}
   const byV=all.slice().sort((x,y)=>y[1].v-x[1].v),byN=all.slice().sort((x,y)=>y[1].n-x[1].n||y[1].v-x[1].v),topc=o=>{const t=[...o.c].sort((x,y)=>y[1]-x[1])[0];return t?t[0]:''};
   b.lastChild.append(h('div',{class:'itiles'},insTile('Largest',byV[0][0],insSh(byV[0][1].v)),insTile('Most often',byN[0][0],byN[0][1].n+' times'),insTile('With a payee',Math.round(named/(out||1)*100)+'%','of spending')));
@@ -3803,7 +3803,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='310';let updAt=0;
+const APP_V='311';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
