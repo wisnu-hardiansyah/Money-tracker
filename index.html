@@ -353,7 +353,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 #cur-pop.fit button{min-width:0;gap:6px}#cur-pop.fit .pml{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left}#cur-pop.fit .pml>span{display:inline-block;white-space:nowrap}#cur-pop.fit .pml.mq{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 12px),transparent)}#cur-pop.fit .pml.mq>span{animation:pmq 4s ease-in-out infinite alternate}@keyframes pmq{0%,22%{transform:translate3d(0,0,0)}78%,100%{transform:translate3d(var(--mv),0,0)}}@media (prefers-reduced-motion:reduce){#cur-pop.fit .pml.mq>span{animation:none}#cur-pop.fit .pml{overflow-x:auto}}
 /* ONE MEASURE FOR EVERY UPRIGHT BAR. The saving card of the home header sets it: a bar 21 wide, the next one 8 further on, so 29 from bar to bar. Every bar on these pages is that wide. Wherever there are twelve or more columns, or the chart slides, the gap is that gap too. A chart with fewer columns than fill the width, the seven weekdays or six months, keeps the bar and spreads its columns evenly. Where a month has two bars they stand 3 apart as a pair, and the pairs keep the standard gap between them */
 .ipg .icols.icols{gap:0}.ipg .icols.icols .icol{flex:1 1 0}.ipg .icols.icols i{flex:0 0 21px;width:21px;max-width:21px}.ipg .icols.icols.wide .icol{flex:0 0 29px}.ipg .icols.icols.pair .iup,.ipg .icols.icols.pair .idn{gap:3px}.ipg .icols.icols.pair.wide .icol{flex:0 0 53px}.ipg .icols.icols .icol small{overflow:visible}
-.ideck{margin:0}.idstage{overflow:hidden;margin:0 -16px;will-change:height}.idtrack{display:flex;align-items:flex-start;will-change:transform}.idcard{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px}.idhead{touch-action:pan-y}.idhead .idr{display:flex;align-items:center}.idots{display:flex;justify-content:center;gap:2px;margin:6px 0 2px}.idots button{width:26px;height:26px;display:grid;place-items:center}.idots button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .2s,transform .2s}.idots button.on::before{opacity:.85;transform:scale(1.25)}.ihero2.idline{padding:0;margin:0;background:none;box-shadow:none;border:0}.ihero2.idline .hsp{margin:0 -16px}
+.ideck{margin:0}.idstage{overflow:hidden;margin:0 -16px;will-change:height}.idtrack{display:flex;align-items:flex-start;will-change:transform}.idcard{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px}.idhead{touch-action:pan-y}.idhead .idr{display:flex;align-items:center}.idots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:8px 0 4px;visibility:hidden}.idots.wake{visibility:visible;animation:dotsfade 2.4s linear forwards}.idots button{position:relative;display:block;padding:0;height:12px;display:grid;place-items:center}.idots button::after{content:"";position:absolute;inset:-10px -3px}.idots button i{display:block;width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}.idots button.on i{width:14px;opacity:.6}.idcard{display:flex;flex-direction:column;justify-content:flex-end}.iddet>.iddp>:first-child{margin-top:8px}.ihero2.idline{padding:0;margin:0;background:none;box-shadow:none;border:0}.ihero2.idline .hsp{margin:0 -16px}
 .icols.tight{gap:2px}.icols.tight i{max-width:22px}.icols.tight.wide .icol{flex:0 0 27px}.icols.tight.wide{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.icols.efade{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}.icols.efade.atr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%)}.icols.efade.atl{-webkit-mask-image:linear-gradient(90deg,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,#000 91%,transparent 100%)}.icols.efade.atl.atr{-webkit-mask-image:none;mask-image:none}.icols .iup i.cut{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 46%);mask-image:linear-gradient(to bottom,transparent 0,#000 46%)}.icols .idn i.cut{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 46%);mask-image:linear-gradient(to top,transparent 0,#000 46%)}
 .icols .iup,.icols .idn{position:relative}.icv{position:absolute;left:50%;transform:translateX(-50%);font:600 9.5px/1 var(--fb,inherit);font-style:normal;color:var(--ink);white-space:nowrap;letter-spacing:-.02em;pointer-events:none}.iup .icv{top:3px}.idn .icv{bottom:3px}
 .icols.pre .iup,.icols.pre .idn{visibility:hidden}.icc{padding:16px 12px 10px}
@@ -778,7 +778,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 .chip.on{background:var(--ink);color:var(--bg)}
 .chip.ico{width:34px;padding:0;justify-content:center}.chip.ico i{font-size:17px;opacity:.85}
 .chip i{font-size:12px;opacity:.7}
-.day{display:flex;justify-content:space-between;margin:16px 18px 6px;font-size:12.5px;color:var(--mute);font-weight:600}
+.day{display:flex;justify-content:space-between;margin:16px 18px 6px;font-size:12.5px;color:var(--mute);font-weight:600}.day .dnet.pos{color:var(--pos)}.day .dnet.neg{color:var(--neg)}
 </style>
 <section class="view" id="v-ledger">
   <h1 class="h1" id="l-h1">Activity</h1>
@@ -1782,12 +1782,13 @@ function renderLedger(){
   if(!rows.length){body.append(h('div',{class:'empty',text:q?'Nothing matches "'+S.q+'" with these filters.':any?'No transactions match these filters.':'No transactions in '+ymLabel(S.ym)+'.'}));return}
   const total=rows.length;if(rows.length>400)rows=rows.slice(0,400);
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
-  const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);
+  /* each day carries its balance on the right: what came in less what went out. Inside one account that is in the account's own money and counts everything that moved it; on the whole list it is in the display currency, and money moved between your own accounts or re-valued is left out, since it is neither earned nor spent */
+  const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);else for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a),v=a?conv(r.v,a.ccy,S.disp):null;if(v!=null)dayNet.set(r.d,(dayNet.get(r.d)||0)+v)}
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
   const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,first=Math.max(flying?14:36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
-        body.append(h('div',{class:'day'},h('span',{text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined})}),fa?h('span',{class:'num',text:fmt(dayNet.get(r.d),fa.ccy,{plus:true})}):null));
+        body.append(h('div',{class:'day'},h('span',{text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined})}),dayNet.has(r.d)?(v=>h('span',{class:'num dnet '+(v>0?'pos':v<0?'neg':''),text:S.hide?'•••':fmt(v,fa?fa.ccy:S.disp,{plus:true,short:!fa&&Math.abs(v)>=1e7})}))(dayNet.get(r.d)):null));
         card=h('div',{class:'card'});body.append(card)}
       card.append(txRow(r))}LED.n=upTo};
   fill(first);
@@ -2074,18 +2075,22 @@ function insDeckify(b,k){const heads=[...b.querySelectorAll(':scope>.isech')],se
   if(cards.length<2)return;
   let saved={};try{saved=JSON.parse(localStorage.getItem('mt-ideck')||'{}')||{}}catch(e){}let i=Math.min(cards.length-1,Math.max(0,+saved[k]||0));
   const title=h('span',{}),right=h('span',{class:'idr'}),head=h('div',{class:'sumh isech idhead idsw'},title,right),track=h('div',{class:'idtrack'}),stage=h('div',{class:'idstage'},track),
-    dots=h('div',{class:'idots',role:'tablist'}),wrap=h('div',{class:'ideck'},head,stage,dots),at=line?hero.nextElementSibling:secs[0].hd;
-  b.insertBefore(wrap,at);for(const c of cards){if(c.hd)c.hd.remove();track.append(h('div',{class:'idcard'},c.els))}
-  const fitH=anim=>{const el=track.children[i];if(!el||!el.offsetHeight)return;stage.style.transition=anim?'height .34s cubic-bezier(.22,.8,.24,1)':'none';stage.style.height=el.offsetHeight+'px'};
+    dots=h('div',{class:'idots',role:'tablist'}),det=h('div',{class:'iddet'}),wrap=h('div',{class:'ideck'},head,stage,dots,det),at=line?hero.nextElementSibling:secs[0].hd;
+  /* only the chart itself goes on the card, and every card is as tall as the tallest chart, so nothing moves when the chart is changed. What belongs to one chart alone, its list of categories, its pickers, its note, sits under the dots and changes with it */
+  b.insertBefore(wrap,at);for(const c of cards){if(c.hd)c.hd.remove();c.main=c.els.find(el=>el.classList.contains('icc')||el.classList.contains('idline'));c.more=c.els.filter(el=>el!==c.main);track.append(h('div',{class:'idcard'},c.main));c.box=h('div',{class:'iddp'},c.more);det.append(c.box)}
+  const fitH=()=>{let mx=0;for(const el of track.children){el.style.minHeight='';mx=Math.max(mx,el.offsetHeight)}if(!mx)return;for(const el of track.children)el.style.minHeight=mx+'px';stage.style.height=mx+'px'};
+  /* the dots are the home header's: small, the current one drawn long, and they show only for a moment after the chart is changed, then fade away. While they show they can be tapped */
+  let dotT=0;const wake=()=>{dots.classList.remove('wake');void dots.offsetWidth;dots.classList.add('wake');clearTimeout(dotT);dotT=setTimeout(()=>dots.classList.remove('wake'),2400)};
   const show=(to,anim)=>{i=((to%cards.length)+cards.length)%cards.length;title.textContent=cards[i].t;clear(right);if(cards[i].right)right.append(cards[i].right);track.style.transition=anim?'transform .34s cubic-bezier(.22,.8,.24,1)':'none';track.style.transform='translate3d('+(-i*100)+'%,0,0)';
-    [...dots.children].forEach((d,q)=>{d.classList.toggle('on',q===i);d.setAttribute('aria-selected',q===i?'true':'false')});fitH(anim);saved[k]=i;try{localStorage.setItem('mt-ideck',JSON.stringify(saved))}catch(e){}if(anim)ambHold(420)};
-  cards.forEach((c,q)=>dots.append(h('button',{role:'tab','aria-label':c.t,onclick:()=>{if(q===i)return;tick();show(q,true)}})));wrap._show=show;
+    [...dots.children].forEach((d,q)=>{d.classList.toggle('on',q===i);d.setAttribute('aria-selected',q===i?'true':'false')});cards.forEach((c,q)=>{const on=q===i;if(on&&c.box.style.display==='none'&&anim&&c.box.animate)c.box.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});c.box.style.display=on?'':'none'});
+    saved[k]=i;try{localStorage.setItem('mt-ideck',JSON.stringify(saved))}catch(e){}if(anim){wake();ambHold(420)}};
+  cards.forEach((c,q)=>dots.append(h('button',{role:'tab','aria-label':c.t,onclick:()=>{tick();if(q!==i)show(q,true);else wake()}},h('i',{}))));wrap._show=show;
   const grip=el=>{let g=null;el.classList.add('idsw');el.addEventListener('touchstart',e=>{g=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,dx:0}:null},{passive:true});
-    el.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10)return;g.on=true;track.style.transition='none'}
+    el.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10)return;g.on=true;track.style.transition='none';wake()}
       if(e.cancelable)e.preventDefault();e.stopPropagation();g.dx=dx;track.style.transform='translate3d(calc('+(-i*100)+'% + '+(dx*.9).toFixed(1)+'px),0,0)'},{passive:false});
     const end=()=>{if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();if(Math.abs(s0.dx)>44){tick();show(i+(s0.dx<0?1:-1),true)}else show(i,true)};el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)};
   grip(head);if(hero)grip(hero);
-  show(i,false);requestAnimationFrame(()=>{fitH(false);requestAnimationFrame(()=>fitH(false))});if('ResizeObserver' in window){const ro=new ResizeObserver(()=>{if(!wrap.isConnected){ro.disconnect();return}fitH(false)});for(const c of track.children)ro.observe(c)}}
+  show(i,false);fitH();requestAnimationFrame(()=>{fitH();requestAnimationFrame(fitH)})}
 /* a line on an Insights page is drawn the way the home header draws its own: it starts a little before the period, so the marker for the period's start and its date stand inside the chart, clear of the left edge, and the change is labelled at the last point, the same distance from the right edge */
 function insLine(hero,all,yms,now,endLabel,say){const i0=all.findIndex(q=>q.ym>=yms[0]);if(i0<0)return;const inR=all.slice(i0).filter(q=>q.ym<=yms[yms.length-1]);if(inR.length<2)return;
   /* with nothing recorded before the period, the line is led in by a short level stretch at its first value, so the start still has its marker and date, standing inside the chart */
@@ -3544,7 +3549,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='258';let updAt=0;
+const APP_V='259';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
