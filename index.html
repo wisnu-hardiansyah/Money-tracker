@@ -2312,10 +2312,10 @@ cash(b,yms,per){const ms=yms.map(ym=>{const g=agg(ym);return {ym,inc:g.inc,out:g
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},'Kept over '+per+(inc>0?' · ':''),inc>0?h('b',{class:kept>=0?'pos':'neg',text:Math.round(kept/inc*100)+'% of income'}):null),h('div',{class:'hchips'},h('span',{class:'hchip in','aria-label':'Income '+insSh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:insSh(inc)})),h('span',{class:'hchip out','aria-label':'Spending '+insSh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:insSh(out)})))));
   insSec(b,'Income vs spending',h('span',{class:'ileg'},h('i',{class:'a'}),'In',h('i',{class:'b'}),'Out'));
   b.append(h('div',{class:'card icc'},insCols(ms.map(m=>({label:insMl(m.ym,ms.length),bars:[{v:m.inc,cls:'inc',kp:m.inc>0&&m.kept>0?m.kept/m.inc:0},{v:m.out,cls:'out'}],say:ymLabel(m.ym)})),{say:'Income and spending each month',pair:1,fade:1})));
-  insSec(b,'What you kept');b.append(h('div',{class:'card icc'},insCols(ms.map(m=>({label:insMl(m.ym,ms.length),bars:[{v:m.kept,cls:m.kept>=0?'up':'dn'}],say:ymLabel(m.ym)+' '+fmt(m.kept,S.disp,{short:true,plus:true})})),{say:'Kept each month',typ:1,tight:1,fade:1})));
+  insSec(b,'Saved');b.append(h('div',{class:'card icc'},insCols(ms.map(m=>({label:insMl(m.ym,ms.length),bars:[{v:m.kept,cls:m.kept>=0?'up':'dn'}],say:ymLabel(m.ym)+' '+fmt(m.kept,S.disp,{short:true,plus:true})})),{say:'Kept each month',typ:1,tight:1,fade:1})));
   insSec(b,'Averages');const cell=v=>h('b',{class:'num',text:insSh(v)}),tr=(l,v,cls)=>h('div',{class:'iavr '+(cls||'')},h('span',{text:l}),cell(v/days),cell(v/n),cell(v/n*12));
-  b.append(h('div',{class:'card iavg'},h('div',{class:'iavr hd'},h('span',{}),h('small',{text:'A day'}),h('small',{text:'A month'}),h('small',{text:'A year'})),tr('Income',inc),tr('Spending',out),tr('Kept',kept,kept>=0?'pos':'neg')));
-  insSec(b,'Month by month');const card=h('div',{class:'card'});for(const m of ms.slice().reverse())card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(m.ym)}),h('div',{class:'t2',text:'In '+insSh(m.inc)+' · out '+insSh(m.out)+(m.inc>0?' · kept '+Math.round(m.kept/m.inc*100)+'%':'')})),h('span',{class:'amt num '+(m.kept>=0?'pos':'neg'),text:fmt(m.kept,S.disp,{short:true,plus:true})})));b.append(card)},
+  b.append(h('div',{class:'card iavg'},h('div',{class:'iavr hd'},h('span',{}),h('small',{text:'Day'}),h('small',{text:'Month'}),h('small',{text:'Year'})),tr('Income',inc),tr('Spending',out),tr('Saved',kept,kept>=0?'pos':'neg')));
+  insSec(b,'Month by month');const card=h('div',{class:'card'});for(const m of ms.slice().reverse())card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(m.ym)}),h('div',{class:'t2',text:'In '+insSh(m.inc)+' · out '+insSh(m.out)+(m.inc>0?' · saved '+Math.round(m.kept/m.inc*100)+'%':'')})),h('span',{class:'amt num '+(m.kept>=0?'pos':'neg'),text:fmt(m.kept,S.disp,{short:true,plus:true})})));b.append(card)},
 spend(b,yms,per){const tot=new Map(),bym=new Map(yms.map(k=>[k,new Map()])),big5=[],wd=[0,0,0,0,0,0,0];let out=0;
   insRows(yms,(r,c,ym)=>{if(c>=0)return;const v=-c,k=r.c||'Uncategorised';out+=v;tot.set(k,(tot.get(k)||0)+v);const m=bym.get(ym);m.set(k,(m.get(k)||0)+v);wd[(new Date(r.d+'T00:00').getDay()+6)%7]+=v;if(big5.length<5||v>big5[big5.length-1].v){big5.push({r,v});big5.sort((x,y)=>y.v-x.v);if(big5.length>5)big5.pop()}});
   const days=insDays(yms),n=Math.max(1,yms.length),big=h('div',{class:'big'});setBig(big,fmt(out,S.disp));big.style.fontSize='';
@@ -3802,7 +3802,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='303';let updAt=0;
+const APP_V='304';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
