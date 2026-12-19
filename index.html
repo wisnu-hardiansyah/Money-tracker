@@ -685,7 +685,7 @@ textarea.field{height:auto;padding:10px 12px}
 :root[data-theme="dark"] .sheet.calc #tx-padw{background:#2B2B2D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.hit{background:#3A3A3D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op.hit{background:#7C7C80}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go.hit{background:#0767C9}:root[data-theme="dark"] #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root[data-theme="dark"] #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}
 :root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.hit{background:#A9AEB8}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op.hit{background:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go.hit{background:#0759BD}
 /* the tray for a transaction is one fixed height, whatever it is showing: Expense, Income or Transfer, pad up or keyboard up. Its top edge never moves; a longer form scrolls inside it */
-/* the transaction tray is as tall as what it holds and no taller, so Delete, Cancel and Save sit at the foot of the screen; it is the same for a new entry and an old one, and the number pad comes up over its lower part without changing its height */#sh-tx{height:auto;max-height:89%;box-sizing:border-box}#sh-tx.calc,#sh-tx.keys{height:var(--txh,580px)}
+/* the transaction tray is as tall as what it holds and no taller, so Delete, Cancel and Save sit at the foot of the screen; it is the same for a new entry and an old one, and the number pad comes up over its lower part without changing its height */#sh-tx{height:auto;max-height:89%;box-sizing:border-box}#sh-tx.calc,#sh-tx.keys{height:var(--txh,640px)}
 /* the row above the amount is lower: the three types sit in a slimmer bar, and the camera is a circle of the same height */
 #sh-tx .txtop{align-items:center}#sh-tx .txhero .types{padding:2px;border-radius:17px}#sh-tx .txhero .types button{height:30px;border-radius:15px;font-size:13.5px}
 #sh-tx .scanb{width:34px;height:34px;border-radius:50%;font-size:18px}
@@ -728,7 +728,7 @@ textarea.field{height:auto;padding:10px 12px}
 @keyframes navL{from{opacity:.35;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
 @keyframes navR{from{opacity:.35;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
 /* every tray that opens from the home header is the same height, whatever it holds; the content scrolls inside and the buttons stay at the foot */
-#sh-sum,#sh-spend,#sh-save{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*,#sh-save>*{flex:none}#sh-sum>.acts,#sh-spend>.acts,#sh-save>.acts{margin-top:auto;padding-top:14px}
+#sh-sum,#sh-spend,#sh-save{height:79%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}#sh-sum>*,#sh-spend>*,#sh-save>*{flex:none}#sh-sum>.acts,#sh-spend>.acts,#sh-save>.acts{margin-top:auto;padding-top:14px}
 #sh-sum .types button{font-size:13.5px;transition:background .28s cubic-bezier(.2,.8,.2,1),color .28s}
 #port-body{padding:4px 14px 0}
 .gear{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:19px;transition:transform .12s}
@@ -839,7 +839,11 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:560px;margin:0 auto;max-height:92%;overflow-x:hidden;overflow-x:clip;overflow-y:auto;overscroll-behavior:none;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s;visibility:hidden}
 .sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.9,.25,1),visibility 0s}
 /* One rule for every tray. It opens at its own height and keeps it: nothing that changes inside it, and no keyboard, makes it taller or shorter. Pulling the handle up takes it to the full screen; pulling down from there brings it back, and pulling down again closes it. The longer trays share one middle height. */
-.sheet.mid{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}.sheet.mid>*{flex:none}.sheet.mid>.acts{margin-top:auto;padding-top:14px}/* the buttons stay in reach at the foot of the tray while the rest slides under them */.sheet.mid>.acts{position:sticky;z-index:3;bottom:calc(-18px - env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));padding-bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--shbg,var(--bg)) 14px)}
+.sheet.mid{height:79%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}.sheet.mid>*{flex:none}.sheet.mid>.acts{margin-top:auto;padding-top:14px}/* the buttons stay in reach at the foot of the tray while the rest slides under them */.sheet.mid>.acts{position:sticky;z-index:3;bottom:calc(-18px - env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));padding-bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--shbg,var(--bg)) 14px)}
+/* every tray stands about a tenth taller than it did. The fixed ones are simply taller; the ones sized by what they hold get the extra as air: taller rows and wider gaps, with nothing added */
+#sh-tx .txhero{margin-bottom:17px}#sh-tx label.frow{min-height:60px}#sh-tx .acts{margin-top:24px}
+#sh-acc .actop{margin-bottom:18px}#sh-acc .actype{margin-bottom:16px}.sheet#sh-acc .acrows{margin-bottom:16px}.sheet#sh-acc .acrows label.row{min-height:58px}
+.sheet:not(.mid):not(#sh-tx):not(#sh-sum):not(#sh-spend):not(#sh-save):not(#sh-ok):not(.float){padding-top:14px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}.sheet:not(.mid):not(#sh-tx):not(#sh-sum):not(#sh-spend):not(#sh-save):not(#sh-ok):not(.float)>.acts{margin-top:26px}
 .sheet.full{height:calc(100% - env(safe-area-inset-top) - 12px)!important;max-height:none!important;box-sizing:border-box}
 .sheet.float{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:28px;max-height:80%;padding-bottom:16px;box-shadow:0 24px 60px rgba(5,20,16,.35);transform:translateY(calc(100% + 60px)) scale(.94)}
 .sheet.float.on{transform:none}
@@ -3254,7 +3258,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='227';let updAt=0;
+const APP_V='228';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
