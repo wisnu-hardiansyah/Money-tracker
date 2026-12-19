@@ -2414,7 +2414,7 @@ INSP.rec=function(b,yms,per){const day=new Map(),inday=new Map();let bigX=null,b
   if(sd)c2.append(rec('calendar-x','vermilion','Biggest spending day',insDate(sd[0]),insSh(sd[1]),'neg'));
   if(bigX)c2.append(rec('receipt','marigold','Biggest single expense',(bigX.r.n||bigX.r.p||insShort(bigX.r.c||'Expense'))+' · '+insDate(bigX.r.d),insSh(bigX.v),'neg',()=>openTx(bigX.r)));
   if(ns.length>1){const lo=ns.slice().sort((x,y)=>x.v-y.v)[0];c2.append(rec('chart-line-down','vermilion','Lowest net worth','At the end of '+ymLabel(lo.ym),insSh(lo.v),''))}
-  if(c2.children.length){const ex=h('div',{class:'iexp'},h('div',{class:'iexpi'},c2)),bt=h('button',{class:'rfold','aria-expanded':'false',onclick:()=>{tick();const o=!bt.classList.contains('on');bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');iexpSet(ex,o,null)}},h('span',{text:'The rough ones'}),h('small',{text:String(c2.children.length)}),ico('caret-down'));b.append(bt,ex)}};
+  if(c2.children.length){const ex=h('div',{class:'iexp'},h('div',{class:'iexpi'},c2)),bt=h('button',{class:'rfold','aria-expanded':'false',onclick:()=>{tick();const o=!bt.classList.contains('on');bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');iexpSet(ex,o,null)}},h('span',{text:'Lows'}),h('small',{text:String(c2.children.length)}),ico('caret-down'));b.append(bt,ex)}};
 
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[data-v="insights"]');if(a&&INS.pg){INS.pg=null;if(location.hash==='#insights'){insDraw();$('scroll').scrollTop=0}}},true);
 
@@ -3801,7 +3801,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='300';let updAt=0;
+const APP_V='301';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
