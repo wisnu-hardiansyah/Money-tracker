@@ -513,6 +513,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 #me-pop .opts button.mic{width:44px;height:38px;padding:0;border-radius:19px;display:grid;place-items:center;font-size:20px;color:var(--ink)}#me-pop .opts:last-child{justify-content:flex-end}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #me-pop{background:linear-gradient(180deg,rgba(var(--hov),.18),rgba(var(--hov),.12));box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(var(--hov),.12)}:root:not([data-theme="light"]) #me-pop .opts button:not(.on):not(.sw){background:rgba(var(--hov),.10);color:var(--ink)}}
 :root[data-theme="dark"] #me-pop{background:linear-gradient(180deg,rgba(var(--hov),.18),rgba(var(--hov),.12));box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(var(--hov),.12)}:root[data-theme="dark"] #me-pop .opts button:not(.on):not(.sw){background:rgba(var(--hov),.10);color:var(--ink)}
+#me-pop .opts button.mode{height:auto;padding:4px 8px 2px;border-radius:14px;background:none!important;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute)}#me-pop .mode .sw{width:38px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}#me-pop .mode.on{color:var(--ink)!important}#me-pop .mode.on .sw{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}#me-pop .mode small{font:600 12px var(--fb)}
 #me-pop hr{border:0;height:1px;margin:4px 12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #greet span{display:block;font:500 14px/18px var(--fb);color:var(--mute)}
 #greet b{display:block;font:700 26px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -638,7 +639,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 <section class="view" id="v-home">
   <div id="stars" class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
-    <button type="button" id="me-btn" aria-label="Hide or show amounts. Hold for currencies"></button></div>
+    <button type="button" id="me-btn" aria-label="Theme. Hold for currencies"></button></div>
   <div id="hero-ring" aria-hidden="true"><span class="rg"><i></i></span><span class="rg b"><i></i></span></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
@@ -2863,19 +2864,17 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
   const pop=h('div',{id:'me-pop',role:'menu',style:'top:'+(r.bottom+8)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'}),shut=e=>{if(e&&(pop.contains(e.target)||bt.contains(e.target)))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   const row=(icon,label,fn)=>h('button',{class:'mrow',role:'menuitem',onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}),h('span',{text:label}));
   const ib=(icon,label,fn)=>h('button',{class:'mic',role:'menuitem','aria-label':label,onclick:()=>{shut();tick();fn()}},h('i',{class:'ph ph-'+icon}));
-  pop.append(
-    h('div',{class:'opts'},ccys.length?ccys.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false','aria-label':'Show amounts in '+c,text:c,onclick:()=>{shut();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}})):h('button',{class:'on',text:S.disp})),
-    h('div',{class:'opts'},Object.keys(MODES).map(m=>h('button',{class:'sw'+(m===S.mode?' on':''),style:'--c:'+MODE_SW[m],'aria-label':MODES[m]+' mode','aria-pressed':m===S.mode?'true':'false',onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setMode(m)}}))),
-    h('div',{class:'opts'},ib(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),ib('gear-six','Settings',()=>go('more'))));
+  /* only the look lives here now: light, dark, or following the phone. The pop stays open while they are tried, and a touch anywhere else closes it */
+  pop.append(h('div',{class:'opts'},Object.keys(MODES).map(m=>h('button',{class:'mode'+(m===S.mode?' on':''),'aria-label':MODES[m]+' theme','aria-pressed':m===S.mode?'true':'false',onclick:e=>{tick();for(const x of pop.querySelectorAll('.mode')){x.classList.remove('on');x.setAttribute('aria-pressed','false')}e.currentTarget.classList.add('on');e.currentTarget.setAttribute('aria-pressed','true');setMode(m)}},h('span',{class:'sw',style:'--c:'+MODE_SW[m]}),h('small',{text:MODES[m]})))));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
-/* the round button at the top of Home: a tap hides or shows every amount; holding it drops the list of currencies. It no longer opens a menu; the look and the settings are in the Settings tab */
+/* the round button at the top of Home: a tap opens the theme, light, dark or automatic; holding it drops the list of currencies. Amounts are hidden by tapping the big number itself */
 (function(){const bt=$('me-btn');let t=null,sx=0,sy=0,held=0;
   const fire=()=>{t=null;held=Date.now();if(!S.accounts.length)return;tick();curPop(bt)},stop=()=>{clearTimeout(t);t=null};
   const down=(x,y)=>{stop();sx=x;sy=y;t=setTimeout(fire,420)},mv=(x,y)=>{if(t&&Math.hypot(x-sx,y-sy)>10)stop()};
   bt.addEventListener('touchstart',e=>down(e.touches[0].clientX,e.touches[0].clientY),{passive:true});bt.addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
   bt.addEventListener('touchend',e=>{stop();if(Date.now()-held<700&&e.cancelable)e.preventDefault()});bt.addEventListener('touchcancel',stop);
   bt.addEventListener('mousedown',e=>down(e.clientX,e.clientY));bt.addEventListener('mouseup',stop);bt.addEventListener('mouseleave',stop);bt.addEventListener('contextmenu',e=>e.preventDefault());
-  bt.addEventListener('click',()=>{if(Date.now()-held<700)return;const p=$('cur-pop');if(p){p.remove();return}tick();S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()})})();
+  bt.addEventListener('click',()=>{if(Date.now()-held<700)return;const p=$('cur-pop');if(p){p.remove();return}tick();meMenu()})})();
 function curPop(at){const old=$('cur-pop');if(old){old.remove();return}const bt=at||$('disp-seg'),r=bt.getBoundingClientRect();
   const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},allCcys().map(c=>h('button',{role:'option',class:c===S.disp?'on':'','aria-selected':c===S.disp?'true':'false',
     onclick:e=>{e.stopPropagation();pop.remove();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}},c,c===S.disp?h('i',{class:'ph-bold ph-check'}):null)));
@@ -3451,7 +3450,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='239';let updAt=0;
+const APP_V='240';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
