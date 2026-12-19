@@ -787,6 +787,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow .fl{flex:none}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
+.fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}
 .fsel{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:38px;font-size:16px;font-weight:500;color:var(--ink)}.fsel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel i{flex:none;font-size:13px;opacity:.55}#bud-cat-row.fix .fsel i{display:none}
 .frow input::placeholder{color:color-mix(in srgb,var(--mute) 60%,transparent);font-weight:400}
 .frow input[type=date]{display:flex;justify-content:flex-end}
@@ -1185,7 +1186,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div><h3 id="bud-title">Budget</h3>
   <div class="card frm">
     <label class="frow" id="bud-cat-row" role="button" aria-haspopup="listbox"><span id="bud-mk"></span><span class="fl">Category</span><span class="fsel" id="bud-cat-bt"><span id="bud-cat-tx"></span><i class="ph ph-caret-down" aria-hidden="true"></i></span><select id="bud-cat" hidden></select></label>
-    <label class="frow"><span class="mk sm" style="--c:#2F7D6B"><i class="ph-fill ph-target"></i></span><span class="fl">Monthly limit</span><input id="bud-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label class="frow"><span class="mk sm" style="--c:#2F7D6B"><i class="ph-fill ph-target"></i></span><span class="fl">Monthly limit</span><button type="button" class="fchip" id="bud-ccy" aria-haspopup="listbox" aria-label="Currency of the limit">Rp</button><input id="bud-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
   <p class="note" id="bud-note" style="margin:10px 4px 0"></p>
   <div class="acts"><button class="btn del" id="bud-del" aria-label="Remove this budget"><i class="ph ph-trash"></i></button><button class="btn ghost" id="bud-see">Transactions</button><button class="btn" id="bud-save">Save</button></div>
@@ -1986,26 +1987,33 @@ S.budget=S.budget||{};
 const saveBudget=()=>tryW(()=>S.db.doc('meta/budget').set({m:S.budget}));
 const budLimit=c=>{const b=S.budget[c];if(!b)return null;const v=conv(b.v,b.ccy,S.disp);return v==null?null:v};
 const budSpent=(c,cats)=>{let t=0;for(const [n,v] of cats)if(n===c||n.startsWith(c+' ►'))t+=v;return t};
+/* the currencies in use, rupiah first: those of the accounts, and any added by hand and not taken off */
+function ccyInUse(){const used=new Set(S.accounts.map(a=>a.ccy)),off=ccyOff();return [...new Set(['IDR',...used,...Object.keys(S.fx),...ccyAdded()])].filter(c=>/^[A-Z]{3}$/.test(c)&&(c==='IDR'||used.has(c)||!off.has(c))).sort((a,b)=>a==='IDR'?-1:b==='IDR'?1:a.localeCompare(b))}
+let BUDC='IDR';const budCcyPaint=()=>{const b=$('bud-ccy');b.textContent=(SYM[BUDC]||BUDC).trim();b.setAttribute('aria-label','Currency of the limit: '+BUDC+'. Tap to change')};
 function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.budCat=cat||'';
   /* a budget can sit on a whole category, which then counts everything inside it, or on a single subcategory. Whole categories are listed even when nothing has been filed directly under them */
   const bl=new Set(allCats());for(const c of [...bl])if(c.includes('►'))bl.add(c.split('►')[0].trim());const tops=new Set([...bl].filter(c=>!c.includes('►')&&[...bl].some(k=>k.startsWith(c+' ►'))));
   for(const c of [...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:tops.has(c)?c+' (whole category)':c.includes('►')?'   '+c.split('►').map(x=>x.trim()).join(' › '):c,selected:c===cat?'':null}));
   if(cat)sel.value=cat;sel.disabled=!!has;$('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';
-  const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();$('bud-cat-row').classList.toggle('fix',!!has);
+  /* an existing limit is shown as it was typed, in its own currency; a new one starts in the display currency */BUDC=has&&has.ccy?has.ccy:S.disp;budCcyPaint();$('bud-amt').value=has&&has.v?String(Math.round(has.v*100)/100):'';budHint();$('bud-cat-row').classList.toggle('fix',!!has);
   /* a short tray with one thing to type: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when the category list is used. For a new budget the cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard */
   const sh=$('sh-bud');sh.dataset.hold='1';sh.style.bottom=Math.round(kbGuess())+'px';openSheet('sh-bud');
   if(!has)try{$('bud-amt').focus({preventScroll:true})}catch(e){}}
 function budHint(){{const o=$('bud-cat').selectedOptions[0];$('bud-cat-tx').textContent=o?o.textContent.trim():'Choose'}const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
-  const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='Amounts are in '+S.disp+'.';return}
-  const avg=ms.reduce((t,a)=>t+budSpent(c,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+fmt(avg,S.disp,{short:true})+' a month on this over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+S.disp+'.'}
+  const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='The limit is in '+BUDC+'.';return}
+  const avg=ms.reduce((t,a)=>t+budSpent(c,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+fmt(avg,S.disp,{short:true})+' a month on this over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+BUDC+'.'}
 $('bud-cat').addEventListener('change',budHint);
+/* the currency of the limit is a small chip in the field itself; it drops the same kind of list as the category and leaves the cursor where it is */
+$('bud-ccy').addEventListener('mousedown',e=>e.preventDefault());
+$('bud-ccy').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,parseFloat($('sh-bud').style.bottom)||0);
+  popMenu($('bud-ccy'),ccyInUse().map(c=>({label:c,on:c===BUDC,fn:()=>{BUDC=c;budCcyPaint();budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
 /* the category is chosen from the app's own list, which drops from the row and leaves the cursor, and so the keyboard, where it is */
 /* neither the row nor the list may take the cursor away from the limit, or the keyboard would drop */
 $('bud-cat-row').addEventListener('mousedown',e=>e.preventDefault());
 $('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bud-cat');if(sel.disabled)return;e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,parseFloat($('sh-bud').style.bottom)||0);
   popMenu($('bud-cat-bt'),[...sel.options].map(o=>({label:o.textContent.trim(),on:o.value===sel.value,fn:()=>{sel.value=o.value;budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
 $('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=$('bud-cat').value,v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
-  S.budget[c]={v,ccy:S.disp};await saveBudget();tick();closeSheet();toast('Budget saved');renderInsights()}));
+  S.budget[c]={v,ccy:BUDC};await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
 $('bud-see').addEventListener('click',()=>{const c=$('bud-cat').value;closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(c));S.fcat=c;S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
@@ -2530,7 +2538,7 @@ acc(body){
 cur(body){
   /* One list: the currencies in use. A tap on a row makes it the one amounts are shown in, and it carries the tick. On the right, small, is what one unit is worth in rupiah; it refreshes by itself once a day, and a tap on it lets the figure be typed by hand. A row is taken off by swiping it to the left, unless an account is kept in that currency. The plus adds one. */
   const used=new Map();for(const a of S.accounts)used.set(a.ccy,(used.get(a.ccy)||0)+1);const off=ccyOff();
-  const list=[...new Set(['IDR',...used.keys(),...Object.keys(S.fx),...ccyAdded()])].filter(c=>/^[A-Z]{3}$/.test(c)&&(c==='IDR'||used.has(c)||!off.has(c))).sort((a,b)=>a==='IDR'?-1:b==='IDR'?1:a.localeCompare(b));
+  const list=ccyInUse();
   const card=h('div',{class:'card curlist'});let openRow=null;const shut=()=>{if(openRow){openRow.classList.remove('sw');openRow=null}};
   const pick=c=>{if(c===S.disp)return;if(!S.fx[c]){toast('Set a rate for '+c+' first');return}S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};renderMore()};
   for(const c of list){const n=used.get(c)||0,rate=S.fx[c],on=c===S.disp;
@@ -3834,7 +3842,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='318';let updAt=0;
+const APP_V='319';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
