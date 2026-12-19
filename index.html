@@ -647,6 +647,10 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #home-body [data-acc].prs{transform:scale(.975);background-color:color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .07s ease-out,background-color .07s}
+/* in Activity the month, search and filters stay at the top of the page while the list scrolls under them; once they have left their resting place they turn to frosted glass so the rows passing beneath do not show through as text */
+#v-ledger.plain #l-month{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:6}
+#v-ledger.plain #l-month.stuck .monthnav,#v-ledger.plain #l-month.stuck .lbtn{background:color-mix(in srgb,var(--bg) 86%,var(--ink));box-shadow:0 6px 18px rgba(4,10,20,.28),inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+#v-ledger.plain #l-month .monthnav,#v-ledger.plain #l-month .lbtn{transition:background-color .18s,box-shadow .18s}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
@@ -814,6 +818,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
   <div id="l-acc" class="lacc" hidden></div>
   <div class="search" style="margin-top:0"><i class="ph ph-magnifying-glass"></i><input class="field" id="l-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div>
   <div class="chips" id="l-chips"></div>
+  <div id="l-sent" aria-hidden="true" style="height:0"></div>
   <div class="bar" id="l-month" style="margin-top:8px"><div class="monthnav"><button id="m-prev" aria-label="Previous month"><i class="ph ph-caret-left"></i></button><b id="m-lbl"></b><button id="m-next" aria-label="Next month"><i class="ph ph-caret-right"></i></button></div><button class="gear lbtn" id="l-find" aria-label="Search" hidden><i class="ph ph-magnifying-glass"></i></button><button class="gear lbtn" id="l-filt" aria-label="Filters" hidden><i class="ph ph-funnel-simple"></i><span class="fdot" hidden></span></button></div>
   <div id="ledger-body"></div>
 </section>
@@ -1555,7 +1560,11 @@ document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if
 /* ---------- opening an account: its icon travels from the row on Home up to its place in the page's header, the account's colour opens out from behind it, and the rest of the page comes up a beat later. Going back plays it the other way: the icon returns to its row ---------- */
 /* Kept light on purpose. The icon's flight is a single transform started before the new page is built, so it runs on its own while the page is put together; where it will land is remembered from the last time, so nothing has to be measured first. The colour and the rest of the page arrive by opacity alone, on three or four whole blocks, and the drifting lights hold still until the icon has landed. */
 let flySpot=null,flyHome=null,flyUntil=0;try{flySpot=JSON.parse(localStorage.getItem('mt-fly')||'null')}catch(e){}
-function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Opening an account is now one movement and nothing else: the page is built in a single go, header and first screen of rows together, and the whole of it eases in as one piece. The travelling icon, with its separate arrivals for the header, the page and the list, is kept below as accFlyOld but no longer used: several things landing one after another read as stutter on the phone. Going back, Home is shown as it was kept, with the same short ease */
+function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;flyUntil=performance.now()+320;ambHold(380);accEase=dir;nav();setTimeout(()=>{accEase=0},80);}
+/* the page that is about to be shown eases in this way instead of with the ordinary small rise; it is set just before the change of page and used up by it */
+let accEase=0;function accEaseIn(v,dir){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v.animate)return;v.animate(dir>0?[{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],{duration:dir>0?240:190,easing:'cubic-bezier(.16,.84,.3,1)'})}
+function accFlyOld(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   r0=r0||(from&&from.getBoundingClientRect());if(calm||!from||!from.animate||!r0||!r0.width||r0.top+r0.height<0||r0.top>innerHeight){nav();return}
   const E='cubic-bezier(.2,.86,.24,1)',D=200,ghost=from.cloneNode(true);let k0=1;
   ambHold(620);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;visibility:visible;will-change:transform;-webkit-clip-path:circle(50%);clip-path:circle(50%)';document.body.append(ghost);
@@ -1628,6 +1637,9 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* the label at the end of the net worth line shows the change as a percentage or as money; a tap on it switches between the two, on the home header and in the summary alike */
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
+/* In a tray the chart is not the point, the figures are: they are there as the tray lands, the line starts while the tray is still rising and is drawn in six tenths of a second, and it plays once per visit; opening the same tray again finds it already drawn. A visit ends on leaving Home */
+const TRAY_MS=600,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()}
+addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')TSEEN.clear()});
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
 const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2','haze1','haze2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
 /* The background is also drawn less often than the rest of the app: the wide drifting lights fifteen times a second, the glow at the foot and the beams thirty. Its animations are held paused and stepped forward by hand at those rates, so the phone composes a new background frame only that often; everything touched or tapped still runs at the screen's full rate. */
@@ -1694,9 +1706,9 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
       if(mk.tap){/* a finger-sized area over the label, so it can be tapped without opening what lies behind it */const hw=Math.max(48,bb.width+22),hh=40,r=SVG('rect',{x:(bb.x+bb.width/2-hw/2).toFixed(1),y:(bb.y+bb.height/2-hh/2).toFixed(1),width:hw.toFixed(1),height:hh,fill:'transparent',role:'button',tabindex:0,'aria-label':mk.say||'Switch'});
         r.style.cssText='pointer-events:all;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none';r.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();mk.tap()});r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mk.tap()}});extra.append(r)}}}
   /* on opening the app the line is drawn in from left to right, then the last point lands */
-  const dur=LINE_MS,el=o.t0?performance.now()-o.t0:dur;
+  const dur=o.dur||LINE_MS,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    extra.style.opacity=0;extra.style.transition='opacity .5s';ambHold(Math.max(0,o.t0-performance.now())+dur+120);
+    extra.style.opacity=0;extra.style.transition='opacity '+(dur<1000?'.22s':'.5s');ambHold(Math.max(0,o.t0-performance.now())+dur+120);
     const cp=SVG('clipPath',{id:id+'c'}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);body.setAttribute('clip-path','url(#'+id+'c)');
     const line=body.lastChild,quick=curveAt(line);let len=0;if(!quick)len=line.getTotalLength();const at=quick||(x=>{let lo2=0,hi2=len;for(let i=0;i<14;i++){const m=(lo2+hi2)/2;if(line.getPointAtLength(m).x<x)lo2=m;else hi2=m}return line.getPointAtLength((lo2+hi2)/2)});
     (function step(){if(!svg.isConnected||!rc.isConnected)return;const k=Math.min(1,(performance.now()-o.t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -1888,7 +1900,7 @@ function renderLedger(){
   /* each day carries its balance on the right: what came in less what went out. Inside one account that is in the account's own money and counts everything that moved it; on the whole list it is in the display currency, and money moved between your own accounts or re-valued is left out, since it is neither earned nor spent */
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);else for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a),v=a?conv(r.v,a.ccy,S.disp):null;if(v!=null)dayNet.set(r.d,(dayNet.get(r.d)||0)+v)}
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
-  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the icon is in flight only the header is built; the list is filled in the moment it lands, and comes up softly */first=flying?0:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the page is easing in, only the first screen of rows is built; the rest are added once it has settled */first=flying?12:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
         const dk=r.d,shut=DFOLD.has(dk),dh=h('div',{class:'day'+(shut?' shut':''),role:'button','aria-expanded':shut?'false':'true',onclick:()=>{if(Date.now()-dragJust<500)return;foldDay(dk,dh)}},h('span',{class:'dname'},new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined}),h('i',{class:'ph ph-caret-down dcar','aria-hidden':'true'})),dayNet.has(r.d)?(v=>h('span',{class:'num dnet '+(v>0?'pos':v<0?'neg':''),text:S.hide?'•••':fmt(v,fa?fa.ccy:S.disp,{plus:true,short:!fa&&Math.abs(v)>=1e7})}))(dayNet.get(r.d)):null);
@@ -1901,6 +1913,7 @@ function renderLedger(){
   if('IntersectionObserver' in window){LED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))next()},{root:$('scroll'),rootMargin:'0px 0px 1100px 0px'});LED.io.observe(more)}
   else{fill(rows.length);more.remove();foot()}}
 const LED={key:'',n:0,io:null};
+if('IntersectionObserver' in window)try{new IntersectionObserver(es=>{for(const e of es)$('l-month').classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<120)},{root:$('scroll'),rootMargin:'-70px 0px 0px 0px'}).observe($('l-sent'))}catch(e){}
 /* the panel hangs under the funnel; a tap anywhere else, a scroll of the page or a change of page puts it away */
 function lfStage(o){const P=$('lf-pop');P.querySelector('.lfm').hidden=o;P.querySelector('.lfo').hidden=!o;P.scrollTop=0}
 function lfOpen(){const P=$('lf-pop'),r=$('l-filt').getBoundingClientRect(),top=Math.round(r.bottom+8);P.style.top=top+'px';P.style.maxHeight=Math.max(220,window.innerHeight-top-96)+'px';lfStage(false);drawLF();P.classList.add('on');$('l-filt').setAttribute('aria-expanded','true')}
@@ -2600,7 +2613,8 @@ function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transf
 function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}if(!keepPill)pillTo(dockX(name))}
 function render(){applyTheme();if(BACKS.length)setTimeout(backSettle,0);const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',(name==='ledger'&&!!(S.facc&&accById(S.facc)))||name==='port');accHaze();
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
-    if(on&&!was&&!s.style.transform){if(s.classList.contains('rise')){s.classList.remove('rise');void s.offsetWidth}s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
+    if(on&&!was&&!s.style.transform&&accEase){s.classList.remove('rise');accEaseIn(s,accEase);accEase=0}
+    else if(on&&!was&&!s.style.transform){if(s.classList.contains('rise')){s.classList.remove('rise');void s.offsetWidth}s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
   markDock(name);if(name==='home'&&lastDots!==name)dotsWake();lastDots=name;
   if(name==='home'&&navRender&&homeFresh())greetDraw();else ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore,port:drawPort})[name]();
   const dl=clear($('cat-list'));for(const c of allCats())dl.append(h('option',{value:c}));
@@ -3262,8 +3276,8 @@ const spanDays=()=>S.span==='c'?cspDays():S.span==='m'?new Date(today()+'T00:00'
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
 /* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
-function barsIn(els,up){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(els.length)ambHold(BAR_MS+90+els.length*BAR_GAP+80);els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
-  try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:90+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
+function barsIn(els,up,fast){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const BAR_MS=fast?380:620,BAR_GAP=fast?14:40,lead=fast?0:90;if(els.length)ambHold(BAR_MS+lead+els.length*BAR_GAP+80);els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
+  try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:lead+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
 /* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
 const hT0=new Map();
 /* the line the home header draws, for any scope: net worth, all investments, or one account. The same drawing serves an investment account's own page */
@@ -3274,7 +3288,7 @@ function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
 function ringDot(svg,x,y){const c=(r,st)=>{const e=SVG('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r,class:'m2'});e.style.cssText=st;svg.append(e)};c(6,'fill:var(--hring);stroke:var(--hline);stroke-width:1.4');c(2,'fill:var(--hline)')}
-function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ambHold(Math.max(0,t0-performance.now())+dur+120);
+function chartIn(svg,W,H,t0,dur){dur=dur||LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ambHold(Math.max(0,t0-performance.now())+dur+120);
   /* the same order as the net worth line: the line draws with its end point riding the tip, and the names fade in once it has arrived */
   const id='ci'+uid(),lines=SVG('g',{}),rest=SVG('g',{}),dots=SVG('g',{}),names=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20}),cp2=SVG('clipPath',{id:id+'b'}),rc2=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);cp2.append(rc2);defs.append(cp,cp2);
   const kids=[...svg.children].filter(c=>c.tagName.toLowerCase()!=='defs'),paths=kids.flatMap(c=>c.tagName.toLowerCase()==='g'?[...c.querySelectorAll('path')]:[c]).filter(c=>c.tagName.toLowerCase()==='path');
@@ -3283,7 +3297,7 @@ function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur
   for(const c of kids){const t=c.tagName.toLowerCase();if(t==='circle'&&!c.classList.contains('m2'))dots.append(c);else if(t==='text'||t==='circle')names.append(c);else if(t==='g'){lines.append(c)}else (own.has(c)?lines:rest).append(c)}
   /* a group brought over whole keeps its comparison line inside it; that line is lifted out so it can run on its own clip */
   for(const p of [...lines.querySelectorAll('path')])if(!own.has(p))rest.append(p);
-  lines.setAttribute('clip-path','url(#'+id+')');rest.setAttribute('clip-path','url(#'+id+'b)');names.style.opacity=0;names.style.transition='opacity .5s';svg.append(defs,rest,lines,dots,names);
+  lines.setAttribute('clip-path','url(#'+id+')');rest.setAttribute('clip-path','url(#'+id+'b)');names.style.opacity=0;names.style.transition='opacity '+(dur<1000?'.22s':'.5s');svg.append(defs,rest,lines,dots,names);
   const cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
   const quick=main?curveAt(main):null;let len=0,x0=0,x1=W;try{if(quick){x0=quick.x0;x1=quick.x1;len=Math.max(1,x1-x0)}else if(main){len=main.getTotalLength();x0=main.getPointAtLength(0).x;x1=main.getPointAtLength(len).x}}catch(e){}
   const at=quick||(x=>{let lo=0,hi=len;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(main.getPointAtLength(m).x<x)lo=m;else hi=m}return main.getPointAtLength((lo+hi)/2)});
@@ -3292,7 +3306,7 @@ function chartIn(svg,W,H,t0){const dur=LINE_MS;if(!t0||performance.now()-t0>=dur
     rc2.setAttribute('width',(x0+(W-x0)*e).toFixed(1));
     if(len){const p=at(tip);rc.setAttribute('width',(p.x+.5).toFixed(1));for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}else rc.setAttribute('width',tip.toFixed(1));
     if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');rest.removeAttribute('clip-path');names.style.opacity=1;dots.style.opacity=1;if(end)for(const c of cs){c.setAttribute('cx',end[0]);c.setAttribute('cy',end[1])}}})()}
-function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
+function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box=clear($('sum-top'));box.style.animation='none';if(S.sumFresh)S.sumFresh=false;else{void box.offsetWidth;box.style.animation=''}
   const big=h('div',{class:'big'});setBig(big,fmt(is.val,S.disp));big.style.fontSize='';const up=is.gain>=0,pc=Math.abs(is.put)>1?is.gain/is.put*100:null;
   box.append(big,h('div',{class:'lbl'},sh(is.put)+' invested · ',h('b',{class:up?'pos':'neg',text:sh(Math.abs(is.gain))+(up?' gained':' lost')+(pc==null?'':' ('+(up?'+':'−')+Math.abs(pc).toFixed(1)+'%)')})));
   const dn=dailyNw('inv'),flow=new Map(),from=dn.length>1?dn[1].d:today();
@@ -3319,7 +3333,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
   let vy=ey-10,gy=py+(py>=ey?15:-8);if(Math.abs(vy-gy)<13){if(py>=ey){vy=Math.min(vy,ey-10);gy=Math.max(gy,vy+26)}else{gy=ey-22;vy=ey+17}}
-  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-10).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};ringDot(svg,ex,py);tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0);
+  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-10).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};ringDot(svg,ex,py);tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0,TRAY_MS);
   const bal=balances(),rows=is.rows.slice().sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).map(o=>{const a=o.a,n=holdOf(a.id).length,g=o.g;
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
@@ -3337,7 +3351,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   const body=clear($('sum-body')),pct=Math.abs(st)>1?o.nw/Math.abs(st)*100:null;
   if(SC==='inv'){drawInvSum(body);return}
   /* the top of the summary is the same card as the home header: same surface, same number, same chips, same line */
-  const box=clear($('sum-top'));box.style.animation='none';void box.offsetWidth;box.style.animation='';
+  const box=clear($('sum-top'));box.style.animation='none';if(S.sumFresh)S.sumFresh=false;else{void box.offsetWidth;box.style.animation=''}
   const dnS=dailyNw(SC),chg=SC==='inv'?nw-dnS[dnS.mi].v:o.nw;
   const bigS=h('div',{class:'big'});setBig(bigS,fmt(chg,S.disp,{plus:true}));bigS.style.fontSize='';
   box.append(bigS,h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':cu?spanLbl():'last '+per)}));
@@ -3348,7 +3362,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg.parentNode);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -3389,8 +3403,8 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
     SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
     const t=SVG('text',{x:Math.min(W-IN,ex+2).toFixed(1),y:Math.max(11,ey-11).toFixed(1),'text-anchor':ex>W*.7?'end':'start'});t.textContent='Today';svg.append(t)}
-  chartIn(svg,W,H,S.trayT0);
-  if(S.trayT0&&performance.now()-S.trayT0<400)requestAnimationFrame(()=>barsIn([...document.querySelectorAll('#sp-body .catbar i,#sp-body .budbar i')],false));
+  chartIn(svg,W,H,S.trayT0,TRAY_MS);
+  if(S.trayT0&&performance.now()-S.trayT0<400)requestAnimationFrame(()=>barsIn([...document.querySelectorAll('#sp-body .catbar i,#sp-body .budbar i')],false,true));
   const body=clear($('sp-body')),cats=[...a.cats].sort((x,y)=>y[1]-x[1]),see=(n)=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=ym;S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')};
   /* a budget set on a parent category covers everything under it, so budgets get their own short list first */
   const bl=Object.keys(S.budget).map(k=>({k,lim:budLimit(k),sp:budSpent(k,a.cats)})).filter(b=>b.lim!=null).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
@@ -3427,7 +3441,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
     let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);ringDot(svg,pp[12][0],pp[12][1]);lab(pp[12][0]+11,gy,String(yr-1),'.75')}
   if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
-  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0);
+  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0,TRAY_MS);
   /* the list underneath */
   const body=clear($('sv-body')),say=(ic,col,parts,fn)=>h(fn?'button':'div',Object.assign({class:'say'+(fn?' tap':'')},fn?{onclick:()=>{tick();fn()}}:{}),mark(ic,col,true),h('p',{},parts)),B=t=>h('b',{text:t});
   const seeMonth=k=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat='';S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')},seeCat=(k,n)=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')};
@@ -3448,11 +3462,11 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
 /* the charts in the summary trays stand on the same field of fine dots as the chart of the home header */
 function gridWrap(svg){return h('div',{class:'sgrid'},h('div',{class:'hgrid','aria-hidden':'true'}),svg)}
 /* the tray starts to rise at once and its contents are drawn in the very next frame, once, so the tap is answered before the work is done */
-function openSave(){S.trayT0=performance.now()+200;openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
+function openSave(){S.trayT0=trayT0('save');openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
 $('sv-more').addEventListener('click',()=>{tick();closeSheet();linkFrom(openSave);INS.pg='cash';go('insights');$('scroll').scrollTop=0});
-function openSpend(){S.trayT0=performance.now()+200;openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
+function openSpend(){S.trayT0=trayT0('spend');openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
 $('sp-more').addEventListener('click',()=>{tick();closeSheet();linkFrom(openSpend);INS.pg='spend';go('insights');$('scroll').scrollTop=0});
-function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;openSheet('sh-sum');requestAnimationFrame(()=>{if(openSheets.includes('sh-sum'))drawSummary()})}
+function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=trayT0('sum:'+S.sumScope+':'+S.span+(S.span==='c'?CSP.s+CSP.e:''));S.sumFresh=true;openSheet('sh-sum');requestAnimationFrame(()=>{if(openSheets.includes('sh-sum'))drawSummary()})}
 document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
   if(e.target.closest('button')||!S.accounts.length)return;tick();const c=S.hcard||'nw';
   if(c==='spend'){openSpend();return}if(c==='save'){openSave();return}if(c==='hold'){openSummary('inv');return}
@@ -3738,7 +3752,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='280';let updAt=0;
+const APP_V='282';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
