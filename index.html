@@ -651,6 +651,10 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #v-ledger.plain #l-month{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:6}
 #v-ledger.plain #l-month.stuck .monthnav,#v-ledger.plain #l-month.stuck .lbtn{background:color-mix(in srgb,var(--bg) 86%,var(--ink));box-shadow:0 6px 18px rgba(4,10,20,.28),inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
 #v-ledger.plain #l-month .monthnav,#v-ledger.plain #l-month .lbtn{transition:background-color .18s,box-shadow .18s}
+/* what scrolls up under the pinned row fades out there: a band in the colour of the top of the page sits behind the row, solid above it and thinning to nothing just below it */
+#v-ledger.plain #l-month::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:calc(-10px - env(safe-area-inset-top));height:calc(env(safe-area-inset-top) + 96px);pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(to bottom,var(--pinbg) 0,var(--pinbg) 58%,transparent)}
+#v-ledger.plain #l-month.stuck::before{opacity:1}
+:root{--pinbg:rgb(4,5,12)}:root[data-theme="light"]{--pinbg:rgb(176,206,247)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pinbg:rgb(176,206,247)}}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
@@ -2426,11 +2430,14 @@ function applyText(){const v=TXT[TXTK][1],st=document.documentElement.style;st.w
 function applyStill(){const r=document.documentElement;r.classList.toggle('amb-rest',AMB_OFF);r.classList.toggle('amb-off',AMB_OFF);if(AMB_OFF){try{clearInterval(ambLoop)}catch(e){}ambLoop=0;ambRest=true;try{ambGather()}catch(e){}}else ambWake()}
 if(AMB_OFF)setTimeout(applyStill,0);
 const SETL=[['Your money',[['acc','Accounts','bank','indigo'],['cat','Categories','tag','plum'],['cur','Currencies','coins','marigold']]],['The look',[['theme','Theme','circle-half','slate'],['text','Text size','text-aa','sky'],['still','Background motion','sparkle','pine']]],['Your data',[['imp','Import','download-simple','moss'],['exp','Export','export','sky'],['bak','Backup','cloud-arrow-up','vermilion']]],['About',[['ver','Version','info','slate']]]];
+/* going into one of the Settings pages, the new page eases in from the right; coming back, Settings eases in from the left. One movement on the whole page, by movement and fade alone */
+function setEase(dir){const b=$('more-body'),hd=document.querySelector('#v-more .h1');if(!b.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ambHold(300);
+  for(const e of [b,hd])if(e&&e.offsetParent!==null)e.animate([{opacity:0,transform:'translate3d('+(dir>0?26:-18)+'px,0,0)'},{opacity:1,transform:'none'}],/* the same timing as a tray: 0.38s with a soft landing going in, 0.22s coming back */{duration:dir>0?380:220,easing:'cubic-bezier(.2,.9,.25,1)'})}
 function renderMore(){const body=clear($('more-body')),hd=document.querySelector('#v-more .h1');body.className='';
   if(!S.ready){hd.style.display='';body.append(h('div',{class:'empty',text:'Loading your data'}));return}
   if(SET.pg&&SETIN.has(SET.pg)){SET.open.add(SET.pg);SET.pg=null}
   if(SET.pg&&SETP[SET.pg]){hd.style.display='none';body.className='ipg';const name=SETL.flatMap(g=>g[1]).find(r=>r[0]===SET.pg)[1];
-    body.append(h('div',{class:'itop'},h('button',{class:'gear','aria-label':'Back to Settings',onclick:()=>{tick();SET.pg=null;renderMore();$('scroll').scrollTop=0}},ico('caret-left')),h('h2',{text:name})));SETP[SET.pg](body);return}
+    body.append(h('div',{class:'itop'},h('button',{class:'gear','aria-label':'Back to Settings',onclick:()=>{tick();SET.pg=null;renderMore();$('scroll').scrollTop=0;setEase(-1)}},ico('caret-left')),h('h2',{text:name})));SETP[SET.pg](body);return}
   SET.pg=null;hd.style.display='';let lastB='';try{lastB=localStorage.getItem('mt-backup')||''}catch(e){}
   const nTx=[...S.months.values()].reduce((t,m)=>t+m.rows.length,0),gn=groupNames(),daysB=lastB?Math.round((new Date(today()+'T00:00')-new Date(lastB+'T00:00'))/864e5):null;
   const sub={acc:S.accounts.length+(S.accounts.length===1?' account':' accounts')+(gn.length?' in '+gn.length+(gn.length===1?' group':' groups'):''),cat:allCats().length+' categories',cur:'Shown in '+S.disp+(S.fxAt?' · rates from '+S.fxAt:''),theme:MODES[S.mode||'']||'Auto',text:TXT[TXTK][0],still:AMB_OFF?'Off: the background stays still':'On',imp:'From a MoneyWiz file',exp:nTx.toLocaleString('en-GB')+' transactions as a spreadsheet file',bak:lastB?'Last backup '+(daysB===0?'today':daysB===1?'yesterday':daysB+' days ago')+', '+new Date(lastB+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Never backed up',ver:'Version '+APP_V};
@@ -2445,7 +2452,7 @@ function renderMore(){const body=clear($('more-body')),hd=document.querySelector
             /* the part opens or shuts in one go, and the rows and cards under it slide to their new place; nothing is laid out again frame by frame */
             await iexpSet(ex,o,card);bt._busy=false}},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:name}),h('div',{class:'t2',text:sub[k]})),ico('caret-down'));
         if(on)fill();card.append(bt,ex);continue}
-      card.append(h('button',{class:'row',onclick:()=>{tick();SET.pg=k;renderMore();$('scroll').scrollTop=0}},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:name}),h('div',{class:'t2'+(k==='bak'&&(daysB==null||daysB>30)?' neg':''),text:sub[k]})),ico('caret-right')))}
+      card.append(h('button',{class:'row',onclick:()=>{tick();SET.pg=k;renderMore();$('scroll').scrollTop=0;setEase(1)}},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:name}),h('div',{class:'t2'+(k==='bak'&&(daysB==null||daysB>30)?' neg':''),text:sub[k]})),ico('caret-right')))}
     wrap.append(card)}
   body.append(wrap)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav a[data-v]'))BACKS=[]},true);
@@ -3752,7 +3759,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='282';let updAt=0;
+const APP_V='283';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
