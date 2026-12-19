@@ -332,6 +332,16 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
 .swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
 .ledmore{height:1px}
+/* the account tray */
+.actop{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.acib{position:relative;flex:none;border-radius:50%;transition:transform .12s}.acib:active{transform:scale(.94)}.acib #acc-prev{display:block}
+.acpen{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--shbg,var(--bg));color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.acnm{flex:1;min-width:0}.act{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 2px}.acnm input{width:100%;border:0;background:none;padding:0;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--ink);outline:0}.acnm input::placeholder{color:var(--mute);opacity:.6}
+.acicw{margin:0 0 12px}.acicw[hidden]{display:none}.acicw .types button,.acicw .types label{flex:1;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);margin:0;cursor:pointer}.acicw .types i{font-size:16px;opacity:.75}.acicw .field{margin-top:8px}
+.actype{margin:0 0 12px}.actype button{font-size:14px}
+.sheet .acrows{padding:0;margin:0 0 12px;overflow:hidden}.sheet .acrows label.row{display:flex;margin:0;font-size:15px;font-weight:500;color:var(--ink);min-height:54px;padding:10px 14px;cursor:pointer}.acrows .t1{flex:none}
+.ain{flex:1;min-width:0;border:0;background:none;text-align:right;font-size:16px;font-weight:600;color:var(--ink);padding:0;outline:0;height:32px}select.ain{-webkit-appearance:none;appearance:none;direction:rtl;text-overflow:ellipsis}.ain::placeholder{color:var(--mute);font-weight:500;opacity:.7}
+.acsw{-webkit-appearance:none;appearance:none;flex:none;margin:0 0 0 auto;width:48px;height:29px;border-radius:15px;background:rgba(var(--hov),.2);position:relative;transition:background .2s;cursor:pointer}.acsw::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.acsw:checked{background:#2FBF71}.acsw:checked::after{transform:translateX(19px)}
+.acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acts{margin-top:12px}
 #tx-disp .caret{display:inline-block;width:2px;height:.82em;margin:0 -1px;border-radius:1px;background:var(--accent,currentColor);vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}#tx-disp .caret.still{animation:none}.sheet.calc .txamt b.mid::after{display:none}
 #tx-pad.trk button:not(.go){color:transparent!important;transition:color .15s}#tx-pad.trk button:not(.go) i{opacity:0}
 .ppg{display:grid;overflow:hidden;margin:18px -16px 0;touch-action:pan-y}
@@ -879,25 +889,34 @@ table.rec th{color:var(--mute);font-weight:600}
 </div>
 
 <div class="sheet" id="sh-acc" role="dialog" aria-label="Account">
-  <div class="grab"></div><h3 id="acc-title">Account</h3>
-  <div style="display:flex;align-items:center;gap:12px"><span id="acc-prev"></span>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="acc-find"><i class="ph ph-globe"></i>Find icon</button><label class="pill" for="acc-pic" style="cursor:pointer"><i class="ph ph-image"></i>Photo</label><button class="pill" id="acc-icon"><i class="ph ph-shapes"></i>Symbol</button></div>
+  <div class="grab"></div>
+  <!-- one tray for a new account and for an existing one. Icon and name lead; the icon is the way in to its website logo, a built-in icon and colour, or a photo -->
+  <div class="actop"><button type="button" class="acib" id="acc-ib" aria-label="Change the icon" aria-expanded="false"><span id="acc-prev"></span><i class="ph ph-pencil-simple acpen" aria-hidden="true"></i></button>
+    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-name" autocomplete="off" placeholder="Account name" aria-label="Name"></div></div>
+  <div id="acc-icw" class="acicw" hidden>
+    <div class="types" role="group" aria-label="Where the icon comes from"><button type="button" id="acc-find"><i class="ph ph-globe"></i>Website logo</button><button type="button" id="acc-icon"><i class="ph ph-shapes"></i>Icon, colour</button><label for="acc-pic"><i class="ph ph-image"></i>Photo</label></div>
+    <input class="field" id="acc-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="Website, for example wise.com" aria-label="Website the logo comes from">
     <input type="file" id="acc-pic" style="position:absolute;width:1px;height:1px;opacity:0"></div>
-  <label for="acc-site">Website the icon comes from</label><input class="field" id="acc-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="wise.com">
-  <label for="acc-name">Name</label><input class="field" id="acc-name" autocomplete="off">
-  <label for="acc-grp">Group on the home page</label><input class="field" id="acc-grp" list="grp-list" autocomplete="off" placeholder="For example Bank accounts"><datalist id="grp-list"></datalist>
-  <div class="two"><div><label for="acc-ccy">Currency</label><input class="field" id="acc-ccy" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="IDR"></div>
-    <div><label for="acc-open">Opening balance</label><input class="field" id="acc-open" inputmode="decimal" autocomplete="off"></div></div>
-  <label><input type="checkbox" id="acc-nw" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Count in net worth</label>
-  <label><input type="checkbox" id="acc-pin" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Show as a card in the home header</label>
-  <label><input type="checkbox" id="acc-inv" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">Investment account, shows growth and holdings</label>
-  <div id="acc-inv-w"><label id="acc-ist-l">How you track it</label><div class="types" id="acc-ist" role="group" aria-labelledby="acc-ist-l"><button type="button" data-s="hold">Holdings, one by one</button><button type="button" data-s="bal">One balance</button></div>
-    <p class="hintl" id="acc-ist-h" style="margin:8px 2px 0"></p>
-    <div class="two"><div><label for="acc-cash">Cash moves through</label><select class="field" id="acc-cash"></select></div>
-    <div id="acc-lot-w"><label for="acc-lot">Shares in one lot</label><input class="field" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></div></div></div>
-  <div class="acts"><button class="btn del" id="acc-del" aria-label="Delete account"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
+  <div class="types actype" id="acc-type" role="group" aria-label="Type"><button type="button" data-t="day">Everyday</button><button type="button" data-t="inv">Investment</button></div>
+  <input type="checkbox" id="acc-inv" hidden>
+  <div class="card acrows">
+    <label class="row" for="acc-ccy"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-coins"></i></span><span class="t1">Currency</span><input class="ain" id="acc-ccy" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="IDR"></label>
+    <label class="row" for="acc-grp"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-folder-simple"></i></span><span class="t1">Group</span><input class="ain" id="acc-grp" list="grp-list" autocomplete="off" placeholder="None"><datalist id="grp-list"></datalist></label>
+    <label class="row" for="acc-open" id="acc-open-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-flag-banner"></i></span><span class="t1">Starting balance</span><input class="ain" id="acc-open" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  </div>
+  <div id="acc-inv-w"><div class="types actype" id="acc-ist" role="group" aria-label="How you track it"><button type="button" data-s="hold">Holdings, one by one</button><button type="button" data-s="bal">One balance</button></div>
+    <p class="hintl" id="acc-ist-h" style="margin:8px 4px 0"></p>
+    <div class="card acrows">
+      <label class="row" for="acc-cash"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-arrows-left-right"></i></span><span class="t1">Cash account</span><select class="ain" id="acc-cash"></select></label>
+      <label class="row" for="acc-lot" id="acc-lot-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-stack"></i></span><span class="t1">Shares in one lot</span><input class="ain" id="acc-lot" inputmode="numeric" autocomplete="off" placeholder="100"></label>
+    </div></div>
+  <div class="card acrows">
+    <label class="row" for="acc-nw"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-chart-line-up"></i></span><span class="t1">Count in net worth</span><input type="checkbox" class="acsw" id="acc-nw"></label>
+    <label class="row" for="acc-pin"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-cards"></i></span><span class="t1">Card in the home header</span><input type="checkbox" class="acsw" id="acc-pin"></label>
+  </div>
+  <div class="acedit" id="acc-edit"><button type="button" class="btn ghost" id="acc-arch"><i class="ph ph-archive-box"></i><span>Archive</span></button><button type="button" class="btn ghost acdel" id="acc-del"><i class="ph ph-trash"></i><span>Delete</span></button></div>
+  <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
 </div>
-
 <div class="sheet" id="sh-spend" role="dialog" aria-label="Spending this month">
   <div class="grab"></div><h3>Summary</h3>
   <div class="txhero sumhero"><div id="sp-top"></div></div>
@@ -1155,7 +1174,20 @@ function findFav(site){if(favJobs.has(site))return favJobs.get(site);
   favJobs.set(site,job);return job}
 const okFav=(f,site)=>f&&f.v===2&&f.site===site&&typeof f.data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f.data);
 function paintLogo(m,src,bg,full){m.className=m.className.replace(/\blogo\b/,'').trim()+' logo';m.style.cssText=/^#[0-9a-f]{6}$/.test(bg||'')?'--lb:'+bg:'';
-  const im=document.createElement('img');im.alt='';if(full)im.className='full';im.src=src;clear(m).append(im)}
+  const im=document.createElement('img');im.alt='';if(full)im.className='full';im.src=logoTidy.get(src)||src;clear(m).append(im);
+  if(full&&!logoTidy.has(src))tidyLogo(src).then(u=>{if(u&&im.isConnected)im.src=u})}
+/* A square logo shown in a round icon loses its corners. When the logo keeps a small detail in a corner, a folded tab say, the round edge slices through it and leaves a stray sliver on the rim. Where a picture is one flat colour around its edge and something else sits only out in a corner, that corner is filled with the flat colour, so the icon is clean. Pictures without a flat edge, photos and the like, are left exactly as they are. */
+const logoTidy=new Map();
+function tidyLogo(src){return new Promise(res=>{const none=()=>{logoTidy.set(src,'');res('')},im=new Image();im.onerror=none;im.onload=()=>{try{
+    const N=Math.max(48,Math.min(192,im.naturalWidth||96)),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const id=x.getImageData(0,0,N,N),d=id.data,at=(px,py)=>(py*N+px)*4;
+    /* the flat colour: the middle stretch of each of the four edges must agree */
+    const sm=[];for(let k=.3;k<=.7;k+=.05){const p=Math.round(k*(N-1));for(const [px,py] of [[p,2],[p,N-3],[2,p],[N-3,p]]){const i=at(px,py);if(d[i+3]<250)return none();sm.push([d[i],d[i+1],d[i+2]])}}
+    const P=[0,1,2].map(k=>sm.reduce((t,v)=>t+v[k],0)/sm.length),far=(r,g,b)=>Math.abs(r-P[0])+Math.abs(g-P[1])+Math.abs(b-P[2]);
+    if(sm.some(v=>far(v[0],v[1],v[2])>42))return none();
+    let changed=false;for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const hit=[];let zone=0;
+      for(let py=0;py<N;py++)for(let px=0;px<N;px++){const ux=(px+.5)/N*2-1,uy=(py+.5)/N*2-1;if(ux*sx<.36||uy*sy<.36)continue;const r=Math.hypot(ux,uy);if(r<.68)continue;if(r<=1.02)zone++;const i=at(px,py);if(far(d[i],d[i+1],d[i+2])>60||d[i+3]<250)hit.push(i)}
+      const inside=hit.length;if(inside<zone*.015||inside>zone*1.6)continue;for(const i of hit){d[i]=P[0];d[i+1]=P[1];d[i+2]=P[2];d[i+3]=255}changed=true}
+    if(!changed)return none();x.putImageData(id,0,0);const u=c.toDataURL('image/png');logoTidy.set(src,u);res(u)}catch(e){none()}};im.src=src})}
 function accMark(a,cls){const m=mark(a.icon||'bank',a.col||'indigo');if(cls)m.className+=' '+cls;
   if(okPic(a.img)){paintLogo(m,a.img,'',true);return m}
   const site=cleanSite(a.site);if(!site)return m;
@@ -2294,7 +2326,12 @@ function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.c
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
   $('acc-inv').checked=!!(a&&a.inv);const cs=clear($('acc-cash'));cs.append(h('option',{value:'',text:'Choose an account'}));for(const o of S.accounts)if(o!==a&&!o.inv)cs.append(h('option',{value:o.id,text:o.name+' ('+o.ccy+')'}));cs.value=a&&a.cash&&accById(a.cash)?a.cash:'';
   $('acc-lot').value=a&&+a.lot>0?String(a.lot):'';$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';AC.ist=a&&a.inv?(a.ist==='bal'||a.ist==='hold'?a.ist:S.hold.some(x=>x.a===a.id)?'hold':'bal'):'hold';istPaint();
-  $('acc-del').style.display=a?'':'none';accPrev();openSheet('sh-acc')}
+  $('acc-edit').style.display=a?'':'none';$('acc-open-w').style.display=a?'none':'';$('acc-icw').hidden=true;$('acc-ib').setAttribute('aria-expanded','false');
+  if(a){const ar=isArch(a.grp);$('acc-arch').lastElementChild.textContent=ar?'Restore':'Archive'}accTypePaint();accPrev();openSheet('sh-acc')}
+function accTypePaint(){const inv=$('acc-inv').checked;for(const b of $('acc-type').children){const on=(b.dataset.t==='inv')===inv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+$('acc-type').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inv=b.dataset.t==='inv';if($('acc-inv').checked===inv)return;tick();$('acc-inv').checked=inv;$('acc-inv').dispatchEvent(new Event('change'));accTypePaint()});
+$('acc-ib').addEventListener('click',()=>{tick();const w=$('acc-icw'),on=w.hidden;w.hidden=!on;$('acc-ib').setAttribute('aria-expanded',on)});
+$('acc-arch').addEventListener('click',()=>{const a=AC.acc;if(!a)return;closeSheet();setArch(a,!isArch(a.grp))});
 function istPaint(){for(const b of $('acc-ist').children){b.classList.toggle('on',b.dataset.s===AC.ist);b.setAttribute('aria-pressed',b.dataset.s===AC.ist)}
   $('acc-ist-h').textContent=AC.ist==='bal'?'For a fund or a savings product you see as one number. You type the new value now and then, and the change is saved as growth.':'For a broker where you own several things. Each one is listed with its own amount and price, and the account adds them up.';$('acc-lot-w').style.display=AC.ist==='bal'?'none':''}
 $('acc-ist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===AC.ist)return;AC.ist=b.dataset.s;tick();istPaint()});
@@ -2980,7 +3017,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='219';let updAt=0;
+const APP_V='220';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
