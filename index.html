@@ -195,7 +195,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .mk.sm{width:32px;height:32px;font-size:16px}
 .mk.logo{background:var(--lb,#fff);overflow:hidden}
 .mk.logo img{width:64%;height:64%;object-fit:contain;display:block}
-.mk.logo img.full{width:100%;height:100%;object-fit:cover}
+.mk.logo img.full{width:100%;height:100%;object-fit:cover}/* a picture that fills the icon is rounded itself, and does not rely on the icon's own edge to cut it: on the phone that cut can let the picture's square corners through while a row is being moved */.mk.logo img.full{border-radius:inherit}.mk.logo{-webkit-backface-visibility:hidden;backface-visibility:hidden;isolation:isolate}
 .mk.logo.tint{background:color-mix(in srgb,var(--lc,#6A7771) 17%,var(--card))}
 .mk.logo.tint img{width:60%;height:60%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk.logo.tint{background:color-mix(in srgb,var(--lc,#6A7771) 30%,var(--card))}}
@@ -1386,8 +1386,8 @@ function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-moti
   let over=false;const swap=()=>{if(over)return;over=true;veil.remove();ghost.remove()};setTimeout(swap,D+900);
   /* the page's own icon takes over only once its picture is ready to be shown, so there is no blank moment between the two */
   const done=d=>{const end=()=>{const now=dest(),im=now&&now.el&&now.el.querySelector('img');if(im&&im.decode){im.decode().then(swap,swap);setTimeout(swap,350)}else swap()};if(an){an.onfinish=an.oncancel=end;if(an.playState==='finished')end()}else end()};
-  /* the page is built one frame later, once the icon is already moving */
-  requestAnimationFrame(()=>{flyUntil=performance.now()+D+40;nav();let tries=0;(function wait(){/* the page's own small rise is switched off for this arrival: it would move the landing place while the icon is on its way, and the icon would have to correct itself at the last moment */const v0=document.querySelector('.view.on');if(v0)v0.classList.remove('rise');const d=dest();if(!d||!d.size){if(++tries<20){requestAnimationFrame(wait);return}done(null);return}
+  /* The page is built only after the icon's first moving frame has reached the screen. Building it is the one heavy step, and if it shared a frame with the start of the flight the icon would sit still for as long as the build took and then jump. Started first, the flight runs on its own and the build cannot hold it up. */
+  requestAnimationFrame(()=>setTimeout(()=>{flyUntil=performance.now()+D+40;nav();let tries=0;(function wait(){/* the page's own small rise is switched off for this arrival: it would move the landing place while the icon is on its way, and the icon would have to correct itself at the last moment */const v0=document.querySelector('.view.on');if(v0)v0.classList.remove('rise');const d=dest();if(!d||!d.size){if(++tries<20){requestAnimationFrame(wait);return}done(null);return}
     const view=document.querySelector('.view.on');
     if(dir>0){flySpot={left:d.left,top:d.top,size:d.size};try{localStorage.setItem('mt-fly',JSON.stringify(flySpot))}catch(e){}}
     /* no remembered landing place, or it has moved: fly to the real one from wherever the icon is now */
@@ -1398,7 +1398,7 @@ function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-moti
       /* the header's own lines come up together, then everything under the header as one block each */
       for(const c of [...head.children].filter(c=>!c.contains(d.el)).concat([d.el.nextElementSibling]).filter(Boolean))c.animate([{opacity:0},{opacity:1}],{duration:240,delay:70,easing:'ease-out',fill:'backwards'});
       for(const c of tail)c.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:280,delay:110,easing:E,fill:'backwards'})}
-    else for(const c of [...view.children])c.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'})})()})}
+    else for(const c of [...view.children])c.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'})})()},0))}
 function accBack(){const b=document.querySelector('.view.on .la-id'),mk=b&&b.querySelector('.mk'),id=location.hash==='#port'?PT:S.facc;if(!mk){go('home');return}const r=b.getBoundingClientRect();accFly(mk,id,-1,{left:r.left,top:r.top,width:r.height,height:r.height},()=>go('home'))}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
@@ -1633,7 +1633,7 @@ function renderLedger(){
   const wide=S.frange!=='month'||!!q;let cur='',card=null;
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
-  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),first=Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,first=Math.max(flying?14:36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
         body.append(h('div',{class:'day'},h('span',{text:new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined})}),fa?h('span',{class:'num',text:fmt(dayNet.get(r.d),fa.ccy,{plus:true})}):null));
@@ -1642,7 +1642,7 @@ function renderLedger(){
   fill(first);
   if(LED.n>=rows.length){foot();return}
   const more=h('div',{class:'ledmore','aria-hidden':'true'});body.append(more);
-  const next=()=>{if(LED.key!==key||!more.isConnected)return;more.remove();fill(LED.n+60);if(LED.n>=rows.length){if(LED.io){LED.io.disconnect();LED.io=null}foot();return}body.append(more)};
+  const next=()=>{if(LED.key!==key||!more.isConnected)return;const w=flyUntil+60-performance.now();if(w>0){setTimeout(next,w);return}more.remove();fill(LED.n+60);if(LED.n>=rows.length){if(LED.io){LED.io.disconnect();LED.io=null}foot();return}body.append(more)};
   if('IntersectionObserver' in window){LED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))next()},{root:$('scroll'),rootMargin:'0px 0px 1100px 0px'});LED.io.observe(more)}
   else{fill(rows.length);more.remove();foot()}}
 const LED={key:'',n:0,io:null};
@@ -2980,7 +2980,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='217';let updAt=0;
+const APP_V='218';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
