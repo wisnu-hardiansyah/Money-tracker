@@ -346,7 +346,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .icc{padding:16px 12px 10px}.icols{display:flex;align-items:stretch;gap:6px;height:150px}.icols.wide{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.icols.wide::-webkit-scrollbar{display:none}.icols.wide .icol{flex:0 0 24px}
 .icol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}.icol small{flex:none;text-align:center;font:600 10.5px var(--fb);color:var(--mute);margin-top:6px;white-space:nowrap}.icol.on small{color:var(--ink)}
 .iup,.idn{flex:1;min-height:0;display:flex;gap:2px;justify-content:center}.iup{align-items:flex-end}.idn{align-items:flex-start}.icols.both .iup{border-bottom:1px solid rgba(var(--hov),.22)}.icols.down .idn{border-top:1px solid rgba(var(--hov),.22)}
-.icols i{display:block;flex:1;max-width:16px;border-radius:5px;min-height:0}.icols i.up{background:var(--pos)}.icols i.dn{background:var(--neg)}.icols.stack .iup{flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:1.5px}.icols.stack i{flex:none;width:100%;max-width:20px;background:var(--ink);border-radius:3px}
+.icols i{display:block;flex:1;max-width:16px;border-radius:5px;min-height:0}/* the rise and fall bars are drawn as the home header draws its own: a tinted fill inside a crisp outline in the page's ink */.icols i.up{background:color-mix(in srgb,var(--pos) 62%,transparent);box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--ink) 86%,transparent)}.icols i.dn{background:color-mix(in srgb,var(--neg) 62%,transparent);box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--ink) 86%,transparent)}.icols.stack .iup{flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:1.5px}.icols.stack i{flex:none;width:100%;max-width:20px;background:var(--ink);border-radius:3px}
 .ishr{align-items:flex-start}.ishr .mk{margin-top:2px}.isl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.isl .amt{flex:none;font:600 14.5px var(--fd)}.ibar{height:6px;border-radius:3px;background:rgba(var(--hov),.1);margin:7px 0 5px;overflow:hidden}.ibar i{display:block;height:100%;border-radius:3px;background:var(--ink)}
 .idot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--ink);margin:5px 10px 0 10px}
 .iavg{padding:6px 14px}.iavr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:8px;align-items:baseline;padding:10px 0}.iavr+.iavr{border-top:1px solid var(--line)}.iavr.hd{padding:8px 0 6px}.iavr small{font:600 11.5px var(--fb);color:var(--mute);text-align:right}.iavr span{font-weight:500}.iavr b{font:600 14px var(--fd);text-align:right;white-space:nowrap}.iavr.pos b{color:var(--pos)}.iavr.neg b{color:var(--neg)}
@@ -3265,7 +3265,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='231';let updAt=0;
+const APP_V='232';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
