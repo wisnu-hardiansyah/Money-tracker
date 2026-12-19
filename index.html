@@ -646,6 +646,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;visibility:hidden}#hero-dots.wake{visibility:visible;animation:dotsfade 2.4s linear forwards}@keyframes dotsfade{0%{opacity:0}6%{opacity:1}78%{opacity:1}100%{opacity:0}}
 #hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
+#home-body [data-acc].prs{transform:scale(.975);background-color:color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .07s ease-out,background-color .07s}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
@@ -1556,7 +1557,7 @@ document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if
 let flySpot=null,flyHome=null,flyUntil=0;try{flySpot=JSON.parse(localStorage.getItem('mt-fly')||'null')}catch(e){}
 function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   r0=r0||(from&&from.getBoundingClientRect());if(calm||!from||!from.animate||!r0||!r0.width||r0.top+r0.height<0||r0.top>innerHeight){nav();return}
-  const E='cubic-bezier(.22,.8,.24,1)',D=240,ghost=from.cloneNode(true);let k0=1;
+  const E='cubic-bezier(.2,.86,.24,1)',D=200,ghost=from.cloneNode(true);let k0=1;
   ambHold(620);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;visibility:visible;will-change:transform;-webkit-clip-path:circle(50%);clip-path:circle(50%)';document.body.append(ghost);
   /* the travelling copy is kept round by its own outline, because a rounded picture can lose its corners for a moment while it is being moved; and its size is read from the copy itself, at its natural size */
   k0=r0.width/(ghost.offsetWidth||r0.width);ghost.style.transform='scale('+k0+')';
@@ -1588,6 +1589,11 @@ function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-moti
       for(const c of tail.filter(shown))c.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:220,delay:70,easing:E,fill:'backwards'})}
     else for(const c of [...view.children].filter(shown))c.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})})()},dir<0?90:0))}
 function accBack(){if(backHere()){goBackLink();return}const b=document.querySelector('.view.on .la-id'),mk=b&&b.querySelector('.mk'),id=location.hash==='#port'?PT:S.facc;if(!mk){go('home');return}const r=b.getBoundingClientRect();accFly(mk,id,-1,{left:r.left,top:r.top,width:r.height,height:r.height},()=>go('home'))}
+/* an account row answers the finger the moment it lands, before the tap is even finished: it presses in a little, and lets go if the finger moves off or the page is scrolled */
+{let pr=null,px=0,py=0;const off=()=>{if(pr){pr.classList.remove('prs');pr=null}};
+  document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('#home-body [data-acc]');off();if(!r||e.target.closest('.gear'))return;pr=r;px=e.clientX;py=e.clientY;r.classList.add('prs')},{passive:true,capture:true});
+  document.addEventListener('pointermove',e=>{if(pr&&Math.hypot(e.clientX-px,e.clientY-py)>8)off()},{passive:true,capture:true});
+  for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{const p=pr;if(p)setTimeout(()=>p.classList.remove('prs'),120);pr=null},{passive:true,capture:true});$('scroll').addEventListener('scroll',off,{passive:true})}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1882,7 +1888,7 @@ function renderLedger(){
   /* each day carries its balance on the right: what came in less what went out. Inside one account that is in the account's own money and counts everything that moved it; on the whole list it is in the display currency, and money moved between your own accounts or re-valued is left out, since it is neither earned nor spent */
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);else for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a),v=a?conv(r.v,a.ccy,S.disp):null;if(v!=null)dayNet.set(r.d,(dayNet.get(r.d)||0)+v)}
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
-  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,first=Math.max(flying?14:36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the icon is in flight only the header is built; the list is filled in the moment it lands, and comes up softly */first=flying?0:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
         const dk=r.d,shut=DFOLD.has(dk),dh=h('div',{class:'day'+(shut?' shut':''),role:'button','aria-expanded':shut?'false':'true',onclick:()=>{if(Date.now()-dragJust<500)return;foldDay(dk,dh)}},h('span',{class:'dname'},new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined}),h('i',{class:'ph ph-caret-down dcar','aria-hidden':'true'})),dayNet.has(r.d)?(v=>h('span',{class:'num dnet '+(v>0?'pos':v<0?'neg':''),text:S.hide?'•••':fmt(v,fa?fa.ccy:S.disp,{plus:true,short:!fa&&Math.abs(v)>=1e7})}))(dayNet.get(r.d)):null);
@@ -1891,7 +1897,7 @@ function renderLedger(){
   fill(first);
   if(LED.n>=rows.length){foot();return}
   const more=h('div',{class:'ledmore','aria-hidden':'true'});body.append(more);
-  const next=()=>{if(LED.key!==key||!more.isConnected)return;const w=flyUntil+60-performance.now();if(w>0){setTimeout(next,w);return}more.remove();fill(LED.n+60);if(LED.n>=rows.length){if(LED.io){LED.io.disconnect();LED.io=null}foot();return}body.append(more)};
+  const next=()=>{if(LED.key!==key||!more.isConnected)return;const w=flyUntil+60-performance.now();if(w>0){setTimeout(next,w);return}more.remove();{const was=LED.n,k0=body.children.length;fill(was?was+60:36);if(!was&&body.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)[...body.children].slice(k0,k0+12).forEach((c,i)=>c.animate([{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:200,delay:Math.min(i,6)*18,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}if(LED.n>=rows.length){if(LED.io){LED.io.disconnect();LED.io=null}foot();return}body.append(more)};
   if('IntersectionObserver' in window){LED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))next()},{root:$('scroll'),rootMargin:'0px 0px 1100px 0px'});LED.io.observe(more)}
   else{fill(rows.length);more.remove();foot()}}
 const LED={key:'',n:0,io:null};
@@ -3732,7 +3738,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='279';let updAt=0;
+const APP_V='280';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
