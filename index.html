@@ -649,12 +649,11 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #home-body [data-acc].prs{transform:scale(.975);background-color:color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .07s ease-out,background-color .07s}
 /* in Activity the month, search and filters stay at the top of the page while the list scrolls under them; once they have left their resting place they turn to frosted glass so the rows passing beneath do not show through as text */
 #v-ledger.plain #l-month{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:6}
-#v-ledger.plain #l-month.stuck .monthnav,#v-ledger.plain #l-month.stuck .lbtn{background:color-mix(in srgb,var(--bg) 86%,var(--ink));box-shadow:0 6px 18px rgba(4,10,20,.28),inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
-#v-ledger.plain #l-month .monthnav,#v-ledger.plain #l-month .lbtn{transition:background-color .18s,box-shadow .18s}
-/* what scrolls up under the pinned row fades out there: a band in the colour of the top of the page sits behind the row, solid above it and thinning to nothing just below it */
-#v-ledger.plain #l-month::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:calc(-10px - env(safe-area-inset-top));height:calc(env(safe-area-inset-top) + 96px);pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(to bottom,var(--pinbg) 0,var(--pinbg) 58%,transparent)}
-#v-ledger.plain #l-month.stuck::before{opacity:1}
-:root{--pinbg:rgb(4,5,12)}:root[data-theme="light"]{--pinbg:rgb(176,206,247)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pinbg:rgb(176,206,247)}}
+/* once the row is pinned, the list fades out beneath it the way it does at the bottom of the screen: clear to nothing, with the sky showing through, and no band of colour. The pinned row itself is a copy that sits outside the list, so the fade does not touch it; the row in the list keeps its place underneath and does the real work */
+@property --pin{syntax:'<number>';inherits:false;initial-value:0}
+#scroll{transition:--pin .2s ease-out}
+#pinbar{position:fixed;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);max-width:560px;margin:0 auto;display:flex;gap:8px;padding:0 12px;align-items:center;visibility:hidden;pointer-events:none}
+#pinbar.on{visibility:visible;pointer-events:auto}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
@@ -876,7 +875,7 @@ nav .dock{position:relative}nav .dock a,nav #add{position:relative;z-index:1}
 /* the page also fades out at the top, under the clock and the battery, the same way it does at the bottom */
 /* the bottom bar has no container any more: the page fades out behind the icons, and a soft glow sits under the tab that is open and slides with it */
 nav .dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-#scroll{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),#000 calc(env(safe-area-inset-top) + 10px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
+#scroll{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),rgba(0,0,0,calc(1 - var(--pin,0))) calc(env(safe-area-inset-top) + 10px),rgba(0,0,0,calc(1 - var(--pin,0))) calc(env(safe-area-inset-top) + 34px),rgba(0,0,0,calc(1 - .86*var(--pin,0))) calc(env(safe-area-inset-top) + 74px),#000 calc(env(safe-area-inset-top) + 140px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,calc(1 - var(--acch,1))) 0,rgba(0,0,0,calc(1 - var(--acch,1))) calc(env(safe-area-inset-top)*.3),rgba(0,0,0,calc(1 - .7*var(--acch,1))) calc(env(safe-area-inset-top)*.7 + 2px),rgba(0,0,0,calc(1 - var(--pin,0))) calc(env(safe-area-inset-top) + 10px),rgba(0,0,0,calc(1 - var(--pin,0))) calc(env(safe-area-inset-top) + 34px),rgba(0,0,0,calc(1 - .86*var(--pin,0))) calc(env(safe-area-inset-top) + 74px),#000 calc(env(safe-area-inset-top) + 140px),#000 calc(100% - 140px - env(safe-area-inset-bottom)*.4),rgba(0,0,0,.14) calc(100% - 74px - env(safe-area-inset-bottom)*.4),transparent calc(100% - 34px - env(safe-area-inset-bottom)*.4),transparent 100%)}
 /* no mark under the open tab: its icon is simply the brighter one */
 #pill{display:none}
 /* the plus is a solid white disc with the plus cut out of it, so whatever is behind shows through the sign */
@@ -1038,6 +1037,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div id="sv-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">More details</button></div>
 </div>
+<div id="pinbar" aria-hidden="true"></div>
 <div id="lf-pop" role="dialog" aria-label="Filters">
   <div class="lfm"><div id="lf-body"></div><div class="lfa"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" id="lf-done">Done</button></div></div>
   <div class="lfo" hidden><div class="lfhd"><button class="gear" id="flt-back" aria-label="Back to the filters"><i class="ph ph-caret-left"></i></button><b id="flt-title">Filter</b></div><div id="flt-body"></div></div>
@@ -1565,9 +1565,9 @@ document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if
 /* Kept light on purpose. The icon's flight is a single transform started before the new page is built, so it runs on its own while the page is put together; where it will land is remembered from the last time, so nothing has to be measured first. The colour and the rest of the page arrive by opacity alone, on three or four whole blocks, and the drifting lights hold still until the icon has landed. */
 let flySpot=null,flyHome=null,flyUntil=0;try{flySpot=JSON.parse(localStorage.getItem('mt-fly')||'null')}catch(e){}
 /* Opening an account is now one movement and nothing else: the page is built in a single go, header and first screen of rows together, and the whole of it eases in as one piece. The travelling icon, with its separate arrivals for the header, the page and the list, is kept below as accFlyOld but no longer used: several things landing one after another read as stutter on the phone. Going back, Home is shown as it was kept, with the same short ease */
-function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;flyUntil=performance.now()+320;ambHold(380);accEase=dir;nav();setTimeout(()=>{accEase=0},80);}
+function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;flyUntil=performance.now()+400;ambHold(460);accEase=dir;nav();setTimeout(()=>{accEase=0},80);}
 /* the page that is about to be shown eases in this way instead of with the ordinary small rise; it is set just before the change of page and used up by it */
-let accEase=0;function accEaseIn(v,dir){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v.animate)return;v.animate(dir>0?[{opacity:0,transform:'translate3d(0,16px,0)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],{duration:dir>0?240:190,easing:'cubic-bezier(.16,.84,.3,1)'})}
+let accEase=0;function accEaseIn(v,dir){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v.animate)return;v.animate(dir>0?[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translate3d(0,-14px,0)'},{opacity:1,transform:'none'}],{duration:dir>0?360:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
 function accFlyOld(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   r0=r0||(from&&from.getBoundingClientRect());if(calm||!from||!from.animate||!r0||!r0.width||r0.top+r0.height<0||r0.top>innerHeight){nav();return}
   const E='cubic-bezier(.2,.86,.24,1)',D=200,ghost=from.cloneNode(true);let k0=1;
@@ -1917,7 +1917,13 @@ function renderLedger(){
   if('IntersectionObserver' in window){LED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))next()},{root:$('scroll'),rootMargin:'0px 0px 1100px 0px'});LED.io.observe(more)}
   else{fill(rows.length);more.remove();foot()}}
 const LED={key:'',n:0,io:null};
-if('IntersectionObserver' in window)try{new IntersectionObserver(es=>{for(const e of es)$('l-month').classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<120)},{root:$('scroll'),rootMargin:'-70px 0px 0px 0px'}).observe($('l-sent'))}catch(e){}
+{const rl=renderLedger;renderLedger=function(){const r=rl.apply(this,arguments);try{if($('pinbar').classList.contains('on'))pinDraw();pinSync()}catch(e){}return r}}
+/* the pinned copy: drawn from the real row whenever the list is drawn, and every tap on it is passed to the real button */
+function pinDraw(){const host=clear($('pinbar')),c=$('l-month').cloneNode(true);for(const e of c.querySelectorAll('[id]')){e.dataset.for=e.id;e.removeAttribute('id')}host.append(...c.children)}
+function pinSet(on){const V=$('v-ledger');on=!!on&&V.classList.contains('on')&&V.classList.contains('plain')&&!V.style.transform;const h0=$('pinbar');if(h0.classList.contains('on')===on)return;if(on)pinDraw();h0.classList.toggle('on',on);$('scroll').style.setProperty('--pin',on?'1':'0')}
+function pinSync(){const V=$('v-ledger');if(!V.classList.contains('on')||!V.classList.contains('plain')){pinSet(false);return}const st=parseFloat(getComputedStyle($('l-month')).top)||10;pinSet($('l-sent').getBoundingClientRect().top<st-.5)}
+$('pinbar').addEventListener('click',e=>{const b=e.target.closest('[data-for]');if(!b)return;const o=$(b.dataset.for);if(!o)return;if(b.dataset.for==='l-find')$('scroll').scrollTop=0;o.click();setTimeout(()=>{if($('pinbar').classList.contains('on'))pinDraw()},0)});
+$('scroll').addEventListener('scroll',()=>pinSync(),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
 /* the panel hangs under the funnel; a tap anywhere else, a scroll of the page or a change of page puts it away */
 function lfStage(o){const P=$('lf-pop');P.querySelector('.lfm').hidden=o;P.querySelector('.lfo').hidden=!o;P.scrollTop=0}
 function lfOpen(){const P=$('lf-pop'),r=$('l-filt').getBoundingClientRect(),top=Math.round(r.bottom+8);P.style.top=top+'px';P.style.maxHeight=Math.max(220,window.innerHeight-top-96)+'px';lfStage(false);drawLF();P.classList.add('on');$('l-filt').setAttribute('aria-expanded','true')}
@@ -3759,7 +3765,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='283';let updAt=0;
+const APP_V='284';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
