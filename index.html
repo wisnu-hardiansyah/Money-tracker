@@ -406,6 +406,7 @@ button.rtile:active{transform:scale(.98)}.rmed{display:grid;place-items:center;w
 .acsw{-webkit-appearance:none;appearance:none;flex:none;margin:0 0 0 auto;width:48px;height:29px;border-radius:15px;background:rgba(var(--hov),.2);position:relative;transition:background .2s;cursor:pointer}.acsw::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.acsw:checked{background:#2FBF71}.acsw:checked::after{transform:translateX(19px)}
 .acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acedit{margin-top:auto;padding-top:8px}
 /* archive and delete are two small round icons at the top right of the tray; the foot of the tray is for Cancel and Save alone */
+#sh-acc.editing #acc-title{display:none}
 .actop .acedit{flex:none;margin:0 0 0 auto;padding:0;gap:6px;align-self:flex-start}.actop .acedit .btn{flex:none;width:38px;height:38px;min-height:0;padding:0;border-radius:50%}.actop .acedit .btn span{display:none}.actop .acnm{min-width:0}#sh-acc.sheet.mid>.acts{margin-top:0;padding-top:12px}#sh-acc:not(.editing)>.acts{margin-top:auto!important;padding-top:14px!important}
 #tx-disp .caret{display:inline-block;width:2px;height:.82em;margin:0 -1px;border-radius:1px;background:var(--accent,currentColor);vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}#tx-disp .caret.still{animation:none}.sheet.calc .txamt b.mid::after{display:none}
 #tx-pad.trk button:not(.go){color:transparent!important;transition:color .15s}#tx-pad.trk button:not(.go) i{opacity:0}
@@ -3798,7 +3799,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='298';let updAt=0;
+const APP_V='299';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
