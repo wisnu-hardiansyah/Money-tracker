@@ -1333,12 +1333,22 @@ function clear(e){while(e.firstChild)e.removeChild(e.firstChild);return e}
 function go(to){if(location.hash==='#'+to){render();return}try{location.replace('#'+to)}catch(e){location.hash=to}}
 /* the colour an account's page glows in: the strongest colour of its own logo, or the colour of its built-in icon when it has none */
 const glowMemo=new Map();
+/* The colour an account's page glows in comes from its logo, and from the colours that take up real room in it, not the single most vivid speck. Which of them is used depends on the theme: on a dark page the lightest of the main colours, so a logo with white in it glows white; on a light page the darkest. A colour too close to the page itself to show (near black on dark, near white on light) is passed over for the logo's strongest colour. */
+const isDk=()=>S.mode?S.mode==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+function glowPick(m,base){if(!m)return base;return (isDk()?m.dk:m.lt)||base}
+function glowRead(d,N){const bins=new Map();let tot=0;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;tot++;const R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,df=mx-mn,sat=df?df/(1-Math.abs(2*l-1)):0;let k;
+    if(sat<.18||l>.93||l<.07)k=l>.72?'W':l<.28?'K':'G';else{let hh=mx===R?((G-B)/df)%6:mx===G?(B-R)/df+2:(R-G)/df+4;hh=(hh*60+360)%360;k=Math.round(hh/30)%12+'/'+(l>.62?2:l<.38?0:1)}
+    let b=bins.get(k);if(!b)bins.set(k,b={k,n:0,r:0,g:0,b:0,s:0});b.n++;b.r+=R;b.g+=G;b.b+=B;b.s+=sat}
+  if(tot<N*N*.05)return null;
+  const all=[...bins.values()].map(b=>{const r=b.r/b.n,g=b.g/b.n,bl=b.b/b.n;return {share:b.n/tot,l:(Math.max(r,g,bl)+Math.min(r,g,bl))/2,sat:b.s/b.n,neu:/^[WKG]$/.test(b.k),hex:b.k==='W'?'#ffffff':'#'+[r,g,bl].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}}).sort((x,y)=>y.share-x.share);
+  let main=all.filter(c=>c.share>=.1);if(!main.length)main=all.slice(0,2);
+  const strong=all.filter(c=>!c.neu&&c.share>=.012).sort((x,y)=>y.share*y.sat*y.sat-x.share*x.sat*x.sat)[0],
+    dkc=main.filter(c=>c.l>=.3).sort((x,y)=>y.l-x.l)[0]||strong,ltc=main.filter(c=>c.l<=.8).sort((x,y)=>x.l-y.l)[0]||strong;
+  return {dk:dkc?dkc.hex:'',lt:ltc?(ltc.l<.12?'#1c2433':ltc.hex):''}}
 function accGlow(a){const base=PAL[a.col]||PAL.indigo,site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:'');if(!src)return Promise.resolve(base);
-  if(glowMemo.has(src))return Promise.resolve(glowMemo.get(src)||base);
-  return new Promise(res=>{const im=new Image();im.onerror=()=>res(base);im.onload=()=>{let out='';try{const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let r=0,g=0,b=0,w=0;
-      for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));if(l>.93||l<.07||sat<.18)continue;const k=sat*sat;r+=R*k;g+=G*k;b+=B*k;w+=k}
-      /* a logo that is only black, white or grey has no colour of its own to give */
-      if(w>N*N*.012)out='#'+[r,g,b].map(v=>Math.round(v/w*255).toString(16).padStart(2,'0')).join('')}catch(e){}glowMemo.set(src,out);res(out||base)};im.src=src})}
+  if(glowMemo.has(src))return Promise.resolve(glowPick(glowMemo.get(src),base));
+  return new Promise(res=>{const im=new Image();im.onerror=()=>res(base);im.onload=()=>{let out=null;try{const N=32,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);out=glowRead(x.getImageData(0,0,N,N).data,N)}catch(e){}glowMemo.set(src,out);res(glowPick(out,base))};im.src=src})}
 /* a pale or greyed logo colour is brought up to a full, clear tone, so every account's page glows as strongly as the vivid ones */
 function vivid(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return hex;const n=parseInt(m[1],16),R=(n>>16)/255,G=(n>>8&255)/255,B=(n&255)/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn;let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0,hh=0;
   if(sat<.08)return hex;if(mx===R)hh=((G-B)/d)%6;else if(mx===G)hh=(B-R)/d+2;else hh=(R-G)/d+4;hh=(hh*60+360)%360;sat=Math.max(sat,.82);l=Math.min(.56,Math.max(.44,l));
@@ -1348,7 +1358,7 @@ function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g
   if(g.dataset.a!==want){g.style.transition='none';g.classList.remove('on');void g.offsetWidth;g.style.transition=''}g.dataset.a=want;
   const show=c=>{if(g.dataset.a!==want)return;g.style.setProperty('--g',vivid(c));g.classList.add('on')};
   /* a colour already known is used straight away: an icon's own colour, or a logo's colour read on an earlier visit */
-  const site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:''),known=!src?(PAL[a.col]||PAL.indigo):glowMemo.has(src)?(glowMemo.get(src)||PAL[a.col]||PAL.indigo):null;
+  const site=cleanSite(a.site),src=okPic(a.img)?a.img:(site&&okFav(a.fav,site)?a.fav.data:''),known=!src?(PAL[a.col]||PAL.indigo):glowMemo.has(src)?glowPick(glowMemo.get(src),PAL[a.col]||PAL.indigo):null;
   if(known){show(known);return}
   /* reading a logo's colour for the first time is real work, so while an icon is in flight it waits until the icon has landed */
   const wait=Math.max(0,flyUntil-performance.now());(wait?new Promise(r=>setTimeout(r,wait)):Promise.resolve()).then(()=>accGlow(a)).then(show)}
@@ -2970,7 +2980,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='216';let updAt=0;
+const APP_V='217';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
