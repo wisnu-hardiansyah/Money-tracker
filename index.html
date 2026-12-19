@@ -787,6 +787,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow .fl{flex:none}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
+.fsel{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:38px;font-size:16px;font-weight:500;color:var(--ink)}.fsel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel i{flex:none;font-size:13px;opacity:.55}#bud-cat-row.fix .fsel i{display:none}
 .frow input::placeholder{color:color-mix(in srgb,var(--mute) 60%,transparent);font-weight:400}
 .frow input[type=date]{display:flex;justify-content:flex-end}
 .frow input::-webkit-date-and-time-value{text-align:right}
@@ -1183,7 +1184,7 @@ table.rec th{color:var(--mute);font-weight:600}
 <div class="sheet" id="sh-bud" role="dialog" aria-label="Budget">
   <div class="grab"></div><h3 id="bud-title">Budget</h3>
   <div class="card frm">
-    <label class="frow"><span id="bud-mk"></span><span class="fl">Category</span><select id="bud-cat"></select></label>
+    <label class="frow" id="bud-cat-row" role="button" aria-haspopup="listbox"><span id="bud-mk"></span><span class="fl">Category</span><span class="fsel" id="bud-cat-bt"><span id="bud-cat-tx"></span><i class="ph ph-caret-down" aria-hidden="true"></i></span><select id="bud-cat" hidden></select></label>
     <label class="frow"><span class="mk sm" style="--c:#2F7D6B"><i class="ph-fill ph-target"></i></span><span class="fl">Monthly limit</span><input id="bud-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
   <p class="note" id="bud-note" style="margin:10px 4px 0"></p>
@@ -1990,11 +1991,19 @@ function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.
   const bl=new Set(allCats());for(const c of [...bl])if(c.includes('►'))bl.add(c.split('►')[0].trim());const tops=new Set([...bl].filter(c=>!c.includes('►')&&[...bl].some(k=>k.startsWith(c+' ►'))));
   for(const c of [...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:tops.has(c)?c+' (whole category)':c.includes('►')?'   '+c.split('►').map(x=>x.trim()).join(' › '):c,selected:c===cat?'':null}));
   if(cat)sel.value=cat;sel.disabled=!!has;$('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';
-  const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();openSheet('sh-bud')}
-function budHint(){const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
+  const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();$('bud-cat-row').classList.toggle('fix',!!has);
+  /* a short tray with one thing to type: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when the category list is used. For a new budget the cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard */
+  const sh=$('sh-bud');sh.dataset.hold='1';sh.style.bottom=Math.round(kbGuess())+'px';openSheet('sh-bud');
+  if(!has)try{$('bud-amt').focus({preventScroll:true})}catch(e){}}
+function budHint(){{const o=$('bud-cat').selectedOptions[0];$('bud-cat-tx').textContent=o?o.textContent.trim():'Choose'}const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
   const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='Amounts are in '+S.disp+'.';return}
   const avg=ms.reduce((t,a)=>t+budSpent(c,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+fmt(avg,S.disp,{short:true})+' a month on this over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+S.disp+'.'}
 $('bud-cat').addEventListener('change',budHint);
+/* the category is chosen from the app's own list, which drops from the row and leaves the cursor, and so the keyboard, where it is */
+/* neither the row nor the list may take the cursor away from the limit, or the keyboard would drop */
+$('bud-cat-row').addEventListener('mousedown',e=>e.preventDefault());
+$('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bud-cat');if(sel.disabled)return;e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,parseFloat($('sh-bud').style.bottom)||0);
+  popMenu($('bud-cat-bt'),[...sel.options].map(o=>({label:o.textContent.trim(),on:o.value===sel.value,fn:()=>{sel.value=o.value;budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
 $('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=$('bud-cat').value,v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
   S.budget[c]={v,ccy:S.disp};await saveBudget();tick();closeSheet();toast('Budget saved');renderInsights()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
@@ -2007,7 +2016,8 @@ function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.re
   if(opt.custom){const cb=h('button',{role:'option',class:opt.custom.on?'on':'','aria-selected':opt.custom.on?'true':'false',onclick:e=>{e.stopPropagation();if(pop.querySelector('.cspbox'))return;tick();for(const x of pop.querySelectorAll('button.on')){x.classList.remove('on');const ic=x.querySelector('i');if(ic)ic.remove()}cb.classList.add('on');cb.append(h('i',{class:'ph ph-check'}));pop.append(cspBlock(opt.custom.fn));opt.custom.fn()}},'Custom',opt.custom.on?h('i',{class:'ph ph-check'}):null);pop.append(cb);if(opt.custom.on)pop.append(cspBlock(opt.custom.fn));pop.classList.add('haspan')}
   pop._for=bt;document.body.append(pop);
   /* a long list is given the room between its button and the bar at the foot of the screen, and slides inside that room under the finger, without moving the page behind it. When the button sits low, the list opens upward from it */
-  {const below=innerHeight-r.bottom-108,above=r.top-64,up=below<190&&above>below,room=Math.min(opt.fit?252:1e4,Math.max(140,up?above:below));pop.style.maxHeight=room+'px';
+  if(opt.z)pop.style.zIndex=opt.z;
+  {const below=innerHeight-r.bottom-Math.max(108,(opt.floor||0)+12),above=r.top-64,up=below<190&&above>below,room=Math.min(opt.fit?252:1e4,Math.max(140,up?above:below));pop.style.maxHeight=room+'px';
     /* fitted to its button: the list is exactly as wide as the pill it drops from and lines up with it; a name too long for that width slides slowly sideways and back inside its row, so all of it can be read */
     if(opt.fit){pop.classList.add('fit');pop.style.right='auto';pop.style.left=r.left+'px';pop.style.width=r.width+'px';pop.style.minWidth='0';for(const l of pop.querySelectorAll('.pml')){const d=l.firstChild.scrollWidth-l.clientWidth;if(d>2){l.classList.add('mq');l.firstChild.style.setProperty('--mv',(-d-4)+'px');l.firstChild.style.animationDuration=Math.max(3.2,d/22+2.4).toFixed(1)+'s'}}}
     /* the page behind never moves while the list is under the finger, even when the list has reached its end */
@@ -2663,8 +2673,10 @@ function render(){applyTheme();if(BACKS.length)setTimeout(backSettle,0);const v=
 
 /* ---------- sheets ---------- */
 let openSheets=[];
-function openSheet(id){const s=$(id);clearTimeout(s._ft);s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
-function closeSheet(){$('sug').classList.remove('on');const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
+function openSheet(id){const s=$(id);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
+function closeSheet(){$('sug').classList.remove('on');{const p=$('cur-pop');if(p)p.remove()}const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);
+  /* a tray that was standing above the keyboard leaves from there, all the way off the screen, and lets the keyboard go */
+  if(s.dataset.hold){const a=document.activeElement;if(a&&s.contains(a))try{a.blur()}catch(e){}s.style.transform='translateY(calc(105% + '+(s.style.bottom||'0px')+'))';setTimeout(()=>{if(!s.classList.contains('on')){s.style.transform='';s.style.bottom='';delete s.dataset.hold}},300)}s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',()=>{if(openSheets[openSheets.length-1]!=='sh-ok')closeSheet()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',closeSheet);
 function ask(title,msg,yes){return new Promise(res=>{$('ok-title').textContent=title;$('ok-msg').textContent=msg;$('ok-yes').textContent=yes||'OK';openSheet('sh-ok');
@@ -2803,6 +2815,7 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
       /* any other field: the tray stays exactly where it is. The keyboard comes up over its lower part, and the tray's own contents are slid up inside it until the field, and the suggestions under it, are clear of the keys */
       else{if(sh.classList.contains('full')||sh.dataset.kbl||sh.offsetHeight-kbGuess()>=170)sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
+    else if(sh.dataset.hold&&openSheets.includes(sh.id)){}
     else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';sh.classList.remove('kb');if(sh.dataset.kbl){sh.style.height='';delete sh.dataset.kbl}}}
   if(kb>60)kbStill()}
 let kbPend=0;
@@ -3821,7 +3834,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='317';let updAt=0;
+const APP_V='318';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
