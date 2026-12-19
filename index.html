@@ -2300,7 +2300,7 @@ nw(b,yms,per){const all=nwSeries(),set=new Set(yms),ser=all.filter(q=>set.has(q.
     b.append(h('div',{class:'itiles'},tH,tL,insTile('Per month',(per1>=0?'+':'−')+insSh(Math.abs(per1)),'on average',per1>=0?'pos':'neg')));
     insSec(b,'Change each month');let p=base;const cols=ser.map(q=>{const d=q.v-p;p=q.v;return {label:insMl(q.ym,ser.length),bars:[{v:d,cls:d>=0?'up':'dn'}],say:ymLabel(q.ym)+' '+fmt(d,S.disp,{short:true,plus:true})}});
     b.append(h('div',{class:'card icc'},insCols(cols,{say:'Change in net worth each month',typ:1,tight:1,fade:1})));
-    {let p2=base;const card=h('div',{class:'card dkout'});for(const q of ser.slice().reverse().slice(0,12)){const i=ser.indexOf(q),pv=i?ser[i-1].v:base,d=q.v-pv;card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(q.ym)}),h('div',{class:'t2',text:'Ended at '+insSh(q.v)})),h('span',{class:'amt num '+(d>=0?'pos':'neg'),text:fmt(d,S.disp,{short:true,plus:true})})))}b.append(card)}}
+    {let p2=base;const card=h('div',{class:'card dkout'});for(const q of ser.slice().reverse().slice(0,12)){const i=ser.indexOf(q),pv=i?ser[i-1].v:base,d=q.v-pv;card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(q.ym)}),h('div',{class:'t2 imio','aria-label':'Ended at '+insSh(q.v)},h('i',{class:'ph ph-flag-banner','aria-hidden':'true'}),insSh(q.v))),h('span',{class:'amt num '+(d>=0?'pos':'neg'),text:fmt(d,S.disp,{short:true,plus:true})})))}b.append(card)}}
   const bal=balances(),rows=S.accounts.filter(a=>a.nw!==false).map(a=>({a,v:conv(bal.get(a.id),a.ccy,S.disp)})).filter(q=>q.v!=null&&Math.abs(q.v)>.5).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)),tot=rows.reduce((t,q)=>t+Math.max(0,q.v),0)||1;
   if(rows.length){insSec(b,'By account');const card=h('div',{class:'card'});for(const q of rows){const el=insShare(accMark(q.a,'sm'),q.a.name,(q.v<0?'Owed':Math.round(q.v/tot*100)+'% of the total')+(q.a.ccy!==S.disp?' · '+fmt(bal.get(q.a.id),q.a.ccy,{short:true}):''),insSh(q.v),Math.abs(q.v)/tot);/* a tap goes to that account's own page */el.classList.add('itap');el.setAttribute('role','button');el.addEventListener('click',()=>{if(Date.now()-dragJust<600)return;tick();linkFrom();accFly(null,q.a.id,1,null,()=>{if(q.a.inv)openPort(q.a.id);else goAccount(q.a.id)})});card.append(el)}b.append(card);
     const byc=new Map();for(const q of rows){const o=byc.get(q.a.ccy)||{v:0,n:0,own:0};o.v+=q.v;o.n++;o.own+=bal.get(q.a.id);byc.set(q.a.ccy,o)}
@@ -3802,7 +3802,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='307';let updAt=0;
+const APP_V='308';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
