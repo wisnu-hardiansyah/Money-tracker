@@ -351,7 +351,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .idot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--ink);margin:5px 10px 0 10px}
 .iavg{padding:6px 14px}.iavr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:8px;align-items:baseline;padding:10px 0}.iavr+.iavr{border-top:1px solid var(--line)}.iavr.hd{padding:8px 0 6px}.iavr small{font:600 11.5px var(--fb);color:var(--mute);text-align:right}.iavr span{font-weight:500}.iavr b{font:600 14px var(--fd);text-align:right;white-space:nowrap}.iavr.pos b{color:var(--pos)}.iavr.neg b{color:var(--neg)}
 .ipks{display:flex;gap:8px;margin:0 0 10px}.ipk{flex:1;min-width:0;justify-content:space-between;gap:8px}.ipk span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ipk>i:last-child{font-size:13px;color:var(--mute)}.idot2{flex:none;width:10px;height:10px;border-radius:3px}.ipk.a .idot2{background:color-mix(in srgb,var(--ink) 84%,transparent)}.ipk.b .idot2{background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--ink) 72%,transparent)}
-.ipg .card{margin:0}.ipg .hintl{margin-bottom:0}
+.ipg .card{margin:0}.ipg .card+.card,.ipg .itiles+.card,.ipg .card+.ipks{margin-top:12px}.ipg .hintl{margin-bottom:0}
 /* the icon tray */
 .icn-top{display:grid;place-items:center;padding:6px 0 16px}.icn-top .mk{width:92px;height:92px;font-size:42px;transition:background .2s}#icn-seg{margin-bottom:14px}
 .icn-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.icn-res button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 10px;border-radius:18px;background:var(--card);min-width:0;transition:transform .12s}.icn-res button:active{transform:scale(.95)}.icn-res button.on{box-shadow:inset 0 0 0 2px var(--ink)}.icn-res .mk{width:52px;height:52px}.icn-res small{font-size:11.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3167,7 +3167,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='224';let updAt=0;
+const APP_V='225';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
