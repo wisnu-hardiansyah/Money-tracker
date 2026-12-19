@@ -837,7 +837,7 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 #scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
 #scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:560px;margin:0 auto;max-height:92%;overflow-x:hidden;overflow-x:clip;overflow-y:auto;overscroll-behavior:none;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s;visibility:hidden}
-.sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.9,.25,1),visibility 0s}
+.sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.9,.25,1),border-radius .3s ease,padding-top .3s ease,visibility 0s}
 /* One rule for every tray. It opens at its own height and keeps it: nothing that changes inside it, and no keyboard, makes it taller or shorter. Pulling the handle up takes it to the full screen; pulling down from there brings it back, and pulling down again closes it. The longer trays share one middle height. */
 .sheet.mid{height:79%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}.sheet.mid>*{flex:none}.sheet.mid>.acts{margin-top:auto;padding-top:14px}/* the buttons stay in reach at the foot of the tray while the rest slides under them */.sheet.mid>.acts{position:sticky;z-index:3;bottom:calc(-18px - env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));padding-bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--shbg,var(--bg)) 14px)}
 /* while a field is being typed in, the buttons at the foot stop riding above the keyboard: they go back to their place under the last field, out of the way, and are reached by sliding down once the typing is done */.sheet.mid.kb>.acts{position:static;background:none;margin-bottom:0;padding-bottom:0}
@@ -845,7 +845,7 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 #sh-tx .txhero{margin-bottom:17px}#sh-tx label.frow{min-height:60px}#sh-tx .acts{margin-top:24px}
 #sh-acc .actop{margin-bottom:18px}#sh-acc .actype{margin-bottom:16px}.sheet#sh-acc .acrows{margin-bottom:16px}.sheet#sh-acc .acrows label.row{min-height:58px}
 .sheet:not(.mid):not(#sh-tx):not(#sh-sum):not(#sh-spend):not(#sh-save):not(#sh-ok):not(.float){padding-top:14px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}.sheet:not(.mid):not(#sh-tx):not(#sh-sum):not(#sh-spend):not(#sh-save):not(#sh-ok):not(.float)>.acts{margin-top:26px}
-.sheet.full{height:calc(100% - env(safe-area-inset-top) - 12px)!important;max-height:none!important;box-sizing:border-box}
+/* full screen is the whole screen: square at the top, with its contents starting below the phone's status bar. The handle takes the finger for itself, so pulling it never also scrolls what is in the tray */.sheet.full{height:100%!important;max-height:none!important;box-sizing:border-box;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 10px)}.sheet .grab{touch-action:none}
 .sheet.float{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:28px;max-height:80%;padding-bottom:16px;box-shadow:0 24px 60px rgba(5,20,16,.35);transform:translateY(calc(100% + 60px)) scale(.94)}
 .sheet.float.on{transform:none}
 .gvname{flex:1;min-width:0;border:0;background:none;font:700 23px var(--fd);letter-spacing:-.01em;padding:4px 0;border-bottom:1.5px solid transparent;border-radius:0;outline:none;color:var(--ink)}
@@ -1947,6 +1947,12 @@ function insPage(b){const [k,name]=INSC.find(c=>c[0]===INS.pg),yms=insMonths(),c
   const rb=h('button',{class:'hchip cal irng','aria-label':'Period: '+cur[1]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(rb,INSR.map(r=>({label:r[1],on:r[0]===INS.rng,fn:()=>{INS.rng=r[0];try{localStorage.setItem('mt-insr',r[0])}catch(e){}tick();const y=$('scroll').scrollTop;insDraw();$('scroll').scrollTop=y}})))}},h('i',{class:'ph ph-calendar-blank'}),h('b',{text:cur[2]}));
   b.append(h('div',{class:'itop'},h('button',{class:'gear','aria-label':'Back to Insights',onclick:()=>{tick();INS.pg=null;insDraw();$('scroll').scrollTop=0}},ico('caret-left')),h('h2',{text:name}),rb));
   INSP[k](b,yms,cur[1].toLowerCase())}
+/* a line on an Insights page is drawn the way the home header draws its own: it starts a little before the period, so the marker for the period's start and its date stand inside the chart, clear of the left edge, and the change is labelled at the last point, the same distance from the right edge */
+function insLine(hero,all,yms,now,endLabel,say){const i0=all.findIndex(q=>q.ym>=yms[0]);if(i0<0)return;const inR=all.slice(i0).filter(q=>q.ym<=yms[yms.length-1]);if(inR.length<2)return;
+  const lead=Math.min(i0,Math.max(1,Math.round(inR.length*.22))),pts=all.slice(i0-lead,i0).concat(inR).map(q=>q.v);pts[pts.length-1]=now;
+  const svg=SVG('svg',{role:'img','aria-label':say});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
+  const marks=[{i:pts.length-1,label:endLabel}];if(lead)marks.unshift({i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true});
+  requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks})})}
 const insSec=(b,t,right)=>b.append(h('div',{class:'sumh isech'},h('span',{text:t}),right||null));
 /* columns of bars that stand on one line or hang from it; cols is a list of {label, bars:[{v,cls}], say}. Long runs scroll sideways and open at their newest end */
 function insCols(cols,opt){opt=opt||{};const mx=Math.max(1e-9,...cols.flatMap(c=>c.bars.map(q=>Math.abs(q.v)))),neg=cols.some(c=>c.bars.some(q=>q.v<0)),pos=cols.some(c=>c.bars.some(q=>q.v>0))||!neg,box=h('div',{class:'icols'+(cols.length>12?' wide':'')+(neg&&pos?' both':neg?' down':''),role:'img','aria-label':opt.say||''}),els=[];
@@ -1959,9 +1965,7 @@ const INSP={
 nw(b,yms,per){const all=nwSeries(),set=new Set(yms),ser=all.filter(q=>set.has(q.ym)).map(q=>({ym:q.ym,v:q.v})),now=netWorth();if(ser.length)ser[ser.length-1].v=now;
   const before=all.filter(q=>q.ym<yms[0]).pop(),base=before?before.v:(ser[0]?ser[0].v:now),chg=now-base,big=h('div',{class:'big'});setBig(big,fmt(now,S.disp));big.style.fontSize='';
   const hero=h('div',{class:'ihero2'},big,h('div',{class:'lbl'},h('b',{class:chg>=0?'pos':'neg',text:(chg>=0?'Up ':'Down ')+insSh(Math.abs(chg))}),' over '+per+(Math.abs(base)>1?' ('+(chg>=0?'+':'−')+Math.abs(chg/Math.abs(base)*100).toFixed(1)+'%)':'')));b.append(hero);
-  const line=[base].concat(ser.map(q=>q.v));
-  if(line.length>2){const svg=SVG('svg',{role:'img','aria-label':'Net worth over '+per+', now '+fmt(now,S.disp)});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
-    requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,line,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks:[{i:0,label:ymLabel(ymAdd(yms[0],-1),true)+" '"+ymAdd(yms[0],-1).slice(2,4),dim:true},{i:line.length-1,label:(chg>=0?'+':'−')+insSh(Math.abs(chg)).replace(/^[^\d]*\s?/,'')}]})})}
+  insLine(hero,all,yms,now,(chg>=0?'+':'−')+insSh(Math.abs(chg)).replace(/^[^\d]*\s?/,''),'Net worth over '+per+', now '+fmt(now,S.disp));
   if(ser.length){let hi=ser[0],lo=ser[0];for(const q of ser){if(q.v>hi.v)hi=q;if(q.v<lo.v)lo=q}const per1=chg/ser.length;
     b.append(h('div',{class:'itiles'},insTile('Highest',insSh(hi.v),ymLabel(hi.ym)),insTile('Lowest',insSh(lo.v),ymLabel(lo.ym)),insTile('Per month',(per1>=0?'+':'−')+insSh(Math.abs(per1)),'on average',per1>=0?'pos':'neg')));
     insSec(b,'Change each month');let p=base;const cols=ser.map(q=>{const d=q.v-p;p=q.v;return {label:insMl(q.ym,ser.length),bars:[{v:d,cls:d>=0?'up':'dn'}],say:ymLabel(q.ym)+' '+fmt(d,S.disp,{short:true,plus:true})}});
@@ -2036,8 +2040,7 @@ INSP.bal=function(b,yms,per){const accs=S.accounts.filter(a=>!(a.grp&&isArch(a.g
   const pick=(w,cur,none)=>{const bt=h('button',{class:'pill ipk '+w,onclick:e=>{e.stopPropagation();tick();popMenu(bt,(none?[{label:'No comparison',on:!cur,fn:()=>{INS.acc2='';redraw()}}]:[]).concat(accs.filter(a=>a.id!==(w==='a'?INS.acc2:INS.acc)).map(a=>({label:a.name,on:cur&&a.id===cur.id,fn:()=>{if(w==='a')INS.acc=a.id;else INS.acc2=a.id;redraw()}}))))}},h('i',{class:'idot2'}),h('span',{text:cur?cur.name:'Compare with…'}),ico('caret-down'));return bt};
   const now=balances().get(A.id),big=h('div',{class:'big'});setBig(big,fmt(now,A.ccy));big.style.fontSize='';const first=sa.length?sa[0].v:now,chg=now-first;
   const hero=h('div',{class:'ihero2'},h('div',{class:'ipks',style:'margin:4px 0 12px'},pick('a',A),pick('b',B,true)),big,h('div',{class:'lbl'},A.name+' · ',h('b',{class:chg>=0?'pos':'neg',text:(chg>=0?'up ':'down ')+fmt(Math.abs(chg),A.ccy,{short:true})}),' over '+per));b.append(hero);
-  if(sa.length>1&&!B){const line=sa.map(q=>q.v);line[line.length-1]=now;const svg=SVG('svg',{role:'img','aria-label':A.name+' balance over '+per});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
-    requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,line,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks:[{i:0,label:ymLabel(sa[0].ym,true)+" '"+sa[0].ym.slice(2,4),dim:true},{i:line.length-1,label:fmt(chg,A.ccy,{short:true,plus:true}).replace(/[^\d+−\-.,KMBkmb]/g,'')}]})})}
+  if(sa.length>1&&!B)insLine(hero,insAccSeries(A.id),yms,now,fmt(chg,A.ccy,{short:true,plus:true}).replace(/[^\d+−\-.,KMBkmb]/g,''),A.name+' balance over '+per);
   if(sa.length){let hi=sa[0],lo=sa[0];for(const q of sa){if(q.v>hi.v)hi=q;if(q.v<lo.v)lo=q}const s1=v=>fmt(v,A.ccy,{short:true});b.append(h('div',{class:'itiles'},insTile('Highest',s1(hi.v),ymLabel(hi.ym)),insTile('Lowest',s1(lo.v),ymLabel(lo.ym)),insTile('Average',s1(sa.reduce((t,q)=>t+q.v,0)/sa.length),'at month end')))}
   if(B&&sb){const cv=(v,a)=>conv(v,a.ccy,S.disp)||0;insSec(b,'Side by side, in '+S.disp,h('span',{class:'ileg'},h('i',{class:'b'}),A.name.slice(0,12),h('i',{class:'a'}),B.name.slice(0,12)));
     b.append(h('div',{class:'card icc'},insCols(sa.map((q,i)=>({label:insMl(q.ym,sa.length),bars:[{v:Math.max(0,cv(q.v,A)),cls:'out'},{v:Math.max(0,cv(sb[i]?sb[i].v:0,B)),cls:'inc'}]})),{say:A.name+' against '+B.name+' at each month end'})));
@@ -3145,17 +3148,20 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
     const inner=target.closest('#tx-scroll');if(!sh||sh.id!==id||id==='sh-ok'||((sh.scrollTop>2||(inner&&inner.scrollTop>2))&&!target.closest('.grab')))return;
     /* a pull can start on a field too, unless that field is the one being typed in */
-    if(target.closest('textarea,.chips,#tx-kb,input[type=range]')||(document.activeElement&&document.activeElement!==document.body&&document.activeElement.contains(target)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)))return;g={sh,x,y,dy:0,t:Date.now(),on:false,grab:!!target.closest('.grab')||y-sh.getBoundingClientRect().top<44}}
+    if(target.closest('textarea,.chips,#tx-kb,input[type=range]')||(document.activeElement&&document.activeElement!==document.body&&document.activeElement.contains(target)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)))return;g={sh,x,y,dy:0,t:Date.now(),on:false,grab:!!target.closest('.grab')}}
   /* the very first downward movement takes the sheet, before the phone starts its own scrolling and stops listening */
   function move(x,y,ev){if(!g)return;const raw=y-g.y,dx=Math.abs(x-g.x);g.dy=Math.max(0,raw);
-    if(g.up){if(ev.cancelable)ev.preventDefault();g.dh=Math.max(-40,-raw);g.sh.style.height=Math.min(g.hmax,g.h0+g.dh)+'px';return}
-    if(!g.on){if(raw<-9&&dx<24&&g.grab&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'){g.up=true;g.h0=g.sh.offsetHeight;g.hmax=window.innerHeight-12;g.was=g.sh.style.height;g.sh.style.transition='none';g.sh.style.maxHeight='none';g.sh.style.boxSizing='border-box';g.sh.style.height=g.h0+'px';return}
-      if(raw<-9||(dx>14&&dx>raw*1.7)){g=null;return}if(raw<2)return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
+    if(g.up){if(ev.cancelable)ev.preventDefault();g.dh=Math.max(0,-raw);g.sh.style.height=Math.min(g.hmax,g.h0+g.dh)+'px';return}
+    /* on a full-screen tray a sideways swipe along the handle also brings it back to its size */
+    if(!g.on&&g.grab&&g.sh.classList.contains('full')&&dx>46&&dx>Math.abs(raw)*1.6){const sh=g.sh;g=null;eat=Date.now();tick();sh.style.height=sh.offsetHeight+'px';sh.classList.remove('full');void sh.offsetHeight;sh.style.height='';return}
+    if(g.grab&&ev.cancelable)ev.preventDefault();
+    if(!g.on){if(raw<-9&&dx<24&&g.grab&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'){g.up=true;g.h0=g.sh.offsetHeight;g.hmax=window.innerHeight;g.was=g.sh.style.height;g.top0=g.sh.scrollTop;g.sh.style.transition='none';g.sh.style.maxHeight='none';g.sh.style.boxSizing='border-box';g.sh.style.height=g.h0+'px';return}
+      if(raw<-9||(dx>14&&dx>raw*1.7&&!(g.grab&&g.sh.classList.contains('full')))){g=null;return}if(raw<2||(g.grab&&g.sh.classList.contains('full')&&dx>raw*1.6))return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
     if(ev.cancelable)ev.preventDefault();g.max=Math.max(g.max||0,g.dy);g.py=g.ly;g.pt=g.lt;g.ly=y;g.lt=performance.now();
     g.sh.style.transform='translate3d(0,'+g.dy+'px,0)';$('scrim').style.opacity=String(Math.max(.25,1-g.dy/420))}
   function end(){if(!g)return;const s0=g;g=null;
     if(s0.up){eat=Date.now();const sh=s0.sh,go=(s0.dh||0)>36;sh.style.transition='';void sh.offsetHeight;
-      if(go){tick();sh.classList.add('full');sh.style.height='';setTimeout(()=>{sh.style.maxHeight='';sh.style.boxSizing=''},400)}
+      if(go){tick();sh.classList.add('full');sh.style.height='';sh.scrollTop=s0.top0||0;setTimeout(()=>{sh.style.maxHeight='';sh.style.boxSizing=''},400)}
       else{sh.style.height=s0.h0+'px';setTimeout(()=>{if(!sh.classList.contains('full')){sh.style.height=s0.was||'';sh.style.maxHeight='';sh.style.boxSizing=''}},400)}return}
     if(!s0.on)return;if((s0.max||0)>10)eat=Date.now();$('scrim').style.opacity='';
     const still=performance.now()-(s0.lt||0)>140,v=still?0:Math.max(s0.pt?(s0.ly-s0.py)/Math.max(1,s0.lt-s0.pt):0,s0.dy/Math.max(1,s0.lt-s0.t1)),far=Math.min(90,s0.sh.offsetHeight*.2),shut=s0.dy>far||(s0.dy>22&&v>.24);
@@ -3213,7 +3219,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
   const cur=()=>{const v=document.querySelector('.view.on');return v?v.id.slice(2):'home'};
   function dest(dx){const c=cur();if(c==='port')return dx>0?'home':null;const i=ORDER.indexOf(c);if(i<0)return null;return dx<0?ORDER[i+1]||null:ORDER[i-1]||null}
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest||swipe||txSw)return;
-    if(t.closest('#v-home .hero,#p-acc,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
+    if(t.closest('#v-home .hero,#p-acc,.icc,.ipg .hsp,.ipks,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
   function begin(dx){const to=dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
     if(c==='home')homeY=sc.scrollTop;
     const keep=to==='home'&&(c==='port'||c==='ledger')&&homeY>0?homeY:0;g.keep=keep;
@@ -3259,7 +3265,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='229';let updAt=0;
+const APP_V='230';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
