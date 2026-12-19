@@ -527,6 +527,7 @@ button.rtile:active{transform:scale(.98)}.rmed{display:grid;place-items:center;w
 #me-btn:active{transform:scale(.92)}#me-btn i{font-size:16px}#me-btn::after{content:'';position:absolute;inset:-8px}#me-btn{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #me-pop{position:fixed;z-index:8;width:262px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.24),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #me-pop.on{transform:none;opacity:1}
+#me-pop .opts.mq1{flex-wrap:wrap;justify-content:flex-start;max-width:250px}#me-pop .opts.mq2{justify-content:flex-start!important;margin:0;font:500 13.5px var(--fb);color:var(--ink)}#me-pop .opts.mq2 span{flex:1;white-space:nowrap;margin-right:10px}
 #me-btn.due::before{content:'';position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--bg)}
 #me-pop .mbak{min-height:54px;margin-bottom:6px;background:color-mix(in srgb,var(--neg) 13%,transparent)}#me-pop .mbak>i:first-child{color:var(--neg);opacity:1}#me-pop .mbak>i:last-child{font-size:14px;opacity:.5}#me-pop .mbak b{display:block;font-weight:600}#me-pop .mbak small{display:block;font:500 12px var(--fb);color:var(--mute);margin-top:1px}
 #me-pop .mrow{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:0 12px;border-radius:16px;font:600 14.5px var(--fb);color:var(--ink);text-align:left}
@@ -3215,6 +3216,9 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
   /* only the look lives here now: light, dark, or following the phone. The pop stays open while they are tried, and a touch anywhere else closes it */
   if(bakDue()){const d=bakAge();pop.append(h('button',{class:'mrow mbak',role:'menuitem',onclick:()=>{shut();tick();exportBackup().catch(e=>toast(errMsg(e)))}},h('i',{class:'ph-fill ph-cloud-arrow-up'}),h('span',{},h('b',{text:'Back up now'}),h('small',{text:d==null?'Never backed up':'Last backup '+d+' days ago'})),h('i',{class:'ph ph-caret-right'})))}
   pop.append(h('div',{class:'opts'},Object.keys(MODES).map(m=>h('button',{class:'mode'+(m===S.mode?' on':''),'aria-label':MODES[m]+' theme','aria-pressed':m===S.mode?'true':'false',onclick:e=>{tick();for(const x of pop.querySelectorAll('.mode')){x.classList.remove('on');x.setAttribute('aria-pressed','false')}e.currentTarget.classList.add('on');e.currentTarget.setAttribute('aria-pressed','true');setMode(m)}},h('span',{class:'sw',style:'--c:'+MODE_SW[m]}),h('small',{text:MODES[m]})))));
+  /* two quick settings under the look: the currency amounts are shown in, and the moving background. The pop stays open while they are changed */
+  {const cs=ccyInUse().filter(c=>c==='IDR'||S.fx[c]);if(cs.length>1)pop.append(h('div',{class:'opts mq1',role:'group','aria-label':'Currency'},h('i',{class:'ph ph-coins lead','aria-hidden':'true'}),cs.map(c=>h('button',{class:c===S.disp?'on':'','aria-pressed':c===S.disp?'true':'false',onclick:e=>{if(c===S.disp)return;tick();for(const x of e.currentTarget.parentNode.querySelectorAll('button')){x.classList.remove('on');x.setAttribute('aria-pressed','false')}e.currentTarget.classList.add('on');e.currentTarget.setAttribute('aria-pressed','true');S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(x){}cache={};render()}},c))))}
+  {const sw=h('input',{type:'checkbox',class:'acsw','aria-label':'Background motion'});sw.checked=!AMB_OFF;sw.addEventListener('change',()=>{AMB_OFF=!sw.checked;try{localStorage.setItem('mt-still',AMB_OFF?'1':'')}catch(e){}tick();applyStill()});pop.append(h('label',{class:'opts mq2'},h('i',{class:'ph ph-waves lead','aria-hidden':'true'}),h('span',{text:'Background motion'}),sw))}
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 /* the round button at the top of Home: a tap opens the theme, light, dark or automatic; holding it drops the list of currencies. Amounts are hidden by tapping the big number itself */
 (function(){const bt=$('me-btn');let t=null,sx=0,sy=0,held=0;
@@ -3842,7 +3846,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='319';let updAt=0;
+const APP_V='320';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
