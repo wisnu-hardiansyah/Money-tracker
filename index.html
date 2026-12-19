@@ -1647,8 +1647,8 @@ const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 /* In a tray the chart is not the point, the figures are: they are there as the tray lands, the line starts while the tray is still rising, and it plays once per visit; opening the same tray again finds it already drawn. A visit ends on leaving Home */
 /* the point that rides the tip of a line does not pop into being at the start: it fades in over the first part of the draw, about a quarter of it and never more than 0.28s, so it is quick in a tray and unhurried on a page, and the same everywhere */
 function dotIn(els,t0,dur){const now=performance.now(),D=Math.max(140,Math.min(280,dur*.26)),late=now-t0;if(late>=D)return;for(const e of els)if(e&&e.animate)try{e.animate([{opacity:0},{}],{duration:D,delay:Math.max(0,-late),easing:'ease-out',fill:'backwards'}).currentTime=Math.max(0,late)}catch(x){}}
-/* the line in a tray runs at the pace of the line on Home, and in parallel with the tray: it sets off when the tray is about halfway through opening and is still gliding after the tray has landed */
-const TRAY_MS=LINE_MS,TRAY_LEAD=180,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()+TRAY_LEAD}
+/* the line in a tray runs in parallel with the tray: it sets off with the tap, quick at first, so that it is about half drawn as the tray lands, and then glides the rest of the way at leisure */
+const TRAY_MS=1100,TRAY_LEAD=0,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()+TRAY_LEAD}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')TSEEN.clear()});
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
 const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2','haze1','haze2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
@@ -1718,11 +1718,11 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   /* on opening the app the line is drawn in from left to right, then the last point lands */
   const dur=o.dur||LINE_MS,el=o.t0?performance.now()-o.t0:dur;
   if(el<dur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    extra.style.opacity=0;extra.style.transition='opacity '+(dur<1000?'.22s':'.5s');ambHold(Math.max(0,o.t0-performance.now())+dur+120);
+    extra.style.opacity=0;extra.style.transition='opacity '+(dur<1200?'.3s':'.5s');ambHold(Math.max(0,o.t0-performance.now())+dur+120);
     const cp=SVG('clipPath',{id:id+'c'}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);body.setAttribute('clip-path','url(#'+id+'c)');
     const line=body.lastChild,quick=curveAt(line);let len=0;if(!quick)len=line.getTotalLength();const at=quick||(x=>{let lo2=0,hi2=len;for(let i=0;i<14;i++){const m=(lo2+hi2)/2;if(line.getPointAtLength(m).x<x)lo2=m;else hi2=m}return line.getPointAtLength((lo2+hi2)/2)});
     dotIn([halo,dot],o.t0,dur);
-    (function step(){if(!svg.isConnected||!rc.isConnected)return;const k=Math.min(1,(performance.now()-o.t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    (function step(){if(!svg.isConnected||!rc.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-o.t0)/dur)),e=o.out?1-(1-k)*(1-k):k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
       const x=pts[0][0]+(last[0]-pts[0][0])*e,p=at(x);rc.setAttribute('width',(p.x+.5).toFixed(1));
       for(const c of [halo,dot]){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}
       if(k<1)requestAnimationFrame(step);else{extra.style.opacity=1;body.removeAttribute('clip-path');for(const c of [halo,dot]){c.setAttribute('cx',last[0]);c.setAttribute('cy',last[1])}}})()}}
@@ -3314,7 +3314,7 @@ function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
 function ringDot(svg,x,y){const c=(r,st)=>{const e=SVG('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r,class:'m2'});e.style.cssText=st;svg.append(e)};c(6,'fill:var(--hring);stroke:var(--hline);stroke-width:1.4');c(2,'fill:var(--hline)')}
-function chartIn(svg,W,H,t0,dur){dur=dur||LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ambHold(Math.max(0,t0-performance.now())+dur+120);
+function chartIn(svg,W,H,t0,dur,out){dur=dur||LINE_MS;if(!t0||performance.now()-t0>=dur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;ambHold(Math.max(0,t0-performance.now())+dur+120);
   /* the same order as the net worth line: the line draws with its end point riding the tip, and the names fade in once it has arrived */
   const id='ci'+uid(),lines=SVG('g',{}),rest=SVG('g',{}),dots=SVG('g',{}),names=SVG('g',{}),defs=SVG('defs',{}),cp=SVG('clipPath',{id}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20}),cp2=SVG('clipPath',{id:id+'b'}),rc2=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);cp2.append(rc2);defs.append(cp,cp2);
   const kids=[...svg.children].filter(c=>c.tagName.toLowerCase()!=='defs'),paths=kids.flatMap(c=>c.tagName.toLowerCase()==='g'?[...c.querySelectorAll('path')]:[c]).filter(c=>c.tagName.toLowerCase()==='path');
@@ -3323,12 +3323,12 @@ function chartIn(svg,W,H,t0,dur){dur=dur||LINE_MS;if(!t0||performance.now()-t0>=
   for(const c of kids){const t=c.tagName.toLowerCase();if(t==='circle'&&!c.classList.contains('m2'))dots.append(c);else if(t==='text'||t==='circle')names.append(c);else if(t==='g'){lines.append(c)}else (own.has(c)?lines:rest).append(c)}
   /* a group brought over whole keeps its comparison line inside it; that line is lifted out so it can run on its own clip */
   for(const p of [...lines.querySelectorAll('path')])if(!own.has(p))rest.append(p);
-  lines.setAttribute('clip-path','url(#'+id+')');rest.setAttribute('clip-path','url(#'+id+'b)');names.style.opacity=0;names.style.transition='opacity '+(dur<1000?'.22s':'.5s');svg.append(defs,rest,lines,dots,names);
+  lines.setAttribute('clip-path','url(#'+id+')');rest.setAttribute('clip-path','url(#'+id+'b)');names.style.opacity=0;names.style.transition='opacity '+(dur<1200?'.3s':'.5s');svg.append(defs,rest,lines,dots,names);
   const cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
   const quick=main?curveAt(main):null;let len=0,x0=0,x1=W;try{if(quick){x0=quick.x0;x1=quick.x1;len=Math.max(1,x1-x0)}else if(main){len=main.getTotalLength();x0=main.getPointAtLength(0).x;x1=main.getPointAtLength(len).x}}catch(e){}
   const at=quick||(x=>{let lo=0,hi=len;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(main.getPointAtLength(m).x<x)lo=m;else hi=m}return main.getPointAtLength((lo+hi)/2)});
   if(!len)dots.style.opacity=0;else dotIn([dots],t0,dur);
-  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,tip=len?x0+(x1-x0)*e:W*e;
+  (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=out?1-(1-k)*(1-k):k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,tip=len?x0+(x1-x0)*e:W*e;
     rc2.setAttribute('width',(x0+(W-x0)*e).toFixed(1));
     if(len){const p=at(tip);rc.setAttribute('width',(p.x+.5).toFixed(1));for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}else rc.setAttribute('width',tip.toFixed(1));
     if(k<1)requestAnimationFrame(step);else{lines.removeAttribute('clip-path');rest.removeAttribute('clip-path');names.style.opacity=1;dots.style.opacity=1;if(end)for(const c of cs){c.setAttribute('cx',end[0]);c.setAttribute('cy',end[1])}}})()}
@@ -3359,7 +3359,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
   svg.append(defs,g,SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
   /* the two names sit at the right end, kept apart when the lines run close */
   let vy=ey-10,gy=py+(py>=ey?15:-8);if(Math.abs(vy-gy)<13){if(py>=ey){vy=Math.min(vy,ey-10);gy=Math.max(gy,vy+26)}else{gy=ey-22;vy=ey+17}}
-  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-10).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};ringDot(svg,ex,py);tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0,TRAY_MS);
+  const tx=(y,t,o)=>{const e=SVG('text',{x:(ex-10).toFixed(1),y:Math.min(H-3,Math.max(10,y)).toFixed(1),'text-anchor':'end',opacity:o});e.textContent=t;svg.append(e)};ringDot(svg,ex,py);tx(vy,'Value','1');tx(gy,'Invested','.95');chartIn(svg,W,H,S.sumT0,TRAY_MS,true);
   const bal=balances(),rows=is.rows.slice().sort((x,y)=>(conv(y.v,y.a.ccy,S.disp)||0)-(conv(x.v,x.a.ccy,S.disp)||0)).map(o=>{const a=o.a,n=holdOf(a.id).length,g=o.g;
     return h('button',{class:'row',onclick:()=>{tick();closeSheet();openPort(a.id)}},accMark(a),h('span',{class:'tx'},h('div',{class:'t1',text:a.name}),h('div',{class:'t2',text:fmt(o.cost,a.ccy,{short:true})+(n?' invested · '+n+(n===1?' holding':' holdings'):' invested')})),
       h('span',{style:'text-align:right'},h('div',{class:'amt',text:fmt(o.v,a.ccy)}),h('div',{class:'t2 '+(g>=0?'pos':'neg'),style:'font-weight:600',text:(g>=0?'+':'−')+fmt(Math.abs(g),a.ccy,{short:true})+(Math.abs(o.cost)>1?' · '+(g>=0?'+':'−')+Math.abs(g/o.cost*100).toFixed(1)+'%':'')})))});
@@ -3388,7 +3388,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg.parentNode);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,out:true,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -3429,7 +3429,7 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   if(dn>=1){const d=path(cur.cum,dn),ex=X(dn),ey=Y(cur.cum[dn-1]);svg.append(SVG('path',{d:d+' L'+ex.toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z',fill:'url(#'+id+')'}),SVG('path',{d,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}),
     SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'8',fill:'var(--hline)',opacity:'.18'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.6',fill:'var(--hline)'}));
     const t=SVG('text',{x:Math.min(W-IN,ex+2).toFixed(1),y:Math.max(11,ey-11).toFixed(1),'text-anchor':ex>W*.7?'end':'start'});t.textContent='Today';svg.append(t)}
-  chartIn(svg,W,H,S.trayT0,TRAY_MS);
+  chartIn(svg,W,H,S.trayT0,TRAY_MS,true);
   if(S.trayT0&&performance.now()-S.trayT0<400)requestAnimationFrame(()=>barsIn([...document.querySelectorAll('#sp-body .catbar i,#sp-body .budbar i')],false,true));
   const body=clear($('sp-body')),cats=[...a.cats].sort((x,y)=>y[1]-x[1]),see=(n)=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=ym;S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')};
   /* a budget set on a parent category covers everything under it, so budgets get their own short list first */
@@ -3467,7 +3467,7 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
     let gy=pp[12][1]+4;if(cm===12&&Math.abs(gy-ey)<14)gy=ey+(pp[12][1]>=ey?18:-14);ringDot(svg,pp[12][0],pp[12][1]);lab(pp[12][0]+11,gy,String(yr-1),'.75')}
   if(dv)svg.append(SVG('path',{d:dv+' L'+ex.toFixed(1)+' '+H+' L'+vp[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),SVG('path',{d:dv,fill:'none',stroke:'var(--hline)','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'}));
   svg.append(SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'7.5',fill:'var(--hline)',opacity:'.22'}),SVG('circle',{cx:ex.toFixed(1),cy:ey.toFixed(1),r:'3.4',fill:'var(--hline)'}));
-  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0,TRAY_MS);
+  lab(cm>=10?ex-8:ex+8,ey-10,String(yr),'1',cm>=10?'end':'start');chartIn(svg,W,H,S.trayT0,TRAY_MS,true);
   /* the list underneath */
   const body=clear($('sv-body')),say=(ic,col,parts,fn)=>h(fn?'button':'div',Object.assign({class:'say'+(fn?' tap':'')},fn?{onclick:()=>{tick();fn()}}:{}),mark(ic,col,true),h('p',{},parts)),B=t=>h('b',{text:t});
   const seeMonth=k=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat='';S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')},seeCat=(k,n)=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=k;S.q='';$('l-q').value='';go('ledger')};
@@ -3780,7 +3780,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='287';let updAt=0;
+const APP_V='288';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
