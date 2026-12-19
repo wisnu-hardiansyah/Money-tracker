@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Money">
+<meta name="apple-mobile-web-app-title" content="Halo">
 <meta name="theme-color" content="#0E3B33">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Money Tracker</title>
+<title>Halo</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout idea: one deep pine panel carries the figure that matters; everything below is calm white rows with round marks. Marigold is reserved for the add action. */
@@ -1393,15 +1393,15 @@ async function refreshRates(quiet){
 function bakAge(){let b='';try{b=localStorage.getItem('mt-backup')||''}catch(e){}return b?Math.round((new Date(today()+'T00:00')-new Date(b+'T00:00'))/864e5):null}
 function bakDue(){if(!S.accounts||!S.accounts.length)return false;const d=bakAge();return d==null||d>=7}
 async function exportBackup(){
-  const docs=await localDb.dump(),name='money-tracker-'+today()+'.json';
+  const docs=await localDb.dump(),name='halo-'+today()+'.json';
   const blob=new Blob([JSON.stringify({app:'money-tracker',v:1,at:new Date().toISOString(),docs})],{type:'application/json'});
   /* the day is only written down once the file has really been handed over; a save sheet that was closed again leaves the reminder standing */
   const done=()=>{try{localStorage.setItem('mt-backup',today())}catch(e){}render()};
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});done();return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();done()}
 function importBackup(ev){const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=async()=>{let j;try{j=JSON.parse(String(rd.result))}catch(e){toast('That file is not a Money Tracker backup.');return}
-    if(!j||j.app!=='money-tracker'||!j.docs||typeof j.docs!=='object'){toast('That file is not a Money Tracker backup.');return}
+  rd.onload=async()=>{let j;try{j=JSON.parse(String(rd.result))}catch(e){toast('That file is not a Halo backup.');return}
+    if(!j||j.app!=='money-tracker'||!j.docs||typeof j.docs!=='object'){toast('That file is not a Halo backup.');return}
     if(!await ask('Restore this backup?','Everything on this device is replaced with the backup from '+String(j.at||'').slice(0,10)+'.','Restore'))return;
     try{await localDb.restore(j.docs);await loadAll();heroShown=null;toast('Backup restored');go('home');render()}catch(e){toast(errMsg(e))}};
   rd.readAsText(f)}
@@ -2578,7 +2578,7 @@ bak(body){const nTx=[...S.months.values()].reduce((t,m)=>t+m.rows.length,0);
 };
 async function exportCsv(){const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},lines=[['Date','Account','Currency','Amount','Category','Payee','Description','Memo','Kind','Other account'].join(',')];
   for(const ym of [...S.months.keys()].sort())for(const r of S.months.get(ym).rows.slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)){const a=accById(r.a),o=r.x?accById(r.x):null;lines.push([r.d,a?a.name:r.a,a?a.ccy:'',r.v,r.c||'',r.p||'',r.n||'',r.m||'',r.x?'Transfer':r.j?'Balance adjustment':r.v<0?'Expense':'Income',o?o.name:''].map(q).join(','))}
-  const name='money-tracker-'+today()+'.csv',blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'});
+  const name='halo-'+today()+'.csv',blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'});
   try{const f=new File([blob],name,{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=name;document.body.append(el);el.click();el.remove()}
 /* ---------- categories: a page of their own. A name with ► in it sits inside the name before the ►. The order is the order they are saved in ---------- */
@@ -3802,7 +3802,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='314';let updAt=0;
+const APP_V='315';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
