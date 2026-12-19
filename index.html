@@ -2771,7 +2771,7 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   const note=$('tx-note');note.style.display=edit&&(TX.row.x||TX.row.j)?'':'none';
   const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
-  if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='The app adds this by itself when prices move, so the account matches the value of its holdings.';return}
+  if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated.';return}
   note.textContent=edit&&TX.row.x?'This is one side of a transfer. The other side is a separate entry in the other account.':'This is a balance adjustment carried over from MoneyWiz.'}
 /* ---------- suggestions from earlier transactions, shown just above the keyboard ---------- */
 function sugIndex(){if(cache.sug)return cache.sug;const D=new Map(),P=new Map(),C=new Map();
@@ -3795,7 +3795,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='295';let updAt=0;
+const APP_V='296';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
