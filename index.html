@@ -555,6 +555,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 470px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
 /* each band is densest near its upper edge and thins out slowly downward, so it melts into the sky under it; its two ends fade out sideways */
 .sky i{position:absolute;left:-40%;width:180%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,rgba(255,255,255,.22) 10%,rgba(255,255,255,.6) 22%,rgba(255,255,255,.84) 34%,rgba(255,255,255,.56) 52%,rgba(255,255,255,.26) 72%,rgba(255,255,255,.08) 88%,rgba(255,255,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);will-change:transform,opacity}
+.sky b{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.sky b u{position:absolute;left:0;top:-.6px;height:1.2px;border-radius:1px;transform-origin:0 50%;transform:scaleX(0);opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.55) 35%,#fff 100%);will-change:transform,opacity}.sky b s{position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 3px 1px rgba(255,255,255,.85);opacity:0;will-change:transform,opacity}
 .sky i:nth-child(1){top:calc(env(safe-area-inset-top) + 74px);height:120px;animation:haze1 23s ease-in-out infinite alternate}
 .sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 142px);height:150px;animation:haze2 31s ease-in-out infinite alternate}
 .sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 214px);height:210px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
@@ -1960,6 +1961,14 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
   /* by day the same place holds a morning sky: a faint blue that deepens toward the top, with three long bands of haze that drift slowly across it and thicken and thin, so the blue shows through and is covered again. Only transform and opacity move */
   for(const sky of skies)sky.after(h('div',{class:'sky','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{})));
   for(const sky of skies)sky.append(h('b',{}));const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* by day, the twin of the falling star: now and then a tiny glint crosses high in the blue, very slowly, drawing a thin white line behind it; once it has passed, the line widens a little and melts away over about twenty seconds. Three small pieces moved by transform and opacity only, one crossing at a time, rare and at random, and never while the page is hidden, scrolled past the sky, under a tray, resting, or with background motion off */
+  for(const sky of skies){const d=sky.nextElementSibling;if(d&&d.classList.contains('sky'))d.append(h('b',{},h('u',{}),h('s',{})))}
+  let trailBusy=false;const trail=first=>{setTimeout(trail,first===true?7000+rnd()*8000:28000+rnd()*50000);const now=document.querySelector('.view.on>.sky'),b=now&&now.querySelector('b');if(trailBusy||calm||document.hidden||!b||!b.animate||getComputedStyle(now).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest')||(typeof AMB_OFF!=='undefined'&&AMB_OFF))return;
+    const u=b.querySelector('u'),g=b.querySelector('s'),w=now.clientWidth||375,L=120+rnd()*80,rtl=rnd()<.5,ang=(6+rnd()*12)*(rtl?1:-1)*(rnd()<.8?1:-1),x=rtl?w*(.55+rnd()*.35):w*(.1+rnd()*.35),y=now.querySelector('i').offsetTop-58+rnd()*34,T=16000+rnd()*7000,F=20000;
+    b.style.transform='translate3d('+x.toFixed(0)+'px,'+Math.max(14,y).toFixed(0)+'px,0) rotate('+(rtl?180+ang:ang).toFixed(1)+'deg)';u.style.width=L.toFixed(0)+'px';trailBusy=true;
+    u.animate([{transform:'scaleX(0) scaleY(1)',opacity:.85,offset:0},{transform:'scaleX(1) scaleY(1)',opacity:.8,offset:T/(T+F)},{transform:'scaleX(1) scaleY(2.1)',opacity:.34,offset:(T+F*.45)/(T+F)},{transform:'scaleX(1) scaleY(3.4)',opacity:0,offset:1}],{duration:T+F,easing:'linear',fill:'both'}).onfinish=()=>{trailBusy=false};
+    const over=1.16;g.animate([{transform:'translate3d(0,0,0)',opacity:0,offset:0},{transform:'translate3d('+(L*.06).toFixed(1)+'px,0,0)',opacity:1,offset:.06/over},{transform:'translate3d('+(L*.98).toFixed(1)+'px,0,0)',opacity:1,offset:.98/over},{transform:'translate3d('+(L*over).toFixed(1)+'px,0,0)',opacity:0,offset:1}],{duration:T*over,easing:'linear',fill:'both'})};
+  setTimeout(()=>trail(true),1500);
   const fall=()=>{setTimeout(fall,7000+rnd()*13000);const now=document.querySelector('.view.on>.stars'),sh=now&&now.querySelector('b');if(calm||document.hidden||!sh||!sh.animate||getComputedStyle(now).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
     const x=W*(.3+rnd()*.65),y=6+rnd()*70,len=90+rnd()*90,ang=148+rnd()*22,r=ang*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;sh.style.left=x.toFixed(0)+'px';sh.style.top=y.toFixed(0)+'px';
     sh.animate([{transform:'translate3d(0,0,0) rotate('+ang+'deg) scaleX(.3)',opacity:0},{opacity:.85,offset:.25},{transform:'translate3d('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px,0) rotate('+ang+'deg) scaleX(1)',opacity:0}],{duration:700+rnd()*500,easing:'cubic-bezier(.3,.1,.6,1)'})};
@@ -3463,7 +3472,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='244';let updAt=0;
+const APP_V='245';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
