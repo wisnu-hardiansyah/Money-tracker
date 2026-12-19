@@ -359,7 +359,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* the account tray */
 .actop{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.acib{position:relative;flex:none;border-radius:50%;transition:transform .12s}.acib:active{transform:scale(.94)}.acib #acc-prev{display:block}
 .acpen{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--shbg,var(--bg));color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.acnm{flex:1;min-width:0}.act{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 2px}.acnm input{width:100%;border:0;background:none;padding:0;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--ink);outline:0}.acnm input,#icn-q{-webkit-appearance:none;appearance:none}.acnm input::-webkit-search-cancel-button,#icn-q::-webkit-search-cancel-button,.acnm input::-webkit-search-decoration,#icn-q::-webkit-search-decoration{display:none;-webkit-appearance:none}.acnm input::placeholder{color:var(--mute);opacity:.6}
+.acnm{flex:1;min-width:0}.act{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 2px}.acnm input{width:100%;border:0;background:none;padding:0;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--ink);outline:0}.acnm input,#icn-q{-webkit-appearance:none;appearance:none}.acnm input::-webkit-search-cancel-button,#icn-q::-webkit-search-cancel-button,.acnm input::-webkit-search-decoration,#icn-q::-webkit-search-decoration{display:none;-webkit-appearance:none}/* the grey word in the empty field is drawn by the page, not given to the phone as the field's own hint, so the phone has nothing that marks this as a name or a card to fill in */.acnm{position:relative}.acph{position:absolute;left:0;bottom:0;pointer-events:none;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--mute);opacity:.6;line-height:1.25}.acph::before{content:'Name'}.acnm input:not(:placeholder-shown)+.acph{display:none}.acnm input::placeholder{color:var(--mute);opacity:.6}
 .acicw{margin:0 0 12px}.acicw[hidden]{display:none}.acicw .types button,.acicw .types label{flex:1;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);margin:0;cursor:pointer}.acicw .types i{font-size:16px;opacity:.75}.acicw .field{margin-top:8px}
 .actype{margin:0 0 12px}.actype button{font-size:14px}
 .sheet .acrows{padding:0;margin:0 0 12px;overflow:hidden}.sheet .acrows label.row{display:flex;margin:0;font-size:15px;font-weight:500;color:var(--ink);min-height:54px;padding:10px 14px;cursor:pointer}.acrows .t1{flex:none}
@@ -840,6 +840,7 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 .sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.9,.25,1),visibility 0s}
 /* One rule for every tray. It opens at its own height and keeps it: nothing that changes inside it, and no keyboard, makes it taller or shorter. Pulling the handle up takes it to the full screen; pulling down from there brings it back, and pulling down again closes it. The longer trays share one middle height. */
 .sheet.mid{height:79%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}.sheet.mid>*{flex:none}.sheet.mid>.acts{margin-top:auto;padding-top:14px}/* the buttons stay in reach at the foot of the tray while the rest slides under them */.sheet.mid>.acts{position:sticky;z-index:3;bottom:calc(-18px - env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));padding-bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--shbg,var(--bg)) 14px)}
+/* while a field is being typed in, the buttons at the foot stop riding above the keyboard: they go back to their place under the last field, out of the way, and are reached by sliding down once the typing is done */.sheet.mid.kb>.acts{position:static;background:none;margin-bottom:0;padding-bottom:0}
 /* every tray stands about a tenth taller than it did. The fixed ones are simply taller; the ones sized by what they hold get the extra as air: taller rows and wider gaps, with nothing added */
 #sh-tx .txhero{margin-bottom:17px}#sh-tx label.frow{min-height:60px}#sh-tx .acts{margin-top:24px}
 #sh-acc .actop{margin-bottom:18px}#sh-acc .actype{margin-bottom:16px}.sheet#sh-acc .acrows{margin-bottom:16px}.sheet#sh-acc .acrows label.row{min-height:58px}
@@ -932,7 +933,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div>
   <!-- one tray for a new account and for an existing one. Icon and name lead; the icon is the way in to its website logo, a built-in icon and colour, or a photo -->
   <div class="actop"><button type="button" class="acib" id="acc-ib" aria-label="Change the icon" aria-expanded="false"><span id="acc-prev"></span><i class="ph ph-pencil-simple acpen" aria-hidden="true"></i></button>
-    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-name" type="search" name="mt-label" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore placeholder="Call it, for example Wise" aria-label="What to call it"></div></div>
+    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-ttx" type="search" name="mt-q1" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" " aria-label="Title"><span class="acph" aria-hidden="true"></span></div></div>
   <div hidden><button type="button" id="acc-find"></button><button type="button" id="acc-icon"></button><input id="acc-site" autocomplete="off"><input type="file" id="acc-pic" accept="image/*"></div>
   <div class="types actype" id="acc-type" role="group" aria-label="Type"><button type="button" data-t="day">Everyday</button><button type="button" data-t="inv">Investment</button></div>
   <input type="checkbox" id="acc-inv" hidden>
@@ -2178,7 +2179,7 @@ function render(){applyTheme();const v=(location.hash||'#home').slice(1);const n
 
 /* ---------- sheets ---------- */
 let openSheets=[];
-function openSheet(id){const s=$(id);clearTimeout(s._ft);s.classList.remove('full');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
+function openSheet(id){const s=$(id);clearTimeout(s._ft);s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
 function closeSheet(){$('sug').classList.remove('on');const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',()=>{if(openSheets[openSheets.length-1]!=='sh-ok')closeSheet()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',closeSheet);
@@ -2318,13 +2319,13 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
       /* any other field: the tray stays exactly where it is. The keyboard comes up over its lower part, and the tray's own contents are slid up inside it until the field, and the suggestions under it, are clear of the keys */
       else{sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
-    else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';if(sh.dataset.kbl){sh.style.height='';delete sh.dataset.kbl}}}
+    else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';sh.classList.remove('kb');if(sh.dataset.kbl){sh.style.height='';delete sh.dataset.kbl}}}
   if(kb>60)kbStill()}
 let kbPend=0;
 /* how tall the phone's keyboard is taken to be: the height measured the last time it could be measured, or the usual one for this phone, with its row of suggested words */
 function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
 /* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
-function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;/* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
+function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;/* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}sh.classList.add('kb');const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
   if(to!=null&&Math.abs(to-(kbRoom.to==null?-1:kbRoom.to))>2){kbRoom.to=to;try{sh.scrollTo({top:to,behavior:'smooth'})}catch(e){sh.scrollTop=to}setTimeout(()=>{kbRoom.to=null},500)}}
 /* the phone likes to push the whole page up when a keyboard opens; the page is put straight back, so nothing behind the tray, and not the tray itself, moves */
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
@@ -2536,7 +2537,7 @@ $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
 let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
 function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';AC.img=a&&okPic(a.img)?a.img:'';
-  $('acc-title').textContent=a?'Edit account':'New account';$('acc-name').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;$('acc-pin').checked=!!(a&&a.pin);
+  $('acc-title').textContent=a?'Edit account':'New account';$('acc-ttx').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;$('acc-pin').checked=!!(a&&a.pin);
   $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';$('acc-grp').value=a?a.grp||'':'';
   const gl=clear($('grp-list'));for(const g of [...new Set(groupNames().concat(['Cash','Bank accounts','E-wallets','Savings','Investments']))])gl.append(h('option',{value:g}));
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
@@ -2561,7 +2562,7 @@ function icnFind(){const run=++icnRun,box=clear($('icn-res')),note=$('icn-note')
   for(const site of sites)findFav(site).then(f=>f,()=>null).then(f=>{if(run!==icnRun)return;left--;const key=f&&(f.data||f.url);
     if(f&&key&&!seen.has(key)){seen.add(key);got++;const m=h('span',{class:'mk'});paintLogo(m,f.data||f.url,f.bg,f.full);box.append(h('button',{type:'button',class:site===IC.site?'on':'','aria-label':'Logo from '+site,onclick:e=>{IC.site=site;IC.img='';tick();icnPrev();for(const b of box.children)b.classList.toggle('on',b===e.currentTarget)}},m,h('small',{text:site})))}
     if(!left)note.textContent=got?'':'No logo was found for that name. Try the name on its own, or use Icon or Photo.';else if(got)note.textContent=''})}
-function openIcn(){IC={icon:AC.icon,col:AC.col,img:AC.img,site:AC.img?'':cleanSite($('acc-site').value),m:'logo'};$('icn-q').value=IC.site||$('acc-name').value.trim();icnPrev();icnMode(IC.img?'photo':IC.site||!AC.acc?'logo':'icon');icnFind();openSheet('sh-icn')}
+function openIcn(){IC={icon:AC.icon,col:AC.col,img:AC.img,site:AC.img?'':cleanSite($('acc-site').value),m:'logo'};$('icn-q').value=IC.site||$('acc-ttx').value.trim();icnPrev();icnMode(IC.img?'photo':IC.site||!AC.acc?'logo':'icon');icnFind();openSheet('sh-icn')}
 $('icn-q').addEventListener('input',()=>{clearTimeout(icnT);icnT=setTimeout(icnFind,380)});
 $('icn-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tick();if(b.dataset.m==='photo'){$('acc-pic').value='';$('acc-pic').click();if(IC.img)icnMode('photo');return}icnMode(b.dataset.m)});
 $('icn-done').addEventListener('click',()=>{tick();AC.icon=IC.icon;AC.col=IC.col;AC.img=IC.img;$('acc-site').value=IC.img?'':IC.site;closeSheet();accPrev()});
@@ -2571,16 +2572,16 @@ function istPaint(){for(const b of $('acc-ist').children){b.classList.toggle('on
 $('acc-ist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===AC.ist)return;AC.ist=b.dataset.s;tick();istPaint()});
 $('acc-inv').addEventListener('change',()=>{$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';if($('acc-inv').checked&&!$('acc-lot').value)$('acc-lot').value=$('acc-ccy').value.trim().toUpperCase()==='IDR'?'100':'1'});
 let siteT;$('acc-site').addEventListener('input',()=>{clearTimeout(siteT);siteT=setTimeout(()=>{AC.img='';accPrev()},450)});
-$('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').value),g=cur||guessSite($('acc-name').value);
+$('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').value),g=cur||guessSite($('acc-ttx').value);
   if(!g){toast('Type the website first, for example wise.com');try{$('acc-site').focus()}catch(e){}return}
   $('acc-site').value=g;AC.img='';tick();accPrev()});
 $('acc-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=144;const k=Math.min(im.width,im.height),x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,144,144);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,144,144);const pic=c.toDataURL('image/jpeg',.86);tick();if(openSheets.includes('sh-icn')){IC.img=pic;IC.site='';icnPrev();icnMode('photo')}else{AC.img=pic;$('acc-site').value='';accPrev()}}catch(e){toast('That picture could not be used.')}};
     im.onerror=()=>toast('That file is not a picture.');im.src=String(rd.result)};rd.readAsDataURL(f)});
-$('acc-icon').addEventListener('click',()=>openPick($('acc-name').value||'Account',{i:AC.icon,c:AC.col},(i,c)=>{AC.icon=i;AC.col=c;AC.img='';$('acc-site').value='';accPrev()}));
+$('acc-icon').addEventListener('click',()=>openPick($('acc-ttx').value||'Account',{i:AC.icon,c:AC.col},(i,c)=>{AC.icon=i;AC.col=c;AC.img='';$('acc-site').value='';accPrev()}));
 $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
-  const name=$('acc-name').value.trim(),ccy=$('acc-ccy').value.trim().toUpperCase();
+  const name=$('acc-ttx').value.trim(),ccy=$('acc-ccy').value.trim().toUpperCase();
   if(!name){toast('Give the account a name');return}if(!/^[A-Z]{3}$/.test(ccy)){toast('Currency is a three-letter code such as IDR');return}
   let open=parseAmt($('acc-open').value);if(isNaN(open))open=0;
   const a=AC.acc,id=a?a.id:'a'+uid();
@@ -3258,7 +3259,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='228';let updAt=0;
+const APP_V='229';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
