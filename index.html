@@ -1025,7 +1025,7 @@ table.rec th{color:var(--mute);font-weight:600}
     </div></div>
   <div class="card acrows">
     <label class="row" for="acc-nw"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-chart-line-up"></i></span><span class="t1">Count in net worth</span><input type="checkbox" class="acsw" id="acc-nw"></label>
-    <label class="row" for="acc-pin"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-cards"></i></span><span class="t1">Card in the home header</span><input type="checkbox" class="acsw" id="acc-pin"></label>
+    <label class="row" for="acc-pin"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-cards"></i></span><span class="t1">Show card in home header</span><input type="checkbox" class="acsw" id="acc-pin"></label>
   </div>
   <div class="acedit" id="acc-edit"><button type="button" class="btn ghost" id="acc-arch"><i class="ph ph-archive-box"></i><span>Archive</span></button><button type="button" class="btn ghost acdel" id="acc-del"><i class="ph ph-trash"></i><span>Delete</span></button></div>
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
@@ -3028,7 +3028,7 @@ $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
 let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
 function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.col||'indigo':'indigo';AC.img=a&&okPic(a.img)?a.img:'';
-  $('acc-title').textContent=a?'Edit account':'New account';$('acc-ttx').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;$('acc-pin').checked=!!(a&&a.pin);
+  $('acc-title').textContent=a?(a.name||'Account'):'New account';$('acc-ttx').value=a?a.name:'';$('acc-ccy').value=a?a.ccy:'IDR';$('acc-open').value=a?String(a.open||0):'';$('acc-nw').checked=!a||a.nw!==false;$('acc-pin').checked=!!(a&&a.pin);
   $('acc-site').value=a?a.site||'':'';$('acc-pic').value='';$('acc-grp').value=a?a.grp||'':'';
   const gl=clear($('grp-list'));for(const g of [...new Set(groupNames().concat(['Cash','Bank accounts','E-wallets','Savings','Investments']))])gl.append(h('option',{value:g}));
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
@@ -3794,7 +3794,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='292';let updAt=0;
+const APP_V='293';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
