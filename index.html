@@ -3314,9 +3314,10 @@ function barsIn(els,up,fast){if(matchMedia('(prefers-reduced-motion:reduce)').ma
 /* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
 const hT0=new Map();
 /* the line the home header draws, for any scope: net worth, all investments, or one account. The same drawing serves an investment account's own page */
-function heroLine(svg,sc,now,t0,sp){const home=S.span;if(sp!=null)S.span=sp;try{heroLine0(svg,sc,now,t0)}finally{S.span=home}}
+/* `quick` is for a page or tray that is itself arriving: the line sets off at once, fast at first, and is about half drawn when the page has landed */
+let hlQuick=false;function heroLine(svg,sc,now,t0,sp,quick){const home=S.span;if(sp!=null)S.span=sp;hlQuick=!!quick;try{heroLine0(svg,sc,now,t0)}finally{S.span=home;hlQuick=false}}
 function heroLine0(svg,sc,now,t0){const dn=dailyNw(sc);if(S.span==='c')now=dn[dn.length-1].v;const base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,stp=Math.max(3,Math.ceil(dn.length/260)),pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%stp===0;
-  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,dur:hlQuick?TRAY_MS:0,out:hlQuick,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
@@ -3791,7 +3792,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='290';let updAt=0;
+const APP_V='291';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -3936,7 +3937,7 @@ function portCards(a,list,svg){PCS=null;const line=h('div',{class:'hsp'},h('div'
   panes[PCARD].classList.add('cur');PCS={pg,panes,mark:()=>{[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===PCARD));seen(PCARD)}};
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(pg.isConnected)seen(PCARD)}));
   return [pg,dots]}
-function openPort(id){PT=id;S.portT0=performance.now()+340;while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else go('port')}
+function openPort(id){PT=id;S.portT0=performance.now();while(openSheets.length)closeSheet();if(location.hash==='#port'){$('scroll').scrollTop=0;render()}else go('port')}
 function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   const gpc=x=>x.c>0?(hVal(x)-x.u*x.c)/(x.u*x.c):0,keyf={value:hVal,gain:gpc,name:x=>x.s,lots:x=>x.u}[PS.k]||hVal;
   const st=invStat(a.id),list=holdOf(a.id).slice().sort((x,y)=>{const p=keyf(x),q=keyf(y),c=typeof p==='string'?p.localeCompare(q):p-q;return (PS.d*c)||x.s.localeCompare(y.s)}),lot=lotOf(a),unit=lot>1?'lot':'unit',yr=today().slice(0,4);
@@ -3959,7 +3960,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
       !list.length&&!hs?h('div',{class:'lbl',text:(d=>d?'Last updated '+new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===yr?undefined:'numeric'}):'Not updated yet')(fundStat(a.id).last)}):null,
       h('div',{class:'hchips la-flow'},h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),gpill,calb),
       ...portCards(a,list,svg)].filter(Boolean));
-    requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0,PSP);/* when the four pills do not fit on one line, the calendar keeps its icon and drops its letters */const fl=calb.parentNode;if(fl){fl.classList.remove('tight');if(fl.scrollWidth>fl.clientWidth+1)fl.classList.add('tight')}})}
+    requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0,PSP,true);/* when the four pills do not fit on one line, the calendar keeps its icon and drops its letters */const fl=calb.parentNode;if(fl){fl.classList.remove('tight');if(fl.scrollWidth>fl.clientWidth+1)fl.classList.add('tight')}})}
   add(list.length&&st.noPx===st.n?h('p',{class:'hintl',style:'margin:10px 0 0',text:'No prices yet. Each stock is shown at what you paid until a price arrives.'}):null,
     null);
   /* with nothing listed, the two ways to bring in what is already owned are offered here, since they are needed once and then never again */
