@@ -645,6 +645,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;height:12px;margin:0 0 -2px;visibility:hidden}#hero-dots.wake{visibility:visible;animation:dotsfade 2.4s linear forwards}@keyframes dotsfade{0%{opacity:0}6%{opacity:1}78%{opacity:1}100%{opacity:0}}
 #hero-dots i{width:5px;height:5px;border-radius:3px;background:var(--ink);opacity:.2;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .25s}#hero-dots i.on{width:14px;opacity:.6}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
+@property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
 #lf-pop{position:fixed;z-index:8;left:12px;right:12px;max-width:536px;margin:0 auto;padding:6px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.28),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.9) translateY(-6px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s linear .18s}
@@ -1464,6 +1465,8 @@ const THEME_NAMES={green:'Green',graphite:'Graphite',ink:'Ink blue',plum:'Plum',
 const ADAPT={up:['#0E3B33','#15564A'],flat:['#3E3419','#6B5927'],down:['#44231F','#6D3933']};
 function adaptKey(){if(!S.accounts.length)return 'up';const o=summary(30),nw=netWorth(),st=nw-o.nw,p=Math.abs(st)>1?o.nw/Math.abs(st):0;return p>.005?'up':p<-.005?'down':'flat'}
 function applyTheme(){if(!THEMES.hasOwnProperty(S.theme))S.theme='living';if(S.mode==null){try{S.mode=localStorage.getItem('mt-mode')||''}catch(e){S.mode=''}if(!MODES.hasOwnProperty(S.mode))S.mode=''}
+  /* nothing is written to the page unless the look really changed: every write here makes the phone restyle the whole app */
+  {const key=S.theme+'|'+S.mode+'|'+matchMedia('(prefers-color-scheme:dark)').matches;if(applyTheme.k===key)return;applyTheme.k=key}
   let c=THEMES[S.theme];document.documentElement.toggleAttribute('data-live',true);if(S.mode)document.documentElement.setAttribute('data-theme',S.mode);else document.documentElement.removeAttribute('data-theme');
   const r=document.documentElement.style;if(!c){r.removeProperty('--hero');r.removeProperty('--hero2')}else{r.setProperty('--hero',c[0]);r.setProperty('--hero2',c[1])}
   const dk=S.mode?S.mode==='dark':matchMedia('(prefers-color-scheme:dark)').matches,m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dk?'#0D1124':'#ECEFE9')}
@@ -1539,7 +1542,8 @@ function setGlow(a,el){const g=$(el||'l-glow');if(!a){g.classList.remove('on');g
   /* reading a logo's colour for the first time is real work, so while an icon is in flight it waits until the icon has landed */
   const wait=Math.max(0,flyUntil-performance.now());(wait?new Promise(r=>setTimeout(r,wait)):Promise.resolve()).then(()=>accGlow(a)).then(show)}
 /* on an account's page the haze at the top of the screen stays away while the page is at the top, so the account's colour runs right up to the edge; it comes back as the header scrolls away */
-function accHaze(){const on=document.body.classList.contains('accpg'),k=on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1;document.documentElement.style.setProperty('--acch',k.toFixed(3))}
+/* the figure is handed only to the three things that use it, and is declared as one that children do not inherit, so changing it while an account page scrolls restyles those three and nothing else */
+function accHaze(){const on=document.body.classList.contains('accpg'),k=(on?Math.max(0,Math.min(1,($('scroll').scrollTop-30)/150)):1).toFixed(3);if(accHaze.k===k)return;accHaze.k=k;for(const id of ['scroll','sb','topfade']){const e=$(id);if(e)e.style.setProperty('--acch',k)}}
 $('scroll').addEventListener('scroll',()=>{if(document.body.classList.contains('accpg'))accHaze()},{passive:true});
 /* the Activity tab always opens the whole list. An account's page is reached from the account itself, so the tab never lands on whichever account was looked at last */
 document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if(!S.facc)return;S.facc='';if(location.hash==='#ledger'){$('scroll').scrollTop=0;render()}});
@@ -2550,7 +2554,7 @@ function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transf
 function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}if(!keepPill)pillTo(dockX(name))}
 function render(){applyTheme();if(BACKS.length)setTimeout(backSettle,0);const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',(name==='ledger'&&!!(S.facc&&accById(S.facc)))||name==='port');accHaze();
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
-    if(on&&!was&&!s.style.transform){s.classList.remove('rise');void s.offsetWidth;s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
+    if(on&&!was&&!s.style.transform){if(s.classList.contains('rise')){s.classList.remove('rise');void s.offsetWidth}s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
   markDock(name);if(name==='home'&&lastDots!==name)dotsWake();lastDots=name;
   ({home:renderHome,ledger:renderLedger,insights:renderInsights,more:renderMore,port:drawPort})[name]();
   const dl=clear($('cat-list'));for(const c of allCats())dl.append(h('option',{value:c}));
@@ -3397,11 +3401,12 @@ function drawSave(){const ym=today().slice(0,7),yr=+ym.slice(0,4),cm=+ym.slice(5
   body.append(h('div',{class:'sumh',text:'This year'}),h('div',{class:'card'},items))}
 /* the charts in the summary trays stand on the same field of fine dots as the chart of the home header */
 function gridWrap(svg){return h('div',{class:'sgrid'},h('div',{class:'hgrid','aria-hidden':'true'}),svg)}
-function openSave(){S.trayT0=performance.now()+200;drawSave();openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
+/* the tray starts to rise at once and its contents are drawn in the very next frame, once, so the tap is answered before the work is done */
+function openSave(){S.trayT0=performance.now()+200;openSheet('sh-save');requestAnimationFrame(()=>{if(openSheets.includes('sh-save'))drawSave()})}
 $('sv-more').addEventListener('click',()=>{tick();closeSheet();linkFrom(openSave);INS.pg='cash';go('insights');$('scroll').scrollTop=0});
-function openSpend(){S.trayT0=performance.now()+200;drawSpend();openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
+function openSpend(){S.trayT0=performance.now()+200;openSheet('sh-spend');requestAnimationFrame(()=>{if(openSheets.includes('sh-spend'))drawSpend()})}
 $('sp-more').addEventListener('click',()=>{tick();closeSheet();linkFrom(openSpend);INS.pg='spend';go('insights');$('scroll').scrollTop=0});
-function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;drawSummary();openSheet('sh-sum')}
+function openSummary(scope){S.sumScope=scope==='inv'?'inv':'nw';S.sumT0=performance.now()+180;openSheet('sh-sum');requestAnimationFrame(()=>{if(openSheets.includes('sh-sum'))drawSummary()})}
 document.querySelector('.hero').addEventListener('click',e=>{if(Date.now()-heroSw<400)return;/* while it wiggles, a tap anywhere on the header is the same as Done */if(S.hEdit){tick();heroEdit(false);return}
   if(e.target.closest('button')||!S.accounts.length)return;tick();const c=S.hcard||'nw';
   if(c==='spend'){openSpend();return}if(c==='save'){openSave();return}if(c==='hold'){openSummary('inv');return}
@@ -3687,7 +3692,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='275';let updAt=0;
+const APP_V='276';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
