@@ -3736,12 +3736,14 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
     if(g.back){if(ev.cancelable)ev.preventDefault();g.dx=Math.max(0,dx);g.cv.style.transform='translate3d('+(g.dx*.45).toFixed(1)+'px,0,0)';g.cv.style.opacity=String(Math.max(.55,1-g.dx/420));return}
     if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6)return;
       const c0=cur();if(dx>0&&backHere()){g.back='link';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
+      /* swiping back out of an account is the back arrow done by hand: the page follows the finger a little, and letting go plays the same ease the arrow does */
+      if(dx>0&&((c0==='ledger'&&S.facc)||c0==='port')){g.back='acc';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
       if(dx>0&&((c0==='more'&&typeof SET!=='undefined'&&SET.pg)||(c0==='insights'&&typeof INS!=='undefined'&&INS.pg))){g.back=c0;g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
       if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
     if(ev.cancelable)ev.preventDefault();if(dx*g.dir>0)dx=0;g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.dx=dx;place(dx)}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;
     if(s0.back){const cv=s0.cv,go=s0.dx>64;cv.style.transition='transform .26s cubic-bezier(.22,.8,.26,1),opacity .26s';cv.style.transform='';cv.style.opacity='';setTimeout(()=>{cv.style.transition=''},300);
-      if(go){dragJust=Date.now();if(s0.back==='link'){goBackLink();return}tick();if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
+      if(go){dragJust=Date.now();if(s0.back==='link'){goBackLink();return}tick();if(s0.back==='acc'){cv.style.transition='';accBack();return}if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
     busy=true;
     const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.3||(Math.abs(s0.dx)>22&&v>.35&&performance.now()-s0.lt<120);
     const ms=Math.round(260+140*(1-Math.min(1,Math.abs(s0.dx)/s0.W))),tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1)';
@@ -3777,7 +3779,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='285';let updAt=0;
+const APP_V='286';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
