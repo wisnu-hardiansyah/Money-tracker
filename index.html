@@ -338,7 +338,8 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 @media (prefers-color-scheme:dark){html:root[data-live]:not([data-theme="light"]) #hero-alt .sbars button .col i.inc.kp{--kg:rgba(95,232,162,.42)}}html:root[data-live][data-theme="dark"] #hero-alt .sbars button .col i.inc.kp{--kg:rgba(95,232,162,.42)}html:root[data-live] #hero-alt .sbars button:not(.on) .col i.inc.kp{opacity:.8!important}
 /* Insights: the grid and its pages */
 .igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 16px 0}
-.icard{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px;padding:14px 14px 13px;border-radius:22px;background:var(--card);min-height:132px;min-width:0;transition:transform .14s;box-shadow:var(--hedge,none)}.icard:active{transform:scale(.97)}
+.icard{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px;padding:14px 14px 13px;border-radius:22px;background:var(--card);min-height:132px;min-width:0;transition:transform .14s;box-shadow:var(--hedge,none)}.icard:active{transform:scale(.97)}.igrid{position:relative}.icard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.igrid.arranging .icard{touch-action:none;animation:cardwig .19s ease-in-out infinite alternate}.igrid.arranging .icard:nth-child(2n){animation-duration:.21s;animation-direction:alternate-reverse}.igrid.arranging .icard:active{transform:none}.igrid .icard.lift{animation:none;z-index:5;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.34);will-change:transform}.iarrw{position:relative;height:0;z-index:3}.iarrd{position:absolute;right:16px;bottom:10px;padding:7px 18px;border-radius:99px;background:var(--card);color:var(--ink);font:600 14px var(--fb,inherit);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}.iarrd.on{opacity:1;pointer-events:auto;transform:none}
+@keyframes cardwig{from{rotate:-.8deg}to{rotate:.8deg}}@media (prefers-reduced-motion:reduce){.igrid.arranging .icard{animation:none}}
 .ict{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ict>i{font-size:15px;color:var(--mute)}.itag{font:600 10.5px var(--fb);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:3px 8px;border-radius:9px;background:rgba(var(--hov),.1)}
 .icn{font:600 13px var(--fb);color:var(--mute)}.icf{font:700 21px/1.25 var(--fd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.icf.dim{opacity:.35}.ics{font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ics.pos{color:var(--pos)}.ics.neg{color:var(--neg)}.icard.soon{opacity:.72}
 .ipg{padding:0 16px}.itop{display:flex;align-items:center;gap:12px;padding:calc(30px + env(safe-area-inset-top)) 0 6px}.itop h2{flex:1;min-width:0;margin:0;font:700 24px/1.1 var(--fd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.irng{flex:none}
@@ -347,6 +348,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .itiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.itiles.two{grid-template-columns:1fr 1fr}.itl{background:var(--card);border-radius:18px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:1px}.itl span{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itl b{font:700 16px/1.3 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itl small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isech{display:flex;justify-content:space-between;align-items:center}.ileg{display:flex;align-items:center;gap:6px;font:600 11.5px var(--fb);letter-spacing:0;text-transform:none}.ileg i{width:10px;height:10px;border-radius:3px;margin-left:8px}.ileg i.a,.icols i.inc{background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--ink) 72%,transparent)}.ileg i.b,.icols i.out{background:color-mix(in srgb,var(--ink) 84%,transparent)}
 .icols.tight{gap:2px}.icols.tight i{max-width:22px}.icols.tight.wide .icol{flex:0 0 22px}.icols.efade{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}.icols .iup i.cut{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 46%);mask-image:linear-gradient(to bottom,transparent 0,#000 46%)}.icols .idn i.cut{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 46%);mask-image:linear-gradient(to top,transparent 0,#000 46%)}
+.icols .iup,.icols .idn{position:relative}.icv{position:absolute;left:50%;transform:translateX(-50%);font:600 9.5px/1 var(--fb,inherit);font-style:normal;color:var(--ink);white-space:nowrap;letter-spacing:-.02em;pointer-events:none}.iup .icv{top:3px}.idn .icv{bottom:3px}
 .icols.pre .iup,.icols.pre .idn{visibility:hidden}.icc{padding:16px 12px 10px}
 .ipg .card.icc{position:relative;background:none!important;box-shadow:none!important;border:0!important;border-radius:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:14px 2px 2px;margin-left:-2px;margin-right:-2px;overflow:visible}.ipg .card.icc::before{content:"";position:absolute;inset:0 -14px 22px;pointer-events:none;background-image:radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px),radial-gradient(circle,rgba(var(--hov),.48) .45px,transparent .8px);background-size:26px 5px,5px 26px;background-position:13px 0,0 13px;-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse at 50% 55%,#000 0,transparent 78%);opacity:.8}.ipg .card.icc::after{display:none!important}.ipg .card.icc>*{position:relative}.icols{display:flex;align-items:stretch;gap:6px;height:150px}.icols.wide{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.icols.wide::-webkit-scrollbar{display:none}.icols.wide .icol{flex:0 0 24px}
 .icol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}.icol small{flex:none;text-align:center;font:600 10.5px var(--fb);color:var(--mute);margin-top:6px;white-space:nowrap}.icol.on small{color:var(--ink)}
@@ -495,7 +497,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 #greet-row{display:flex;align-items:flex-end;justify-content:space-between}#greet-row #greet{flex:0 1 auto;min-width:0;max-width:calc(100% - 72px)}
 /* the round button across from the name: one place for what changes the whole app */
 #me-btn{flex:none;width:32px;height:32px;margin:0 16px 11px 0;border-radius:50%;display:grid;place-items:center;font:700 13.5px var(--fd);color:var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 2px 8px rgba(10,30,25,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s}
-#me-btn:active{transform:scale(.92)}#me-btn i{font-size:16px}#me-btn::after{content:'';position:absolute;inset:-8px}#me-btn{position:relative}
+#me-btn:active{transform:scale(.92)}#me-btn i{font-size:16px}#me-btn::after{content:'';position:absolute;inset:-8px}#me-btn{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #me-pop{position:fixed;z-index:8;width:262px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.24),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #me-pop.on{transform:none;opacity:1}
 #me-pop .mrow{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:0 12px;border-radius:16px;font:600 14.5px var(--fb);color:var(--ink);text-align:left}
@@ -636,7 +638,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 <section class="view" id="v-home">
   <div id="stars" class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
-    <button type="button" id="me-btn" aria-label="Menu: currency, theme, hide amounts, settings" aria-haspopup="true"></button></div>
+    <button type="button" id="me-btn" aria-label="Hide or show amounts. Hold for currencies"></button></div>
   <div id="hero-ring" aria-hidden="true"><span class="rg"><i></i></span><span class="rg b"><i></i></span></div>
   <div class="hero">
     <div class="top"><span class="lbl hs" id="hero-lbl"><span id="hero-name">Net worth</span> <i class="ph ph-caret-right" style="font-size:11px;vertical-align:0"></i></span>
@@ -1960,16 +1962,41 @@ const insSh=v=>fmt(v,S.disp,{short:true}),insMl=(ym,n)=>{const m=+ym.slice(5);re
 function insDraw(){const b=clear($('insights-body')),hd=document.querySelector('#v-insights .h1');b.classList.remove('arranging');b.className='';
   if(!S.accounts.length){hd.style.display='';b.append(h('div',{class:'empty'},ico('chart-line-up'),h('div',{text:'Insights appear once you have accounts and transactions.'})));return}
   if(INS.pg&&INSP[INS.pg]){hd.style.display='none';b.className='ipg';insPage(b)}else{INS.pg=null;hd.style.display='';insGrid(b)}}
+/* ---------- the cards of Insights can be put in any order. Press and hold one: they all start to wiggle, the held one lifts and follows the finger, and the others slide to the next place as it passes over them. While they wiggle any card can be dragged straight away; a tap, on a card or beside them, ends it. The order is kept on the phone. ---------- */
+function insCardOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-icord')||'[]')}catch(e){}const ks=INSC.map(c=>c[0]);o=(Array.isArray(o)?o:[]).filter((k,i,a)=>ks.includes(k)&&a.indexOf(k)===i);for(const k of ks)if(!o.includes(k))o.push(k);return o}
+function insArrOff(){const g=document.querySelector('.igrid.arranging');if(g){g.classList.remove('arranging');const d=document.querySelector('.iarrd');if(d)d.classList.remove('on')}}
+document.addEventListener('click',e=>{const g=document.querySelector('.igrid.arranging');if(g&&!(e.target.closest&&e.target.closest('.igrid'))){e.stopPropagation();e.preventDefault();tick();insArrOff()}},true);
+function insArrange(grid,done){let g=null,timer=0;const tr=el=>{const t=getComputedStyle(el).transform;if(!t||t==='none')return [0,0];const m=new DOMMatrix(t);return [m.m41,m.m42]};
+  const follow=(x,y)=>{const q=grid.getBoundingClientRect();g.el.style.transform='translate3d('+(x-q.left-g.gx-g.el.offsetLeft).toFixed(1)+'px,'+(y-q.top-g.gy-g.el.offsetTop).toFixed(1)+'px,0) scale(1.05)'};
+  const lift=(el,x,y)=>{const q=grid.getBoundingClientRect(),[tx,ty]=tr(el);g.on=true;g.gx=x-q.left-el.offsetLeft-tx;g.gy=y-q.top-el.offsetTop-ty;el.classList.add('lift');el.style.transition='none';follow(x,y);ambHold(600)};
+  grid.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const el=e.target.closest('.icard');if(!el)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;clearTimeout(timer);g={el,x,y,lx:x,ly:y,on:false,moved:false};
+    if(grid.classList.contains('arranging'))return;
+    timer=setTimeout(()=>{if(!g||g.el!==el)return;tick();grid.classList.add('arranging');done.classList.add('on');lift(el,g.lx,g.ly)},400)},{passive:true});
+  grid.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;g.lx=x;g.ly=y;
+    if(!g.on){if(Math.abs(x-g.x)>9||Math.abs(y-g.y)>9){if(grid.classList.contains('arranging')){g.moved=true;lift(g.el,x,y)}else{clearTimeout(timer);g=null;return}}else return}
+    if(e.cancelable)e.preventDefault();e.stopPropagation();g.moved=true;const sc=$('scroll');if(y<120)sc.scrollTop-=8;else if(y>innerHeight-140)sc.scrollTop+=8;follow(x,y);
+    /* the place under the finger: the card whose own slot, where it rests, holds the point */
+    const q=grid.getBoundingClientRect(),px=x-q.left,py=y-q.top,kids=[...grid.children],over=kids.find(c=>c!==g.el&&px>=c.offsetLeft&&px<c.offsetLeft+c.offsetWidth&&py>=c.offsetTop&&py<c.offsetTop+c.offsetHeight);
+    if(!over||performance.now()-(g.sw||0)<140)return;g.sw=performance.now();
+    const was=kids.filter(c=>c!==g.el).map(c=>{const [tx,ty]=tr(c);return [c,c.offsetLeft+tx,c.offsetTop+ty]}),i=kids.indexOf(g.el),j=kids.indexOf(over);
+    if(j>i)over.after(g.el);else over.before(g.el);tick();
+    for(const [c,vx,vy] of was){const dx=vx-c.offsetLeft,dy=vy-c.offsetTop;if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;c.style.transition='none';c.style.transform='translate3d('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px,0)';void c.offsetWidth;c.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';c.style.transform=''}
+    follow(x,y)},{passive:false});
+  const end=()=>{clearTimeout(timer);if(!g)return;const s0=g;g=null;
+    if(!s0.on){/* a plain tap while they wiggle ends the arranging */if(grid.classList.contains('arranging')&&!s0.moved){dragJust=Date.now();tick();insArrOff()}return}
+    dragJust=Date.now();const el=s0.el;el.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';el.style.transform='';setTimeout(()=>{el.classList.remove('lift');el.style.transition=''},290);
+    try{localStorage.setItem('mt-icord',JSON.stringify([...grid.children].map(c=>c.dataset.k)))}catch(e){}};
+  grid.addEventListener('touchend',end);grid.addEventListener('touchcancel',end)}
 function insGrid(b){const ym=today().slice(0,7),g=agg(ym),ns=nwSeries(),nw=netWorth(),prev=ns.length>1?ns[ns.length-2].v:nw,dn=nw-prev,topc=[...g.cats].sort((x,y)=>y[1]-x[1])[0],kept=g.inc-g.out;
   const fig={nw:[insSh(nw),(dn>=0?'Up ':'Down ')+insSh(Math.abs(dn))+' this month',dn>=0],cash:[(kept>=0?'+':'−')+insSh(Math.abs(kept)),g.inc>0?'Kept '+Math.round(kept/g.inc*100)+'% this month':'Kept this month',kept>=0],spend:[insSh(g.out),topc?'Most on '+topc[0].split('►').pop().trim():'This month',null],income:[insSh(g.inc),'This month',null]};
   {const py=new Map();insRows([ym],(r,c)=>{if(c<0&&r.p)py.set(r.p,(py.get(r.p)||0)-c)});const t=[...py].sort((x,y)=>y[1]-x[1])[0];fig.payee=[String(py.size),t?'Most at '+t[0]:'Places this month',null];
     const bn=Object.keys(S.budget||{}).filter(c=>budLimit(c)!=null),L=bn.reduce((t,c)=>t+budLimit(c),0),SP=bn.reduce((t,c)=>t+budSpent(c,g.cats),0);fig.bud=bn.length?[insSh(Math.abs(L-SP)),L-SP>=0?'Left this month':'Over this month',L-SP>=0]:['None','Set a limit on a category',null];
     fig.bal=[String(S.accounts.filter(a=>!(a.grp&&isArch(a.grp))).length),'Accounts over time, or two compared',null];const ms=span().map(k=>({k,v:agg(k).inc-agg(k).out})).sort((x,y)=>y.v-x.v)[0];fig.rec=[ms?ymLabel(ms.k,true)+" '"+ms.k.slice(2,4):'—','Your best saving month',null]}
   const grid=h('div',{class:'igrid'});
-  for(const [k,name,ic,col,live] of INSC){const f=fig[k];grid.append(h('button',{class:'icard'+(live?'':' soon'),'aria-label':name+(live?'':', coming next'),onclick:()=>{tick();if(!live){toast(name+' comes next, once the first three are right');return}INS.pg=k;insDraw();$('scroll').scrollTop=0}},
+  const ord=insCardOrder();for(const [k,name,ic,col,live] of INSC.slice().sort((x,y)=>ord.indexOf(x[0])-ord.indexOf(y[0]))){const f=fig[k];grid.append(h('button',{class:'icard'+(live?'':' soon'),'data-k':k,'aria-label':name+(live?'':', coming next'),onclick:()=>{if(Date.now()-dragJust<500||grid.classList.contains('arranging'))return;tick();if(!live){toast(name+' comes next, once the first three are right');return}INS.pg=k;insDraw();$('scroll').scrollTop=0}},
     h('div',{class:'ict'},mark(ic,col,true),live?ico('caret-right'):h('span',{class:'itag',text:'Next'})),h('div',{class:'icn',text:name}),
     live?h('div',{class:'icf num',text:f[0]}):h('div',{class:'icf dim',text:'—'}),h('div',{class:'ics'+(live&&f[2]!=null?(f[2]?' pos':' neg'):''),text:live?f[1]:INSD[k]}))) }
-  b.append(grid)}
+  const done=h('button',{class:'iarrd',text:'Done',onclick:()=>{tick();insArrOff()}});insArrange(grid,done);b.append(h('div',{class:'iarrw'},done),grid)}
 const INSD={income:'By category, top sources, averages',payee:'Largest, how often, per visit',bud:'Limit against actual, months over',bal:'Any account over time, or two compared',rec:'Your bests and worsts'};
 function insPage(b){const [k,name]=INSC.find(c=>c[0]===INS.pg),yms=insMonths(),cur=INSR.find(r=>r[0]===INS.rng)||INSR[1];
   const rb=h('button',{class:'hchip cal irng','aria-label':'Period: '+cur[1]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(rb,INSR.map(r=>({label:r[1],on:r[0]===INS.rng,fn:()=>{INS.rng=r[0];try{localStorage.setItem('mt-insr',r[0])}catch(e){}tick();const y=$('scroll').scrollTop;insDraw();$('scroll').scrollTop=y}})))}},h('i',{class:'ph ph-calendar-blank'}),h('b',{text:cur[2]}));
@@ -1992,7 +2019,7 @@ function insCols(cols,opt){opt=opt||{};const top=Math.max(1e-9,...cols.flatMap(c
   /* with typ, the chart is scaled to an ordinary month, so one huge month no longer flattens the rest: the scale is about two and a half times the middle month, and a month beyond it runs to the edge and fades out there to show it goes on */
   if(opt.typ){const a=cols.flatMap(c=>c.bars.map(q=>Math.abs(q.v))).filter(v=>v>0).sort((x,y)=>x-y);if(a.length>3){const med=a[a.length>>1];mx=Math.min(top,Math.max(med*2.6,a[Math.floor(a.length*.6)]*1.25))}}
   const neg=cols.some(c=>c.bars.some(q=>q.v<0)),pos=cols.some(c=>c.bars.some(q=>q.v>0))||!neg,box=h('div',{class:'icols'+(cols.length>12?' wide':'')+(neg&&pos?' both':neg?' down':'')+(opt.tight?' tight':'')+(opt.fade?' efade':''),role:'img','aria-label':opt.say||''}),els=[];
-  for(const c of cols){const up=h('div',{class:'iup'}),dn=h('div',{class:'idn'});for(const q of c.bars){const over=Math.abs(q.v)>mx*1.001,el=h('i',{class:(q.cls||'')+(over?' cut':''),style:'height:'+Math.max(q.v?2:0,Math.min(100,Math.abs(q.v)/mx*100)).toFixed(1)+'%'});(q.v<0?dn:up).append(el);els.push(el)}
+  for(const c of cols){const up=h('div',{class:'iup'}),dn=h('div',{class:'idn'});for(const q of c.bars){const over=Math.abs(q.v)>mx*1.001,el=h('i',{class:(q.cls||'')+(over?' cut':''),style:'height:'+Math.max(q.v?2:0,Math.min(100,Math.abs(q.v)/mx*100)).toFixed(1)+'%'});(q.v<0?dn:up).append(el);if(over&&opt.typ)(q.v<0?dn:up).append(h('em',{class:'icv',text:(q.v<0?'−':'+')+insSh(Math.abs(q.v)).replace(/^[^\d]*\s?/,'')}));els.push(el)}
     box.append(h('div',{class:'icol'+(c.on?' on':''),title:c.say||''},pos?up:null,neg?dn:null,h('small',{text:c.label})))}
   requestAnimationFrame(()=>{if(box.scrollWidth>box.clientWidth)box.scrollLeft=box.scrollWidth});insGrow(box);return box}
 /* How a bar chart on these pages comes in. Three things keep it smooth on the phone: a chart grows only when it is actually on screen, so a page never animates charts nobody is looking at; it waits two frames, until the page itself has finished being drawn; and each column moves as one piece, not bar by bar, which halves or better the number of things in motion at once */
@@ -2841,8 +2868,15 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
     h('div',{class:'opts'},Object.keys(MODES).map(m=>h('button',{class:'sw'+(m===S.mode?' on':''),style:'--c:'+MODE_SW[m],'aria-label':MODES[m]+' mode','aria-pressed':m===S.mode?'true':'false',onclick:e=>{for(const x of pop.querySelectorAll('.sw'))x.classList.remove('on');e.currentTarget.classList.add('on');setMode(m)}}))),
     h('div',{class:'opts'},ib(S.hide?'eye':'eye-slash',S.hide?'Show amounts':'Hide amounts',()=>{S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()}),ib('gear-six','Settings',()=>go('more'))));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
-$('me-btn').addEventListener('click',()=>{tick();meMenu()});
-function curPop(){const old=$('cur-pop');if(old){old.remove();return}const bt=$('disp-seg'),r=bt.getBoundingClientRect();
+/* the round button at the top of Home: a tap hides or shows every amount; holding it drops the list of currencies. It no longer opens a menu; the look and the settings are in the Settings tab */
+(function(){const bt=$('me-btn');let t=null,sx=0,sy=0,held=0;
+  const fire=()=>{t=null;held=Date.now();if(!S.accounts.length)return;tick();curPop(bt)},stop=()=>{clearTimeout(t);t=null};
+  const down=(x,y)=>{stop();sx=x;sy=y;t=setTimeout(fire,420)},mv=(x,y)=>{if(t&&Math.hypot(x-sx,y-sy)>10)stop()};
+  bt.addEventListener('touchstart',e=>down(e.touches[0].clientX,e.touches[0].clientY),{passive:true});bt.addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+  bt.addEventListener('touchend',e=>{stop();if(Date.now()-held<700&&e.cancelable)e.preventDefault()});bt.addEventListener('touchcancel',stop);
+  bt.addEventListener('mousedown',e=>down(e.clientX,e.clientY));bt.addEventListener('mouseup',stop);bt.addEventListener('mouseleave',stop);bt.addEventListener('contextmenu',e=>e.preventDefault());
+  bt.addEventListener('click',()=>{if(Date.now()-held<700)return;const p=$('cur-pop');if(p){p.remove();return}tick();S.hide=!S.hide;try{localStorage.setItem('mt-hide',S.hide?'1':'')}catch(e){}render()})})();
+function curPop(at){const old=$('cur-pop');if(old){old.remove();return}const bt=at||$('disp-seg'),r=bt.getBoundingClientRect();
   const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},allCcys().map(c=>h('button',{role:'option',class:c===S.disp?'on':'','aria-selected':c===S.disp?'true':'false',
     onclick:e=>{e.stopPropagation();pop.remove();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}},c,c===S.disp?h('i',{class:'ph-bold ph-check'}):null)));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));
@@ -3297,7 +3331,9 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
     /* on a full-screen tray a sideways swipe along the handle also brings it back to its size */
     if(!g.on&&g.grab&&g.sh.classList.contains('full')&&dx>46&&dx>Math.abs(raw)*1.6){const sh=g.sh;g=null;eat=Date.now();tick();sh.style.height=sh.offsetHeight+'px';sh.classList.remove('full');void sh.offsetHeight;sh.style.height='';return}
     if(g.grab&&ev.cancelable)ev.preventDefault();
-    if(!g.on){if(raw<-9&&dx<24&&g.grab&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'){g.up=true;g.h0=g.sh.offsetHeight;g.hmax=window.innerHeight;g.was=g.sh.style.height;g.top0=g.sh.scrollTop;g.sh.style.transition='none';g.sh.style.maxHeight='none';g.sh.style.boxSizing='border-box';g.sh.style.height=g.h0+'px';return}
+    /* a tray that is not yet full screen grows under an upward pull from anywhere on it, not only from its handle; the pull is taken before the phone starts scrolling the contents. Once full, the contents scroll as usual, and a pull down from their top brings the tray back */
+    if(!g.on&&!g.grab&&raw<0&&-raw>=dx&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'&&ev.cancelable)ev.preventDefault();
+    if(!g.on){if(raw<-9&&dx<24&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'){g.up=true;g.h0=g.sh.offsetHeight;g.hmax=window.innerHeight;g.was=g.sh.style.height;g.top0=g.sh.scrollTop;g.sh.style.transition='none';g.sh.style.maxHeight='none';g.sh.style.boxSizing='border-box';g.sh.style.height=g.h0+'px';return}
       if(raw<-9||(dx>14&&dx>raw*1.7&&!(g.grab&&g.sh.classList.contains('full')))){g=null;return}if(raw<2||(g.grab&&g.sh.classList.contains('full')&&dx>raw*1.6))return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
     if(ev.cancelable)ev.preventDefault();g.max=Math.max(g.max||0,g.dy);g.py=g.ly;g.pt=g.lt;g.ly=y;g.lt=performance.now();
     g.sh.style.transform='translate3d(0,'+g.dy+'px,0)';$('scrim').style.opacity=String(Math.max(.25,1-g.dy/420))}
@@ -3415,7 +3451,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='238';let updAt=0;
+const APP_V='239';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
