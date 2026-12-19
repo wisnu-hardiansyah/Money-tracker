@@ -552,11 +552,12 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{display:block}}:root[data-theme="dark"] .stars{display:block}
 @media (prefers-reduced-motion:reduce){.stars i{animation:none!important}}
 /* the blue itself is part of the fixed backdrop, so it reaches the very top of the screen and whatever scrolls up fades into it; this layer only carries the haze */
-.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 330px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
-.sky i{position:absolute;left:-40%;width:180%;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0,rgba(255,255,255,.6) 38%,rgba(255,255,255,0) 72%);will-change:transform,opacity}
-.sky i:nth-child(1){top:calc(env(safe-area-inset-top) - 14px);height:58px;animation:haze1 23s ease-in-out infinite alternate}
-.sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 30px);height:70px;animation:haze2 31s ease-in-out infinite alternate}
-.sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 92px);height:110px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
+.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 470px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
+/* each band is densest near its upper edge and thins out slowly downward, so it melts into the sky under it; its two ends fade out sideways */
+.sky i{position:absolute;left:-40%;width:180%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,rgba(255,255,255,.22) 10%,rgba(255,255,255,.6) 22%,rgba(255,255,255,.84) 34%,rgba(255,255,255,.56) 52%,rgba(255,255,255,.26) 72%,rgba(255,255,255,.08) 88%,rgba(255,255,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);will-change:transform,opacity}
+.sky i:nth-child(1){top:calc(env(safe-area-inset-top) + 74px);height:120px;animation:haze1 23s ease-in-out infinite alternate}
+.sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 142px);height:150px;animation:haze2 31s ease-in-out infinite alternate}
+.sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 214px);height:210px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
 @keyframes haze1{from{transform:translate3d(-14%,0,0) scaleY(.8);opacity:.12}to{transform:translate3d(12%,0,0) scaleY(1.1);opacity:.92}}
 @keyframes haze2{from{transform:translate3d(13%,0,0) scaleY(1.1);opacity:.9}to{transform:translate3d(-12%,0,0) scaleY(.8);opacity:.1}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky{display:none}}:root[data-theme="dark"] .sky{display:none}
@@ -3462,7 +3463,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='243';let updAt=0;
+const APP_V='244';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
