@@ -832,7 +832,7 @@ nav #add i{position:relative}
 :root[data-theme="dark"] nav #add{color:var(--ink)}:root[data-theme="dark"] nav #add::before{background:color-mix(in srgb,var(--hero2) 46%,transparent)}
 nav .dock a:nth-child(2),nav .dock a:nth-child(4){color:color-mix(in srgb,var(--ink) 42%,var(--mute))}
 nav .dock a.on{color:var(--ink)}
-nav #add:active{transform:scale(.9)}
+nav #add:active{transform:scale(.9)}nav #add{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}nav #add.cam{transform:scale(1.12)!important}nav #add.cam::before{background:color-mix(in srgb,var(--hero2) 60%,transparent)!important}
 nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparent)}
 </style>
 <nav aria-label="Sections"><div class="dock"><span id="pill"></span>
@@ -969,13 +969,13 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div><h3>Summary</h3>
   <div class="txhero sumhero"><div id="sp-top"></div></div>
   <div id="sp-body"></div>
-  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sp-more">More detail</button></div>
+  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sp-more">More details</button></div>
 </div>
 <div class="sheet" id="sh-save" role="dialog" aria-label="Saving this year">
   <div class="grab"></div><h3>Summary</h3>
   <div class="txhero sumhero"><div id="sv-top"></div></div>
   <div id="sv-body"></div>
-  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">More detail</button></div>
+  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">More details</button></div>
 </div>
 <div class="sheet mid" id="sh-lf" role="dialog" aria-label="Filters">
   <div class="grab"></div><h3>Filters</h3>
@@ -987,7 +987,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="sumtop"><h3>Summary<small id="sum-per"></small></h3><button class="gear" id="sum-cal" aria-label="Choose the period" aria-haspopup="menu" aria-expanded="false"><i class="ph ph-calendar-blank"></i></button><div id="sum-pop" role="menu" hidden></div></div>
   <div class="txhero sumhero"><div id="sum-top"></div></div>
   <div id="sum-body"></div>
-  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sum-more">Full insights</button></div>
+  <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sum-more">More details</button></div>
 </div>
 
 <div class="sheet float" id="sh-gv" role="dialog" aria-label="Group">
@@ -1967,9 +1967,10 @@ function insPage(b){const [k,name]=INSC.find(c=>c[0]===INS.pg),yms=insMonths(),c
   INSP[k](b,yms,cur[1].toLowerCase())}
 /* a line on an Insights page is drawn the way the home header draws its own: it starts a little before the period, so the marker for the period's start and its date stand inside the chart, clear of the left edge, and the change is labelled at the last point, the same distance from the right edge */
 function insLine(hero,all,yms,now,endLabel,say){const i0=all.findIndex(q=>q.ym>=yms[0]);if(i0<0)return;const inR=all.slice(i0).filter(q=>q.ym<=yms[yms.length-1]);if(inR.length<2)return;
-  const lead=Math.min(i0,Math.max(1,Math.round(inR.length*.22))),pts=all.slice(i0-lead,i0).concat(inR).map(q=>q.v);pts[pts.length-1]=now;
+  /* with nothing recorded before the period, the line is led in by a short level stretch at its first value, so the start still has its marker and date, standing inside the chart */
+  let lead=Math.min(i0,Math.max(1,Math.round(inR.length*.22)));const pre=lead?all.slice(i0-lead,i0).map(q=>q.v):new Array(lead=Math.max(1,Math.round(inR.length*.14))).fill(inR[0].v),pts=pre.concat(inR.map(q=>q.v));pts[pts.length-1]=now;
   const svg=SVG('svg',{role:'img','aria-label':say});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
-  const marks=[{i:pts.length-1,label:endLabel}];if(lead)marks.unshift({i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true});
+  const marks=[{i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true},{i:pts.length-1,label:endLabel}];
   requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks})})}
 const insSec=(b,t,right)=>b.append(h('div',{class:'sumh isech'},h('span',{text:t}),right||null));
 /* columns of bars that stand on one line or hang from it; cols is a list of {label, bars:[{v,cls}], say}. Long runs scroll sideways and open at their newest end */
@@ -2611,9 +2612,11 @@ function fundMove(a,dir){const o=a.cash&&accById(a.cash)?accById(a.cash):(S.acco
 (function(){const b=$('add');let t=0,held=false,ign=0,x0=0,y0=0;const ic=b.firstElementChild,rest=()=>{clearTimeout(t);b.classList.remove('cam');if(ic)ic.className='ph ph-plus'};
   b.addEventListener('touchstart',e=>{held=false;clearTimeout(t);x0=e.touches[0].clientX;y0=e.touches[0].clientY;t=setTimeout(()=>{held=true;tick();b.classList.add('cam');if(ic)ic.className='ph ph-camera'},450)},{passive:true});
   b.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-x0)>24||Math.abs(e.touches[0].clientY-y0)>24){held=false;rest()}},{passive:true});
-  b.addEventListener('touchend',e=>{const h=held;held=false;rest();if(!h)return;if(e.cancelable)e.preventDefault();ign=Date.now();if(!S.accounts.length){toast('Add an account first');return}openTx();attScan=true;const f=$('att-file');f.value='';const acc=f.getAttribute('accept');f.setAttribute('capture','environment');f.setAttribute('accept','image/*');f.removeAttribute('multiple');f.click();setTimeout(()=>{f.removeAttribute('capture');f.setAttribute('accept',acc);f.setAttribute('multiple','')},2000)});
-  b.addEventListener('touchcancel',()=>{held=false;rest()});b.addEventListener('contextmenu',e=>e.preventDefault());
-  b.addEventListener('click',e=>{if(Date.now()-ign<800){e.stopImmediatePropagation();e.preventDefault()}},true)})();
+  /* The camera is opened from the press itself, the one moment the phone is sure to allow it: the tap that the phone reports when the finger lifts. If the phone reports no tap after a long hold, the lift of the finger is used instead a moment later */
+  const cam=()=>{pend=0;ign=Date.now();if(!S.accounts.length){toast('Add an account first');return}openTx();attScan=true;const f=$('att-file');f.value='';const acc=f.getAttribute('accept');f.setAttribute('capture','environment');f.setAttribute('accept','image/*');f.removeAttribute('multiple');try{f.click()}catch(e){}setTimeout(()=>{f.removeAttribute('capture');f.setAttribute('accept',acc);f.setAttribute('multiple','')},2500)};let pend=0,pt=0;
+  b.addEventListener('touchend',()=>{const h=held;held=false;rest();if(!h)return;pend=Date.now();clearTimeout(pt);pt=setTimeout(()=>{if(pend)cam()},320)});
+  b.addEventListener('touchcancel',()=>{const h=held;held=false;rest();if(h){pend=Date.now();clearTimeout(pt);pt=setTimeout(()=>{if(pend)cam()},60)}});b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(pend&&Date.now()-pend<900){clearTimeout(pt);e.stopImmediatePropagation();e.preventDefault();cam();return}if(Date.now()-ign<800){e.stopImmediatePropagation();e.preventDefault()}},true)})();
 $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?accById(PT):location.hash==='#ledger'&&S.facc?accById(S.facc):null;
   if(tradable(pa)||(pa&&pa.inv&&!isBal(pa)&&(pa.ist==='hold'||holdOf(pa.id).length))){openTrade(pa.id,'buy');try{$('tr-tot').focus({preventScroll:true})}catch(e){}return}
   if(pa&&pa.inv){fundMove(pa,1);return}
@@ -2985,7 +2988,7 @@ function drawInvSum(body){const sh=v=>fmt(v,S.disp,{short:true}),is=invSum(),box
 function sumPop(on){const p=$('sum-pop');p.hidden=!on;$('sum-cal').setAttribute('aria-expanded',on?'true':'false')}
 $('sum-cal').addEventListener('click',e=>{e.stopPropagation();tick();sumPop($('sum-pop').hidden)});
 document.addEventListener('click',e=>{if(!$('sum-pop').hidden&&!e.target.closest('#sum-pop'))sumPop(false)});
-function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sum-more').textContent='More detail';
+function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sum-more').textContent='More details';
   const days=spanDays(),mo=S.span==='m',o=summary(days),nw=hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   /* the period is named beside the title and chosen from a short list under the calendar button */
   {const P=[['m','This month'],[30,'30 days'],[90,'90 days'],[365,'1 year']],pop=clear($('sum-pop'));$('sum-per').textContent=(P.find(x=>x[0]===S.span)||P[0])[1];
@@ -3378,7 +3381,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='235';let updAt=0;
+const APP_V='236';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
