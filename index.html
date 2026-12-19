@@ -559,7 +559,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 470px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
 /* each band is densest near its upper edge and thins out slowly downward, so it melts into the sky under it; its two ends fade out sideways */
 .sky i{position:absolute;left:-40%;width:180%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,rgba(255,255,255,.22) 10%,rgba(255,255,255,.6) 22%,rgba(255,255,255,.84) 34%,rgba(255,255,255,.56) 52%,rgba(255,255,255,.26) 72%,rgba(255,255,255,.08) 88%,rgba(255,255,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 34%,#000 66%,transparent 96%);will-change:transform,opacity}
-.sky b{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.sky b u{position:absolute;top:-4.5px;height:9px;transform-origin:0 50%;transform:scale(0,.2);opacity:0;background:radial-gradient(ellipse 56% 50% at 50% 50%,rgba(255,255,255,.96) 0,rgba(255,255,255,.72) 46%,rgba(255,255,255,0) 100%);will-change:transform,opacity}
+/* the trail lies under the haze: where a band of haze is thick the trail is hidden behind it, and it shows again in the clear blue above */.sky i{z-index:1}.sky b{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:0}.sky b u{position:absolute;top:-4.5px;height:9px;transform-origin:0 50%;transform:scale(0,.2);opacity:0;background:radial-gradient(ellipse 56% 50% at 50% 50%,rgba(255,255,255,.96) 0,rgba(255,255,255,.72) 46%,rgba(255,255,255,0) 100%);will-change:transform,opacity}
 .sky i:nth-child(1){top:calc(env(safe-area-inset-top) + 74px);height:120px;animation:haze1 23s ease-in-out infinite alternate}
 .sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 142px);height:150px;animation:haze2 31s ease-in-out infinite alternate}
 .sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 214px);height:210px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
@@ -2159,7 +2159,7 @@ INSP.bal=function(b,yms,per){const accs=S.accounts.filter(a=>!(a.grp&&isArch(a.g
   const pinB=sa.length>1&&!B&&insLine(hero,insAccSeries(A.id),yms,now,fmt(chg,A.ccy,{short:true,plus:true}).replace(/[^\d+−\-.,KMBkmb]/g,''),A.name+' balance over '+per);
   if(sa.length){let hi=sa[0],lo=sa[0];for(const q of sa){if(q.v>hi.v)hi=q;if(q.v<lo.v)lo=q}const s1=v=>fmt(v,A.ccy,{short:true}),tH=insTile('Highest',s1(hi.v),ymLabel(hi.ym)),tL=insTile('Lowest',s1(lo.v),ymLabel(lo.ym));insPins(pinB,[[tH,hi.ym],[tL,lo.ym]]);b.append(h('div',{class:'itiles'},tH,tL,insTile('Average',s1(sa.reduce((t,q)=>t+q.v,0)/sa.length),'at month end')))}
   if(B&&sb){const cv=(v,a)=>conv(v,a.ccy,S.disp)||0;insSec(b,'Side by side, in '+S.disp,h('span',{class:'ileg'},h('i',{class:'b'}),A.name.slice(0,12),h('i',{class:'a'}),B.name.slice(0,12)));
-    b.append(h('div',{class:'card icc'},insCols(sa.map((q,i)=>({label:insMl(q.ym,sa.length),bars:[{v:Math.max(0,cv(q.v,A)),cls:'out'},{v:Math.max(0,cv(sb[i]?sb[i].v:0,B)),cls:'inc'}]})),{say:A.name+' against '+B.name+' at each month end'})));
+    b.append(h('div',{class:'card icc'},insCols(sa.map((q,i)=>({label:insMl(q.ym,sa.length),bars:[{v:Math.max(0,cv(q.v,A)),cls:'out'},{v:Math.max(0,cv(sb[i]?sb[i].v:0,B)),cls:'inc'}]})),{pair:1,fade:1,say:A.name+' against '+B.name+' at each month end'})));
     const nb=balances().get(B.id),d=cv(now,A)-cv(nb,B);b.append(h('div',{class:'itiles two'},insTile(B.name,fmt(nb,B.ccy,{short:true}),'now'),insTile('Gap',insSh(Math.abs(d)),(d>=0?A.name:B.name)+' is ahead')))}
   insSec(b,'Month by month');const card=h('div',{class:'card'});for(let i=sa.length-1;i>=0&&i>=sa.length-18;i--){const q=sa[i],pv=i?sa[i-1].v:null,d=pv==null?null:q.v-pv;card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(q.ym)}),h('div',{class:'t2',text:'Ended at '+fmt(q.v,A.ccy,{short:true})+(B&&sb[i]?' · '+B.name+' '+fmt(sb[i].v,B.ccy,{short:true}):'')})),d==null?null:h('span',{class:'amt num '+(d>=0?'pos':'neg'),text:fmt(d,A.ccy,{short:true,plus:true})})))}b.append(card)};
 INSP.rec=function(b,yms,per){const day=new Map(),inday=new Map();let bigX=null,bigI=null,n=0;
@@ -3496,7 +3496,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='252';let updAt=0;
+const APP_V='253';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
