@@ -1017,7 +1017,7 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="row" for="acc-grp"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-folder-simple"></i></span><span class="t1">Group</span><input class="ain" id="acc-grp" list="grp-list" autocomplete="off" placeholder="None"><datalist id="grp-list"></datalist></label>
     <label class="row" for="acc-open" id="acc-open-w"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-flag-banner"></i></span><span class="t1">Starting balance</span><input class="ain" id="acc-open" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
-  <div id="acc-inv-w"><div class="types actype" id="acc-ist" role="group" aria-label="How you track it"><button type="button" data-s="hold">Holdings, one by one</button><button type="button" data-s="bal">One balance</button></div>
+  <div id="acc-inv-w"><div class="types actype" id="acc-ist" role="group" aria-label="How you track it"><button type="button" data-s="hold">Each holding</button><button type="button" data-s="bal">One balance</button></div>
     <p class="hintl" id="acc-ist-h" style="margin:10px 4px 14px"></p>
     <div class="card acrows">
       <label class="row" for="acc-cash"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-arrows-left-right"></i></span><span class="t1">Cash account</span><select class="ain" id="acc-cash"></select></label>
@@ -3794,7 +3794,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='293';let updAt=0;
+const APP_V='294';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
