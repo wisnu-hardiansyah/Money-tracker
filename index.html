@@ -42,9 +42,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 
 <style>
 /* the band behind the clock and battery. It used to be the theme's navy. It is now a neutral haze with no blue in it: a pale grey in the light, only as deep as the phone's white clock and battery need to stay readable, and a soft grey in the dark */
-#sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:3;pointer-events:none;background:linear-gradient(rgba(170,172,178,.78),rgba(186,188,193,.4) 66%,transparent)}
+#sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:3;pointer-events:none;background:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sb{background:linear-gradient(rgba(58,62,80,.8),rgba(58,62,80,.34) 68%,transparent)}}
-:root[data-theme="dark"] #sb{background:linear-gradient(rgba(58,62,80,.8),rgba(58,62,80,.34) 68%,transparent)}:root[data-theme="light"] #sb{background:linear-gradient(rgba(170,172,178,.78),rgba(186,188,193,.4) 66%,transparent)}
+:root[data-theme="dark"] #sb{background:linear-gradient(rgba(58,62,80,.8),rgba(58,62,80,.34) 68%,transparent)}:root[data-theme="light"] #sb{background:none}
 @media (prefers-color-scheme:dark){#sb{display:none}}
 #amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 /* dark theme: the living colours are left as they are, and only the top of the screen runs up into black, starting about where the header's first line sits. That is one still veil over the top of the drifting lights, so it costs nothing to keep on screen */
@@ -59,9 +59,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 :root[data-live] #amb i:nth-child(5){left:5vmax;top:20vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,rgba(255,178,91,.19),transparent);animation:lv5 27s ease-in-out infinite alternate}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
 /* the top of the screen: a plain haze that covers whatever colour is drifting there, fading out downwards. In the light it is white and reaches past the middle of the screen, so the name and the header sit on white and the colour only shows lower down; in the dark it is a soft grey behind the clock */
-#topfade{position:fixed;left:0;right:0;top:0;z-index:0;pointer-events:none;height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
+#topfade{position:fixed;left:0;right:0;top:0;z-index:0;pointer-events:none;height:56vh;background:linear-gradient(to bottom,rgb(158,194,246) 0,rgba(178,208,248,.97) 9%,rgba(204,224,250,.93) 20%,rgba(230,240,252,.86) 33%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.36) 72%,transparent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(2,3,8,.97) 0,rgba(2,3,8,.84) 26%,rgba(3,4,10,.5) 56%,rgba(4,5,12,.16) 82%,transparent)}}
-:root[data-theme="dark"] #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(2,3,8,.97) 0,rgba(2,3,8,.84) 26%,rgba(3,4,10,.5) 56%,rgba(4,5,12,.16) 82%,transparent)}:root[data-theme="light"] #topfade{height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
+:root[data-theme="dark"] #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(2,3,8,.97) 0,rgba(2,3,8,.84) 26%,rgba(3,4,10,.5) 56%,rgba(4,5,12,.16) 82%,transparent)}:root[data-theme="light"] #topfade{height:56vh;background:linear-gradient(to bottom,rgb(158,194,246) 0,rgba(178,208,248,.97) 9%,rgba(204,224,250,.93) 20%,rgba(230,240,252,.86) 33%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.36) 72%,transparent)}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, white carrying a little of the chart's own colour, the same tint as the fill under the line, whatever is passing behind them */
@@ -551,7 +551,8 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 @keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{display:block}}:root[data-theme="dark"] .stars{display:block}
 @media (prefers-reduced-motion:reduce){.stars i{animation:none!important}}
-.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 330px);z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(to bottom,rgba(78,142,236,.52) 0,rgba(100,160,240,.36) 20%,rgba(130,182,244,.22) 42%,rgba(165,204,248,.11) 66%,rgba(200,224,250,0) 100%);-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
+/* the blue itself is part of the fixed backdrop, so it reaches the very top of the screen and whatever scrolls up fades into it; this layer only carries the haze */
+.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 330px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
 .sky i{position:absolute;left:-40%;width:180%;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0,rgba(255,255,255,.6) 38%,rgba(255,255,255,0) 72%);will-change:transform,opacity}
 .sky i:nth-child(1){top:calc(env(safe-area-inset-top) - 14px);height:58px;animation:haze1 23s ease-in-out infinite alternate}
 .sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 30px);height:70px;animation:haze2 31s ease-in-out infinite alternate}
@@ -3461,7 +3462,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='242';let updAt=0;
+const APP_V='243';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
