@@ -1644,10 +1644,11 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* the label at the end of the net worth line shows the change as a percentage or as money; a tap on it switches between the two, on the home header and in the summary alike */
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
-/* In a tray the chart is not the point, the figures are: they are there as the tray lands, the line starts while the tray is still rising and is drawn in six tenths of a second, and it plays once per visit; opening the same tray again finds it already drawn. A visit ends on leaving Home */
+/* In a tray the chart is not the point, the figures are: they are there as the tray lands, the line starts while the tray is still rising, and it plays once per visit; opening the same tray again finds it already drawn. A visit ends on leaving Home */
 /* the point that rides the tip of a line does not pop into being at the start: it fades in over the first part of the draw, about a quarter of it and never more than 0.28s, so it is quick in a tray and unhurried on a page, and the same everywhere */
 function dotIn(els,t0,dur){const now=performance.now(),D=Math.max(140,Math.min(280,dur*.26)),late=now-t0;if(late>=D)return;for(const e of els)if(e&&e.animate)try{e.animate([{opacity:0},{}],{duration:D,delay:Math.max(0,-late),easing:'ease-out',fill:'backwards'}).currentTime=Math.max(0,late)}catch(x){}}
-const TRAY_MS=600,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()}
+/* the line in a tray runs at the pace of the line on Home, and in parallel with the tray: it sets off when the tray is about halfway through opening and is still gliding after the tray has landed */
+const TRAY_MS=LINE_MS,TRAY_LEAD=180,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()+TRAY_LEAD}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')TSEEN.clear()});
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
 const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2','haze1','haze2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
@@ -3301,7 +3302,7 @@ const spanDays=()=>S.span==='c'?cspDays():S.span==='m'?new Date(today()+'T00:00'
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
 /* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
-function barsIn(els,up,fast){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const BAR_MS=fast?380:620,BAR_GAP=fast?14:40,lead=fast?0:90;if(els.length)ambHold(BAR_MS+lead+els.length*BAR_GAP+80);els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
+function barsIn(els,up,fast){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const BAR_MS=fast?460:620,BAR_GAP=fast?22:40,lead=fast?TRAY_LEAD:90;if(els.length)ambHold(BAR_MS+lead+els.length*BAR_GAP+80);els.forEach((el,i)=>{if(!el.animate)return;el.style.transformOrigin=up?'50% 100%':'0 50%';
   try{el.animate([{transform:up?'scaleY(0)':'scaleX(0)'},{transform:'none'}],{duration:BAR_MS,delay:lead+i*BAR_GAP,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})}catch(e){}})}
 /* each view of the home header plays its entrance once per visit to Home: the first time it is shown after arriving, and not again while swiping between the views. Leaving Home, or refreshing, starts a new visit */
 const hT0=new Map();
@@ -3779,7 +3780,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='286';let updAt=0;
+const APP_V='287';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
