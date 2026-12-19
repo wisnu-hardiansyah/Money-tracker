@@ -2517,21 +2517,25 @@ function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;/* the tray's height
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
 function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX.row.s)||TX.type==='xfer'){b.classList.remove('on');return}
   const isCat=sugKind==='cat',el=$(isCat?'tx-cat':sugKind==='desc'?'tx-desc':'tx-payee');
-  /* nothing is offered for an empty field: the row opens once something has been typed, and closes again if the field is cleared */
-  if(!el.value.trim()){b.classList.remove('on');b.dataset.key='';return}
-  const items=isCat?catFor(el.value):sugFor(sugKind,el.value);
+  /* the row opens as soon as the field is tapped, with the most recent or most used entries, and narrows as letters are typed. Once open it keeps its place until the field is left, even when nothing matches, so the fields below never jump while typing */
+  const items=(isCat?catFor(el.value):sugFor(sugKind,el.value)).slice(0,isCat&&!el.value.trim()?14:99),wasOn=b.classList.contains('on')&&b.dataset.kind===sugKind;
   /* the same list is never rebuilt, so a row that is being slid sideways stays where the finger left it */
   const key=sugKind+'|'+el.value+'|'+items.length;if(b.dataset.key===key&&b.classList.contains('on')&&b.childElementCount){sugPlace();return}b.dataset.key=key;
-  if(!items.length){b.classList.remove('on');return}clear(b);
-  for(const o of items){const parts=isCat?o.cat.split('►').map(x=>x.trim()):null,m=catMeta(isCat?o.cat:(o.c||'')),sub=isCat?(parts.length>1?parts.slice(0,-1).join(' › '):''):sugKind==='desc'?[o.p,o.c].filter(Boolean).join(' · '):o.c;
+  if(!items.length&&!wasOn){b.classList.remove('on');return}
+  /* pills that are still offered are kept and slide to their new place; only new ones arrive, each fading in as it rises a few pixels, one after another from the left */
+  const old=new Map();if(wasOn)for(const c of b.children)old.set(c.dataset.k,[c,c.offsetLeft-b.scrollLeft]);b.dataset.kind=sugKind;
+  const next=[];let fresh=0;
+  for(const o of items){const k0=isCat?o.cat:sugKind==='desc'?o.n:o.p;if(old.has(k0)){next.push(old.get(k0)[0]);continue}const parts=isCat?o.cat.split('►').map(x=>x.trim()):null,m=catMeta(isCat?o.cat:(o.c||'')),sub=isCat?(parts.length>1?parts.slice(0,-1).join(' › '):''):sugKind==='desc'?[o.p,o.c].filter(Boolean).join(' · '):o.c;
     const bt=h('button',{role:'option'},mark(m.i,m.c,true),h('span',{},h('b',{text:isCat?parts[parts.length-1]:sugKind==='desc'?o.n:o.p}),sub?h('small',{text:sub}):null));
     /* a tap chooses; a sideways drag only scrolls the row */
     let sx=0,sy=0,moved=false;bt.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
     bt.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>8||Math.abs(e.touches[0].clientY-sy)>8)moved=true},{passive:true});
-    const pick=e=>{e.preventDefault();e.stopPropagation();if(moved){moved=false;return}sugPick(o)};bt.addEventListener('mousedown',e=>e.preventDefault());bt.addEventListener('touchend',pick);bt.addEventListener('click',pick);b.append(bt)}
+    const pick=e=>{e.preventDefault();e.stopPropagation();if(moved){moved=false;return}sugPick(o)};bt.addEventListener('mousedown',e=>e.preventDefault());bt.addEventListener('touchend',pick);bt.addEventListener('click',pick);bt.dataset.k=k0;bt.dataset.nw='1';next.push(bt)}
+  b.replaceChildren(...next);b.scrollLeft=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ez='cubic-bezier(.25,.8,.3,1)';
+  for(const c of next){if(calm||!c.animate){delete c.dataset.nw;continue}if(c.dataset.nw){delete c.dataset.nw;if(c.offsetLeft<b.clientWidth+40)c.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:210,delay:(wasOn?0:70)+Math.min(fresh++,7)*28,easing:ez,fill:'backwards'})}else{const dx=old.get(c.dataset.k)[1]-c.offsetLeft;if(Math.abs(dx)>1)c.animate([{transform:'translate3d('+dx.toFixed(1)+'px,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:240,easing:ez})}}
   /* the row sits in the tray itself, directly under the field being typed in, so it is in view whatever the keyboard is doing */
   {const row=el.closest('.frow');if(row&&b.previousElementSibling!==row)row.after(b)}
-  b.scrollLeft=0;sugPlace();b.classList.add('on')}
+  sugPlace();b.classList.add('on')}
 function sugPick(o){tick();
   if(sugKind==='cat'){$('tx-cat').value=o.cat;txCatMk();$('sug').classList.remove('on');try{$('tx-cat').blur()}catch(e){}return}
   if(sugKind==='desc'){$('tx-desc').value=o.n;if(o.p)$('tx-payee').value=o.p;if(o.c)$('tx-cat').value=o.c}
@@ -3472,7 +3476,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='246';let updAt=0;
+const APP_V='247';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
