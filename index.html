@@ -59,8 +59,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 @keyframes lv1{to{transform:translate3d(38vmax,26vmax,0) scale(1.15)}}@keyframes lv2{to{transform:translate3d(-34vmax,30vmax,0) scale(.9)}}@keyframes lv3{to{transform:translate3d(40vmax,-28vmax,0) scale(1.1)}}@keyframes lv4{to{transform:translate3d(-36vmax,-24vmax,0) scale(1.2)}}@keyframes lv5{to{transform:translate3d(-22vmax,34vmax,0) scale(1.25)}}
 /* the top of the screen: a plain haze that covers whatever colour is drifting there, fading out downwards. In the light it is white and reaches past the middle of the screen, so the name and the header sit on white and the colour only shows lower down; in the dark it is a soft grey behind the clock */
 #topfade{position:fixed;left:0;right:0;top:0;z-index:0;pointer-events:none;height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}}
-:root[data-theme="dark"] #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(52,56,74,.82) 0,rgba(52,56,74,.5) 42%,rgba(52,56,74,.16) 76%,transparent)}:root[data-theme="light"] #topfade{height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(13,17,36,.94) 0,rgba(13,17,36,.62) 42%,rgba(13,17,36,.2) 76%,transparent)}}
+:root[data-theme="dark"] #topfade{height:calc(env(safe-area-inset-top) + 150px);background:linear-gradient(to bottom,rgba(13,17,36,.94) 0,rgba(13,17,36,.62) 42%,rgba(13,17,36,.2) 76%,transparent)}:root[data-theme="light"] #topfade{height:56vh;background:linear-gradient(to bottom,rgba(255,255,255,.96) 0,rgba(255,255,255,.9) 22%,rgba(255,255,255,.72) 45%,rgba(255,255,255,.36) 72%,transparent)}
 #edge{display:none;position:fixed;left:0;right:0;bottom:0;height:110px;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);mask-image:linear-gradient(to top,#000 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.1) 55%,transparent);animation:edgeb 5.5s ease-in-out infinite alternate}
 :root[data-live] #edge{display:block}
 /* in the Living theme the cards hold one even, white carrying a little of the chart's own colour, the same tint as the fill under the line, whatever is passing behind them */
@@ -332,6 +332,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .swacts.r.two{background:none;--sb:#1E8A55}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .swacts.r.two{--sb:#5FE8A2}}:root[data-theme="dark"] .swacts.r.two{--sb:#5FE8A2}:root[data-theme="light"] .swacts.r.two{--sb:#1E8A55}
 .swacts.r.two::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(100% + 18px);pointer-events:none;z-index:0;background:linear-gradient(270deg,color-mix(in srgb,var(--neg) 22%,transparent) 0,color-mix(in srgb,var(--neg) 14%,transparent) 26%,color-mix(in srgb,var(--sb) 14%,transparent) 52%,color-mix(in srgb,var(--sb) 13%,transparent) 80%,color-mix(in srgb,var(--sb) 5%,transparent) 93%,transparent)}.swacts.r.two .swb{position:relative;z-index:1}.swacts.r.two .swb.buy{color:var(--sb)!important}.swacts.r.two .swb.sell{color:var(--neg)!important}
 .ledmore{height:1px}
+/* the icon tray */
+.icn-top{display:grid;place-items:center;padding:6px 0 16px}.icn-top .mk{width:92px;height:92px;font-size:42px;transition:background .2s}#icn-seg{margin-bottom:14px}
+.icn-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.icn-res button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 10px;border-radius:18px;background:var(--card);min-width:0;transition:transform .12s}.icn-res button:active{transform:scale(.95)}.icn-res button.on{box-shadow:inset 0 0 0 2px var(--ink)}.icn-res .mk{width:52px;height:52px}.icn-res small{font-size:11.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the preview and the bar stay put; only the grid of icons slides, with the colours in one row under it */#sh-icn{overflow-y:hidden}#sh-icn #icn-icon{flex:1 1 0;min-height:0;display:flex;flex-direction:column}#sh-icn #icn-grid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:2px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:20px}#sh-icn #icn-logo{flex:1 1 0;min-height:0;overflow-y:auto}#icn-sw{flex:none;margin:8px 0 2px;gap:12px;flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}#icn-sw::-webkit-scrollbar{display:none}#icn-sw button{flex:none}#icn-grid button.on{color:var(--bg)!important}
 /* the account tray */
 .actop{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.acib{position:relative;flex:none;border-radius:50%;transition:transform .12s}.acib:active{transform:scale(.94)}.acib #acc-prev{display:block}
 .acpen{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--shbg,var(--bg));color:var(--ink);box-shadow:0 0 0 1px var(--line)}
@@ -341,7 +345,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .sheet .acrows{padding:0;margin:0 0 12px;overflow:hidden}.sheet .acrows label.row{display:flex;margin:0;font-size:15px;font-weight:500;color:var(--ink);min-height:54px;padding:10px 14px;cursor:pointer}.acrows .t1{flex:none}
 .ain{flex:1;min-width:0;border:0;background:none;text-align:right;font-size:16px;font-weight:600;color:var(--ink);padding:0;outline:0;height:32px}select.ain{-webkit-appearance:none;appearance:none;direction:rtl;text-overflow:ellipsis}.ain::placeholder{color:var(--mute);font-weight:500;opacity:.7}
 .acsw{-webkit-appearance:none;appearance:none;flex:none;margin:0 0 0 auto;width:48px;height:29px;border-radius:15px;background:rgba(var(--hov),.2);position:relative;transition:background .2s;cursor:pointer}.acsw::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.acsw:checked{background:#2FBF71}.acsw:checked::after{transform:translateX(19px)}
-.acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acts{margin-top:12px}
+.acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acedit{margin-top:auto;padding-top:8px}#sh-acc.sheet.mid>.acts{margin-top:0;padding-top:12px}#sh-acc:not(.editing)>.acts{margin-top:auto!important;padding-top:14px!important}
 #tx-disp .caret{display:inline-block;width:2px;height:.82em;margin:0 -1px;border-radius:1px;background:var(--accent,currentColor);vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}#tx-disp .caret.still{animation:none}.sheet.calc .txamt b.mid::after{display:none}
 #tx-pad.trk button:not(.go){color:transparent!important;transition:color .15s}#tx-pad.trk button:not(.go) i{opacity:0}
 .ppg{display:grid;overflow:hidden;margin:18px -16px 0;touch-action:pan-y}
@@ -804,7 +808,10 @@ nav #add:active::before{background:color-mix(in srgb,var(--hero2) 34%,transparen
 #scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
 #scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:560px;margin:0 auto;max-height:92%;overflow-x:hidden;overflow-x:clip;overflow-y:auto;overscroll-behavior:none;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s;visibility:hidden}
-.sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sheet.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),bottom .26s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.9,.25,1),visibility 0s}
+/* One rule for every tray. It opens at its own height and keeps it: nothing that changes inside it, and no keyboard, makes it taller or shorter. Pulling the handle up takes it to the full screen; pulling down from there brings it back, and pulling down again closes it. The longer trays share one middle height. */
+.sheet.mid{height:72%;max-height:none;box-sizing:border-box;display:flex;flex-direction:column}.sheet.mid>*{flex:none}.sheet.mid>.acts{margin-top:auto;padding-top:14px}/* the buttons stay in reach at the foot of the tray while the rest slides under them */.sheet.mid>.acts{position:sticky;z-index:3;bottom:calc(-18px - env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));padding-bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--shbg,var(--bg)) 14px)}
+.sheet.full{height:calc(100% - env(safe-area-inset-top) - 12px)!important;max-height:none!important;box-sizing:border-box}
 .sheet.float{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:28px;max-height:80%;padding-bottom:16px;box-shadow:0 24px 60px rgba(5,20,16,.35);transform:translateY(calc(100% + 60px)) scale(.94)}
 .sheet.float.on{transform:none}
 .gvname{flex:1;min-width:0;border:0;background:none;font:700 23px var(--fd);letter-spacing:-.01em;padding:4px 0;border-bottom:1.5px solid transparent;border-radius:0;outline:none;color:var(--ink)}
@@ -888,15 +895,12 @@ table.rec th{color:var(--mute);font-weight:600}
   </div>
 </div>
 
-<div class="sheet" id="sh-acc" role="dialog" aria-label="Account">
+<div class="sheet mid" id="sh-acc" role="dialog" aria-label="Account">
   <div class="grab"></div>
   <!-- one tray for a new account and for an existing one. Icon and name lead; the icon is the way in to its website logo, a built-in icon and colour, or a photo -->
   <div class="actop"><button type="button" class="acib" id="acc-ib" aria-label="Change the icon" aria-expanded="false"><span id="acc-prev"></span><i class="ph ph-pencil-simple acpen" aria-hidden="true"></i></button>
     <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-name" autocomplete="off" placeholder="Account name" aria-label="Name"></div></div>
-  <div id="acc-icw" class="acicw" hidden>
-    <div class="types" role="group" aria-label="Where the icon comes from"><button type="button" id="acc-find"><i class="ph ph-globe"></i>Website logo</button><button type="button" id="acc-icon"><i class="ph ph-shapes"></i>Icon, colour</button><label for="acc-pic"><i class="ph ph-image"></i>Photo</label></div>
-    <input class="field" id="acc-site" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="Website, for example wise.com" aria-label="Website the logo comes from">
-    <input type="file" id="acc-pic" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+  <div hidden><button type="button" id="acc-find"></button><button type="button" id="acc-icon"></button><input id="acc-site" autocomplete="off"><input type="file" id="acc-pic" accept="image/*"></div>
   <div class="types actype" id="acc-type" role="group" aria-label="Type"><button type="button" data-t="day">Everyday</button><button type="button" data-t="inv">Investment</button></div>
   <input type="checkbox" id="acc-inv" hidden>
   <div class="card acrows">
@@ -929,7 +933,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div id="sv-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">Full insights</button></div>
 </div>
-<div class="sheet" id="sh-lf" role="dialog" aria-label="Filters">
+<div class="sheet mid" id="sh-lf" role="dialog" aria-label="Filters">
   <div class="grab"></div><h3>Filters</h3>
   <div class="card" id="lf-body" style="margin:0"></div>
   <div class="acts"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" data-close>Done</button></div>
@@ -969,7 +973,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn hero-btn" id="tr-save">Save</button></div>
 </div>
 
-<div class="sheet" id="sh-hold" role="dialog" aria-label="Holding">
+<div class="sheet mid" id="sh-hold" role="dialog" aria-label="Holding">
   <div class="grab"></div><h3 id="hd-title">Holding</h3>
   <div id="hd-sym-w"><label for="hd-sym">Code or ticker</label><input class="field" id="hd-sym" autocapitalize="characters" autocorrect="off" autocomplete="off" placeholder="BBCA"></div>
   <div class="two"><div><label for="hd-lots" id="hd-lots-l">Lots</label><input class="field" id="hd-lots" inputmode="decimal" autocomplete="off"></div>
@@ -1032,6 +1036,16 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn del" id="grp-del" aria-label="Delete group"><i class="ph ph-trash"></i></button><button class="btn ghost" data-close>Cancel</button><button class="btn" id="grp-save">Save</button></div>
 </div>
 
+<!-- the icon of an account: a large preview that changes as you choose, and one bar with three ways to choose -->
+<div class="sheet mid" id="sh-icn" role="dialog" aria-label="Account icon">
+  <div class="grab"></div>
+  <div class="icn-top"><span id="icn-prev"></span></div>
+  <div class="types actype" id="icn-seg" role="group" aria-label="Kind of icon"><button type="button" data-m="logo">Logo</button><button type="button" data-m="icon">Icon</button><button type="button" data-m="photo">Photo</button></div>
+  <div id="icn-logo"><input class="field" id="icn-q" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Name, for example Wise" aria-label="Name of the bank or company"><div class="icn-res" id="icn-res"></div><p class="hintl" id="icn-note" style="margin:10px 4px 0"></p></div>
+  <div id="icn-icon"><div class="grid" id="icn-grid"></div><div class="sw icn-sw" id="icn-sw"></div></div>
+  <div id="icn-photo"><p class="hintl" style="margin:6px 4px 0">Your own picture is cut to a square from its middle. Tap Photo again to choose another.</p></div>
+  <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="icn-done">Done</button></div>
+</div>
 <div class="sheet" id="sh-pick" role="dialog" aria-label="Choose an icon">
   <div class="grab"></div><h3 id="pick-title">Icon</h3>
   <div class="sw" id="pick-sw"></div>
@@ -1039,7 +1053,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="pick-save">Use this</button></div>
 </div>
 
-<div class="sheet" id="sh-cards" role="dialog" aria-label="Add a card">
+<div class="sheet mid" id="sh-cards" role="dialog" aria-label="Add a card">
   <div class="grab"></div><h3>Add a card to the header</h3>
   <div id="cards-body"></div>
   <div class="acts"><button class="btn ghost" data-close>Close</button></div>
@@ -1973,8 +1987,8 @@ function render(){applyTheme();const v=(location.hash||'#home').slice(1);const n
 
 /* ---------- sheets ---------- */
 let openSheets=[];
-function openSheet(id){const s=$(id);s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
-function closeSheet(){$('sug').classList.remove('on');const id=openSheets.pop();if(id)$(id).classList.remove('on');if(!openSheets.length)$('scrim').classList.remove('on')}
+function openSheet(id){const s=$(id);clearTimeout(s._ft);s.classList.remove('full');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
+function closeSheet(){$('sug').classList.remove('on');const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',()=>{if(openSheets[openSheets.length-1]!=='sh-ok')closeSheet()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',closeSheet);
 function ask(title,msg,yes){return new Promise(res=>{$('ok-title').textContent=title;$('ok-msg').textContent=msg;$('ok-yes').textContent=yes||'OK';openSheet('sh-ok');
@@ -2113,13 +2127,13 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
       /* any other field: the tray stays exactly where it is. The keyboard comes up over its lower part, and the tray's own contents are slid up inside it until the field, and the suggestions under it, are clear of the keys */
       else{sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
-    else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom=''}}
+    else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';if(sh.dataset.kbl){sh.style.height='';delete sh.dataset.kbl}}}
   if(kb>60)kbStill()}
 let kbPend=0;
 /* how tall the phone's keyboard is taken to be: the height measured the last time it could be measured, or the usual one for this phone, with its row of suggested words */
 function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
 /* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
-function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
+function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;/* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
   if(to!=null&&Math.abs(to-(kbRoom.to==null?-1:kbRoom.to))>2){kbRoom.to=to;try{sh.scrollTo({top:to,behavior:'smooth'})}catch(e){sh.scrollTop=to}setTimeout(()=>{kbRoom.to=null},500)}}
 /* the phone likes to push the whole page up when a keyboard opens; the page is put straight back, so nothing behind the tray, and not the tray itself, moves */
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
@@ -2335,11 +2349,29 @@ function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.c
   if(!a&&preset){if(preset.grp)$('acc-grp').value=preset.grp;if(preset.ccy)$('acc-ccy').value=preset.ccy}
   $('acc-inv').checked=!!(a&&a.inv);const cs=clear($('acc-cash'));cs.append(h('option',{value:'',text:'Choose an account'}));for(const o of S.accounts)if(o!==a&&!o.inv)cs.append(h('option',{value:o.id,text:o.name+' ('+o.ccy+')'}));cs.value=a&&a.cash&&accById(a.cash)?a.cash:'';
   $('acc-lot').value=a&&+a.lot>0?String(a.lot):'';$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';AC.ist=a&&a.inv?(a.ist==='bal'||a.ist==='hold'?a.ist:S.hold.some(x=>x.a===a.id)?'hold':'bal'):'hold';istPaint();
-  $('acc-edit').style.display=a?'':'none';$('acc-open-w').style.display=a?'none':'';$('acc-icw').hidden=true;$('acc-ib').setAttribute('aria-expanded','false');
+  $('sh-acc').classList.toggle('editing',!!a);$('acc-edit').style.display=a?'':'none';$('acc-open-w').style.display=a?'none':'';
   if(a){const ar=isArch(a.grp);$('acc-arch').lastElementChild.textContent=ar?'Restore':'Archive'}accTypePaint();accPrev();openSheet('sh-acc')}
 function accTypePaint(){const inv=$('acc-inv').checked;for(const b of $('acc-type').children){const on=(b.dataset.t==='inv')===inv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
 $('acc-type').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inv=b.dataset.t==='inv';if($('acc-inv').checked===inv)return;tick();$('acc-inv').checked=inv;$('acc-inv').dispatchEvent(new Event('change'));accTypePaint()});
-$('acc-ib').addEventListener('click',()=>{tick();const w=$('acc-icw'),on=w.hidden;w.hidden=!on;$('acc-ib').setAttribute('aria-expanded',on)});
+$('acc-ib').addEventListener('click',()=>{tick();openIcn()});
+/* ---------- the icon tray ---------- */
+let IC={icon:'bank',col:'indigo',img:'',site:'',m:'logo'},icnT=0,icnRun=0;
+function icnPrev(){clear($('icn-prev')).append(accMark({icon:IC.icon,col:IC.col,site:IC.site,img:IC.img},'big'))}
+function icnMode(m){IC.m=m;for(const b of $('icn-seg').children){const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  $('icn-logo').style.display=m==='logo'?'':'none';$('icn-icon').style.display=m==='icon'?'':'none';$('icn-photo').style.display=m==='photo'?'':'none';if(m==='icon')icnGrid()}
+function icnGrid(){const g=clear($('icn-grid'));for(const n of ICONS)g.append(h('button',{type:'button',class:n===IC.icon&&!IC.img&&!IC.site?'on':'','aria-label':n.replace(/-/g,' '),style:'color:'+PAL[IC.col],onclick:()=>{IC.icon=n;IC.img='';IC.site='';tick();icnPrev();icnGrid()}},ico(n,true)));
+  const sw=clear($('icn-sw'));for(const k in PAL)sw.append(h('button',{type:'button',class:k===IC.col?'on':'',style:'--c:'+PAL[k],'aria-label':k,onclick:()=>{IC.col=k;IC.img='';IC.site='';tick();icnPrev();icnGrid()}}))}
+/* a name is turned into the few places its logo is likely to live, and each one that answers is offered as a picture to tap. The address itself is never asked for */
+function icnSites(q){q=String(q||'').trim().toLowerCase();if(q.length<2)return [];const out=[],add=v=>{v=cleanSite(v);if(v&&!out.includes(v))out.push(v)};add(q);add(guessSite(q));
+  for(const k in SITES)if(k.startsWith(q)||q.startsWith(k))add(SITES[k]);const slug=q.replace(/\.[a-z.]+$/,'').replace(/[^a-z0-9]/g,'');if(slug.length>=2)for(const t of ['.com','.co.id','.id','.co.uk','.io'])add(slug+t);return out.slice(0,6)}
+function icnFind(){const run=++icnRun,box=clear($('icn-res')),note=$('icn-note'),sites=icnSites($('icn-q').value);note.textContent=sites.length?'Looking…':'Type the name and its logos appear here to tap.';if(!sites.length)return;let left=sites.length,got=0;const seen=new Set();
+  for(const site of sites)findFav(site).then(f=>f,()=>null).then(f=>{if(run!==icnRun)return;left--;const key=f&&(f.data||f.url);
+    if(f&&key&&!seen.has(key)){seen.add(key);got++;const m=h('span',{class:'mk'});paintLogo(m,f.data||f.url,f.bg,f.full);box.append(h('button',{type:'button',class:site===IC.site?'on':'','aria-label':'Logo from '+site,onclick:e=>{IC.site=site;IC.img='';tick();icnPrev();for(const b of box.children)b.classList.toggle('on',b===e.currentTarget)}},m,h('small',{text:site})))}
+    if(!left)note.textContent=got?'':'No logo was found for that name. Try the name on its own, or use Icon or Photo.';else if(got)note.textContent=''})}
+function openIcn(){IC={icon:AC.icon,col:AC.col,img:AC.img,site:AC.img?'':cleanSite($('acc-site').value),m:'logo'};$('icn-q').value=IC.site||$('acc-name').value.trim();icnPrev();icnMode(IC.img?'photo':IC.site||!AC.acc?'logo':'icon');icnFind();openSheet('sh-icn')}
+$('icn-q').addEventListener('input',()=>{clearTimeout(icnT);icnT=setTimeout(icnFind,380)});
+$('icn-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tick();if(b.dataset.m==='photo'){$('acc-pic').value='';$('acc-pic').click();if(IC.img)icnMode('photo');return}icnMode(b.dataset.m)});
+$('icn-done').addEventListener('click',()=>{tick();AC.icon=IC.icon;AC.col=IC.col;AC.img=IC.img;$('acc-site').value=IC.img?'':IC.site;closeSheet();accPrev()});
 $('acc-arch').addEventListener('click',()=>{const a=AC.acc;if(!a)return;closeSheet();setArch(a,!isArch(a.grp))});
 function istPaint(){for(const b of $('acc-ist').children){b.classList.toggle('on',b.dataset.s===AC.ist);b.setAttribute('aria-pressed',b.dataset.s===AC.ist)}
   $('acc-ist-h').textContent=AC.ist==='bal'?'For a fund or a savings product you see as one number. You type the new value now and then, and the change is saved as growth.':'For a broker where you own several things. Each one is listed with its own amount and price, and the account adds them up.';$('acc-lot-w').style.display=AC.ist==='bal'?'none':''}
@@ -2351,7 +2383,7 @@ $('acc-find').addEventListener('click',()=>{const cur=cleanSite($('acc-site').va
   $('acc-site').value=g;AC.img='';tick();accPrev()});
 $('acc-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=144;const k=Math.min(im.width,im.height),x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,144,144);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,144,144);AC.img=c.toDataURL('image/jpeg',.86);$('acc-site').value='';tick();accPrev()}catch(e){toast('That picture could not be used.')}};
+    x.fillStyle='#fff';x.fillRect(0,0,144,144);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,144,144);const pic=c.toDataURL('image/jpeg',.86);tick();if(openSheets.includes('sh-icn')){IC.img=pic;IC.site='';icnPrev();icnMode('photo')}else{AC.img=pic;$('acc-site').value='';accPrev()}}catch(e){toast('That picture could not be used.')}};
     im.onerror=()=>toast('That file is not a picture.');im.src=String(rd.result)};rd.readAsDataURL(f)});
 $('acc-icon').addEventListener('click',()=>openPick($('acc-name').value||'Account',{i:AC.icon,c:AC.col},(i,c)=>{AC.icon=i;AC.col=c;AC.img='';$('acc-site').value='';accPrev()}));
 $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
@@ -2919,17 +2951,24 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
   function start(x,y,target){g=null;if(!openSheets.length||!target||!target.closest)return;const sh=target.closest('.sheet'),id=openSheets[openSheets.length-1];
     const inner=target.closest('#tx-scroll');if(!sh||sh.id!==id||id==='sh-ok'||((sh.scrollTop>2||(inner&&inner.scrollTop>2))&&!target.closest('.grab')))return;
     /* a pull can start on a field too, unless that field is the one being typed in */
-    if(target.closest('textarea,.chips,#tx-kb,input[type=range]')||(document.activeElement&&document.activeElement!==document.body&&document.activeElement.contains(target)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)))return;g={sh,x,y,dy:0,t:Date.now(),on:false}}
+    if(target.closest('textarea,.chips,#tx-kb,input[type=range]')||(document.activeElement&&document.activeElement!==document.body&&document.activeElement.contains(target)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)))return;g={sh,x,y,dy:0,t:Date.now(),on:false,grab:!!target.closest('.grab')||y-sh.getBoundingClientRect().top<44}}
   /* the very first downward movement takes the sheet, before the phone starts its own scrolling and stops listening */
   function move(x,y,ev){if(!g)return;const raw=y-g.y,dx=Math.abs(x-g.x);g.dy=Math.max(0,raw);
-    if(!g.on){if(raw<-9||(dx>14&&dx>raw*1.7)){g=null;return}if(raw<2)return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
+    if(g.up){if(ev.cancelable)ev.preventDefault();g.dh=Math.max(-40,-raw);g.sh.style.height=Math.min(g.hmax,g.h0+g.dh)+'px';return}
+    if(!g.on){if(raw<-9&&dx<24&&g.grab&&!g.sh.classList.contains('full')&&!g.sh.classList.contains('float')&&g.sh.id!=='sh-ok'){g.up=true;g.h0=g.sh.offsetHeight;g.hmax=window.innerHeight-12;g.was=g.sh.style.height;g.sh.style.transition='none';g.sh.style.maxHeight='none';g.sh.style.boxSizing='border-box';g.sh.style.height=g.h0+'px';return}
+      if(raw<-9||(dx>14&&dx>raw*1.7)){g=null;return}if(raw<2)return;g.on=true;g.t1=performance.now();g.sh.style.transition='none';g.sh.style.willChange='transform'}
     if(ev.cancelable)ev.preventDefault();g.max=Math.max(g.max||0,g.dy);g.py=g.ly;g.pt=g.lt;g.ly=y;g.lt=performance.now();
     g.sh.style.transform='translate3d(0,'+g.dy+'px,0)';$('scrim').style.opacity=String(Math.max(.25,1-g.dy/420))}
-  function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;if((s0.max||0)>10)eat=Date.now();$('scrim').style.opacity='';
+  function end(){if(!g)return;const s0=g;g=null;
+    if(s0.up){eat=Date.now();const sh=s0.sh,go=(s0.dh||0)>36;sh.style.transition='';void sh.offsetHeight;
+      if(go){tick();sh.classList.add('full');sh.style.height='';setTimeout(()=>{sh.style.maxHeight='';sh.style.boxSizing=''},400)}
+      else{sh.style.height=s0.h0+'px';setTimeout(()=>{if(!sh.classList.contains('full')){sh.style.height=s0.was||'';sh.style.maxHeight='';sh.style.boxSizing=''}},400)}return}
+    if(!s0.on)return;if((s0.max||0)>10)eat=Date.now();$('scrim').style.opacity='';
     const still=performance.now()-(s0.lt||0)>140,v=still?0:Math.max(s0.pt?(s0.ly-s0.py)/Math.max(1,s0.lt-s0.pt):0,s0.dy/Math.max(1,s0.lt-s0.t1)),far=Math.min(90,s0.sh.offsetHeight*.2),shut=s0.dy>far||(s0.dy>22&&v>.24);
     /* let go: it glides the rest of the way, down or back up, at an unhurried pace */
     s0.sh.style.transition='transform '+(shut?500:420)+'ms cubic-bezier(.3,.5,.3,1),visibility 0s linear '+(shut?500:0)+'ms';setTimeout(()=>{s0.sh.style.transition='';s0.sh.style.willChange=''},560);
-    if(shut){dragJust=Date.now();tick();closeSheet()}
+    if(shut&&s0.sh.classList.contains('full')){dragJust=Date.now();tick();const sh=s0.sh,hf=sh.offsetHeight;sh.style.height=hf+'px';sh.classList.remove('full');void sh.offsetHeight;sh.style.height=sh.dataset.kbl?'':'';}
+    else if(shut){dragJust=Date.now();tick();closeSheet()}
     s0.sh.getBoundingClientRect();s0.sh.style.transform=''}
   document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
   document.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
@@ -3026,7 +3065,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='221';let updAt=0;
+const APP_V='223';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
