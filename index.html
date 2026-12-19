@@ -370,7 +370,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .setl{padding:0 16px}.setl .card{margin:0}.setl .sumh:first-child{margin-top:4px}.setl .row .t2.neg{color:var(--neg)}.setl label.row{cursor:pointer}
 #more-body.ipg .sec{padding-left:2px;padding-right:2px}#more-body.ipg .pad{padding-left:0;padding-right:0}
 :root.amb-off .stars i{animation-play-state:paused!important}
-.clist .crow{position:relative;transition:background .15s}.sgh{display:flex;align-items:center;gap:6px;margin:22px 18px 0}.sgh .gvname.sgn{font-size:20px;padding:2px 0}.sgh .mk[disabled]{opacity:.3}.sga{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 16px 0}.sga .pill{height:36px;font-size:13px}.clist{position:relative}.clist .crow{transition:background .15s,transform .22s cubic-bezier(.25,.8,.3,1)}.clist .crow.lift{transition:none}/* the handle: three short bars at the right of every row, shown only while a row is being moved */.clist .cgrip{display:none;flex:none;width:22px;flex-direction:column;gap:3.5px;align-items:center;justify-content:center;margin-left:6px}.clist .cgrip i{display:block;width:18px;height:2px;border-radius:1px;background:var(--mute);opacity:.7}.clist.arranging .cgrip{display:flex}.clist.arranging .cfold{display:none}
+.clist .crow{position:relative;transition:background .15s}.sgh{display:flex;align-items:center;gap:6px;margin:22px 18px 0}.sgh .gvname.sgn{font-size:20px;padding:2px 0}.sgh .mk[disabled]{opacity:.3}.sga{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 16px 0}.sga .pill{height:36px;font-size:13px}.curlist{overflow:hidden}.crrow{position:relative;cursor:pointer;transition:transform .24s cubic-bezier(.25,.8,.3,1)}.crrow .crate{flex:none;font:600 12px var(--fb);color:var(--mute);padding:8px 6px;margin:-8px 0;border-radius:10px;font-variant-numeric:tabular-nums}.crrow button.crate:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}.crrow .crate.need{color:var(--neg)}.crrow .ctick{flex:none;width:18px;font-size:17px;color:var(--ink);opacity:0;text-align:center}.crrow.on .ctick{opacity:1}.crrow .crin{flex:none;width:118px;height:34px;border-radius:10px;border:0;padding:0 10px;text-align:right;font:600 14px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);outline:none}.crrow .crm{position:absolute;top:0;bottom:0;left:100%;width:92px;background:var(--neg);color:#fff;font:700 13.5px var(--fb)}.crrow.sw{transform:translate3d(-92px,0,0)}.clist{position:relative}.clist .crow{transition:background .15s,transform .22s cubic-bezier(.25,.8,.3,1)}.clist .crow.lift{transition:none}/* the handle: three short bars at the right of every row, shown only while a row is being moved */.clist .cgrip{display:none;flex:none;width:22px;flex-direction:column;gap:3.5px;align-items:center;justify-content:center;margin-left:6px}.clist .cgrip i{display:block;width:18px;height:2px;border-radius:1px;background:var(--mute);opacity:.7}.clist.arranging .cgrip{display:flex}.clist.arranging .cfold{display:none}
 .clist .crow.sub{padding-left:40px}.clist .crow.sub.shut{display:none}.clist .cfold{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;display:grid;place-items:center;border-radius:50%;color:var(--mute);font-size:16px}.clist .cfold i{transition:transform .22s cubic-bezier(.3,.85,.25,1)}.clist .crow:not(.open) .cfold i{transform:rotate(-90deg)}.clist .cfold:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}/* while one is held, the others wiggle as the accounts on Home do */.clist.arranging .crow:not(.lift){animation:rowwig .2s ease-in-out infinite alternate;transform-origin:50% 50%}.clist.arranging .crow:not(.lift):nth-child(2n){animation-duration:.23s;animation-direction:alternate-reverse}@media (prefers-reduced-motion:reduce){.clist.arranging .crow{animation:none!important}}.clist .crow.sub .mk{width:28px;height:28px;font-size:14px}.clist .crow>i:last-child{color:var(--mute);opacity:.55;font-size:18px}
 .clist .crow.lift{z-index:5;background:var(--shbg,var(--bg));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px var(--line);border-radius:16px;transition:none;pointer-events:none}
 .clist .crow.tb::before,.clist .crow.ta::after{content:"";position:absolute;left:14px;right:14px;height:3px;border-radius:2px;background:var(--ink);z-index:4}.clist .crow.tb::before{top:-2px}.clist .crow.ta::after{bottom:-2px}.clist .crow.ti{background:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}
@@ -1337,8 +1337,12 @@ const localDb=(()=>{let dbp;
     collection:c=>({get:async()=>({docs:(await scan(IDBKeyRange.bound(c+'/',c+'/\uffff'))).map(([k,v])=>snap(k.slice(c.length+1),v)),metadata:{fromCache:false}})}),
     dump:async()=>{const o={};for(const [k,v] of await scan())o[k]=v;return o},
     restore:docs=>run('readwrite',s=>{s.clear();for(const k in docs)s.put(docs[k],k)})}})();
+/* the currencies page keeps two small lists on the phone: codes added by hand that have no rate yet, and codes taken off the list, which the daily refresh must not bring back */
+const ccyOff=()=>{try{return new Set(JSON.parse(localStorage.getItem('mt-ccyoff')||'[]'))}catch(e){return new Set()}},ccyAdded=()=>{try{const l=JSON.parse(localStorage.getItem('mt-ccyadd')||'[]');return Array.isArray(l)?l.filter(c=>/^[A-Z]{3}$/.test(c)):[]}catch(e){return []}};
+const ccySet=(k,l)=>{try{localStorage.setItem(k,JSON.stringify([...l]))}catch(e){}};
+async function saveFx(src){const all=Object.assign({},S.fx);delete all.IDR;await tryW(()=>S.db.doc('meta/fx').set({r:all,at:S.fxAt||today(),src:src||'entered by hand'}));cache={}}
 async function refreshRates(quiet){
-  const want=[...new Set(['USD','GBP',...S.accounts.map(a=>a.ccy),...Object.keys(S.fx)])].filter(c=>c!=='IDR'&&/^[A-Z]{3}$/.test(c)),r={};
+  const off=ccyOff(),used=new Set(S.accounts.map(a=>a.ccy)),want=[...new Set(['USD','GBP',...used,...Object.keys(S.fx),...ccyAdded()])].filter(c=>c!=='IDR'&&/^[A-Z]{3}$/.test(c)&&(used.has(c)||!off.has(c))),r={};
   await Promise.all(want.map(async c=>{try{const res=await fetch('https://api.frankfurter.dev/v2/rate/'+c+'/IDR');if(!res.ok)return;const d=await res.json();if(d&&+d.rate>0)r[c]=+d.rate}catch(e){}}));
   if(!Object.keys(r).length){if(!quiet)toast('Rates could not be fetched. Enter them by hand.');return false}
   const all=Object.assign({},S.fx,r);delete all.IDR;
@@ -2330,20 +2334,29 @@ acc(body){
       h('button',{class:'pill',onclick:async ev=>{if(S.ghide.has(g))S.ghide.delete(g);else S.ghide.add(g);tick();try{await saveGroups()}catch(e){toast(errMsg(e))}render()}},hid?'Show amounts':'Hide amounts'),
       !fixed?h('button',{class:'pill','aria-label':'Delete the group '+g,onclick:async()=>{if(!await ask('Delete the group '+g+'?','Its accounts are kept and move to Other.','Delete'))return;try{S.groups=groupNames().filter(x=>x!==g);S.ghide.delete(g);for(const a of S.accounts)if(a.grp===g){a.grp='';await saveAcc(a)}await saveGroups();toast('Group removed');render()}catch(e){toast(errMsg(e))}}},ico('trash')):null))}
   body.append(h('div',{style:'display:flex;justify-content:center;margin:22px 0 8px'},h('button',{class:'addc','aria-label':'New group',onclick:()=>{tick();openGrp(null)}},ico('plus'),h('span',{text:'New group'}))))},
-cur(body){const ccys=[...new Set(S.accounts.map(a=>a.ccy))].sort();
-  body.append(h('div',{class:'sec'},h('h2',{text:'Show amounts in'})));
-  if(!ccys.length)body.append(h('p',{class:'note',text:'Add an account first. Totals are then shown in the currency you choose here.'}));
-  else body.append(h('div',{class:'card'},ccys.map(c=>h('button',{class:'row','aria-pressed':c===S.disp?'true':'false',onclick:()=>{if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};renderMore()}},h('span',{class:'mk sm tk',style:'--c:var(--'+(c===S.disp?'ink':'mute')+')'},c),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:S.accounts.filter(a=>a.ccy===c).length+' accounts'})),c===S.disp?h('i',{class:'ph ph-check'}):null))));
-  /* rates */
-  const others=[...new Set(S.accounts.map(a=>a.ccy).concat(Object.keys(S.fx)))].filter(c=>c!=='IDR').sort();
-  body.append(h('div',{class:'sec'},h('h2',{text:'Exchange rates'}),h('span',{class:'sub',text:S.fxAt?'set '+S.fxAt:''})));
-  if(!others.length)body.append(h('p',{class:'note',text:'Rates appear here when you have an account in a currency other than rupiah. They refresh by themselves once a day when the phone is online.'}));
-  else{const box=h('div',{class:'card in'});
-    for(const c of others)box.append(h('label',{for:'fx-'+c,style:'display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin:0 2px 5px',text:'Rupiah for 1 '+c}),h('input',{class:'field',id:'fx-'+c,inputmode:'decimal',value:S.fx[c]||'',style:'margin-bottom:12px',autocomplete:'off'}));
-    box.append(h('button',{class:'btn ghost',style:'width:100%;margin-bottom:10px',text:'Fetch today\'s rates',onclick:()=>refreshRates(false)}));
-    box.append(h('button',{class:'btn',style:'width:100%',text:'Save rates',onclick:async ev=>{const r={};for(const c of others){const v=parseAmt($('fx-'+c).value);if(v>0)r[c]=v}
-      ev.target.disabled=true;try{await tryW(()=>S.db.doc('meta/fx').set({r,at:today(),src:'entered by hand'}));S.fx=Object.assign({IDR:1},r);S.fxAt=today();cache={};toast('Rates saved');render()}catch(e){toast(errMsg(e))}ev.target.disabled=false}}));
-    body.append(box)}},
+cur(body){
+  /* One list: the currencies in use. A tap on a row makes it the one amounts are shown in, and it carries the tick. On the right, small, is what one unit is worth in rupiah; it refreshes by itself once a day, and a tap on it lets the figure be typed by hand. A row is taken off by swiping it to the left, unless an account is kept in that currency. The plus adds one. */
+  const used=new Map();for(const a of S.accounts)used.set(a.ccy,(used.get(a.ccy)||0)+1);const off=ccyOff();
+  const list=[...new Set(['IDR',...used.keys(),...Object.keys(S.fx),...ccyAdded()])].filter(c=>/^[A-Z]{3}$/.test(c)&&(c==='IDR'||used.has(c)||!off.has(c))).sort((a,b)=>a==='IDR'?-1:b==='IDR'?1:a.localeCompare(b));
+  const card=h('div',{class:'card curlist'});let openRow=null;const shut=()=>{if(openRow){openRow.classList.remove('sw');openRow=null}};
+  const pick=c=>{if(c===S.disp)return;if(!S.fx[c]){toast('Set a rate for '+c+' first');return}S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};renderMore()};
+  for(const c of list){const n=used.get(c)||0,rate=S.fx[c],on=c===S.disp;
+    const rt=c==='IDR'?h('span',{class:'crate',text:'Base'}):h('button',{class:'crate'+(rate?'':' need'),'aria-label':'Rate for '+c+'. Tap to set by hand',text:rate?fmt(rate,'IDR'):'Set rate'});
+    const row=h('div',{class:'row crrow'+(on?' on':''),'data-c':c,role:'button','aria-pressed':on?'true':'false'},h('span',{class:'mk sm tk',style:'--c:var(--'+(on?'ink':'mute')+')'},c),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:n?n+(n===1?' account':' accounts'):'No accounts'})),rt,h('i',{class:'ph ph-check ctick','aria-hidden':'true'}),
+      c==='IDR'?null:h('button',{class:'crm','aria-label':'Remove '+c,text:'Remove'}));
+    row.addEventListener('click',e=>{if(Date.now()-dragJust<400)return;if(openRow){shut();return}if(e.target.closest('.crate,.crm,input'))return;pick(c)});
+    if(c!=='IDR'){
+      rt.addEventListener('click',e=>{e.stopPropagation();if(openRow){shut();return}tick();const inp=h('input',{class:'crin',inputmode:'decimal',autocomplete:'off','aria-label':'Rupiah for 1 '+c,value:rate?String(Math.round(rate*100)/100):'',placeholder:'Rupiah for 1 '+c});rt.replaceWith(inp);inp.focus();try{inp.select()}catch(e){}
+        let done=false;const save=async()=>{if(done)return;done=true;const v=parseAmt(inp.value);if(v>0&&v!==rate){try{S.fx[c]=v;S.fxAt=today();await saveFx('entered by hand');ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));toast('Rate saved')}catch(err){toast(errMsg(err))}}render()};
+        inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();inp.blur()}});inp.addEventListener('blur',save)});
+      row.querySelector('.crm').addEventListener('click',async e=>{e.stopPropagation();if(n){toast(n+(n===1?' account is':' accounts are')+' kept in '+c);shut();return}tick();try{delete S.fx[c];await saveFx();const o=ccyOff();o.add(c);ccySet('mt-ccyoff',o);ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));if(S.disp===c){S.disp='IDR';try{localStorage.setItem('mt-disp','IDR')}catch(e2){}}toast(c+' removed')}catch(err){toast(errMsg(err))}render()});
+      let g=null;row.addEventListener('touchstart',e=>{g=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false}:null},{passive:true});
+      row.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<12)return;g.on=true}if(e.cancelable)e.preventDefault();e.stopPropagation();g.dx=dx},{passive:false});
+      row.addEventListener('touchend',()=>{if(!g||!g.on){g=null;return}const dx=g.dx||0;g=null;dragJust=Date.now();if(dx<-36){if(openRow&&openRow!==row)shut();row.classList.add('sw');openRow=row;tick()}else if(dx>20&&openRow===row)shut()})}
+    card.append(row)}
+  const more=['USD','GBP','EUR','SGD','MYR','JPY','AUD','CNY','SAR','KRW','THB','HKD','CHF','CAD','AED','INR'].filter(c=>!list.includes(c));
+  const add=h('button',{class:'addc','aria-label':'Add a currency',onclick:()=>{tick();popMenu(add,more.map(c=>({label:c,on:false,fn:async()=>{const o=ccyOff();o.delete(c);ccySet('mt-ccyoff',o);ccySet('mt-ccyadd',[...new Set([...ccyAdded(),c])]);renderMore();const ok=await refreshRates(true).catch(()=>false);if(S.fx[c])ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));else toast('No rate found for '+c+'. Tap Set rate to enter one');renderMore()}})))}},ico('plus'),h('span',{text:'Add currency'}));
+  body.append(card,h('div',{style:'display:flex;justify-content:center;margin:14px 0'},add))},
 theme(body){
   /* theme */
   const sw=(t)=>{const c=THEMES[t],bg=t==='living'?'conic-gradient(from 200deg,#2F6BFF,#8A5BFF,#FF6FA8,#FFB25B,#35D6C2,#2F6BFF)':c==='auto'?'conic-gradient(#15564A 0 33%,#6B5927 0 66%,#6D3933 0)':c?'linear-gradient(135deg,'+c[1]+','+c[0]+')':'linear-gradient(135deg,#15564A,#0E3B33)';
@@ -3523,7 +3536,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
   const cur=()=>{const v=document.querySelector('.view.on');return v?v.id.slice(2):'home'};
   function dest(dx){const c=cur();if(c==='port')return dx>0?'home':null;const i=ORDER.indexOf(c);if(i<0)return null;return dx<0?ORDER[i+1]||null:ORDER[i-1]||null}
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest||swipe||txSw)return;
-    if(t.closest('#v-home .hero,#p-acc,.icc,.idsw,.idots,.ipg .hsp,.ipks,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
+    if(t.closest('#v-home .hero,#p-acc,.icc,.idsw,.idots,.curlist,.ipg .hsp,.ipks,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
   function begin(dx){const to=dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
     if(c==='home')homeY=sc.scrollTop;
     const keep=to==='home'&&(c==='port'||c==='ledger')&&homeY>0?homeY:0;g.keep=keep;
@@ -3577,7 +3590,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='262';let updAt=0;
+const APP_V='263';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
