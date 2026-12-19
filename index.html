@@ -542,7 +542,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 #v-home.hedit .hero{cursor:default}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-#v-home,#v-ledger,#v-insights,#v-more{position:relative;isolation:isolate}body.accpg #v-ledger>.stars{display:none!important}
+#v-home,#v-ledger,#v-insights,#v-more{position:relative;isolation:isolate}body.accpg #v-ledger>.stars,body.accpg #v-ledger>.sky{display:none!important}
 /* dark theme, Home only: a few faint stars over the top of the page, down to about the big number. They are part of the page, so they leave with it when it is scrolled. Each of the three layers is one small element carrying its stars as shadows; one layer is still and two breathe slowly by opacity alone, and they rest with the other drifting lights */
 .stars{display:none;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
 .stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
@@ -551,6 +551,15 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 @keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{display:block}}:root[data-theme="dark"] .stars{display:block}
 @media (prefers-reduced-motion:reduce){.stars i{animation:none!important}}
+.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(to bottom,rgba(92,152,236,.3) 0,rgba(120,174,240,.17) 26%,rgba(160,200,246,.07) 52%,rgba(200,224,250,0) 78%);-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
+.sky i{position:absolute;left:-40%;width:180%;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0,rgba(255,255,255,.6) 38%,rgba(255,255,255,0) 72%);will-change:transform,opacity}
+.sky i:nth-child(1){top:calc(env(safe-area-inset-top) - 14px);height:58px;animation:haze1 23s ease-in-out infinite alternate}
+.sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 30px);height:70px;animation:haze2 31s ease-in-out infinite alternate}
+.sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 78px);height:84px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
+@keyframes haze1{from{transform:translate3d(-14%,0,0) scaleY(.8);opacity:.12}to{transform:translate3d(12%,0,0) scaleY(1.1);opacity:.92}}
+@keyframes haze2{from{transform:translate3d(13%,0,0) scaleY(1.1);opacity:.9}to{transform:translate3d(-12%,0,0) scaleY(.8);opacity:.1}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky{display:none}}:root[data-theme="dark"] .sky{display:none}
+:root.amb-off .sky i{animation-play-state:paused!important}@media (prefers-reduced-motion:reduce){.sky i{animation:none!important;opacity:.5}}
 #hero-ring{position:absolute;left:6px;right:6px;border-radius:30px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.85,.25,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 26px 70px rgba(10,20,40,.20),0 4px 14px rgba(10,20,40,.08),inset 0 0 0 1px rgba(var(--hov),.10);--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C)}
 #v-home.hedit #hero-ring{opacity:1;transform:none}
 /* the colours travel round the card's edge as one long gradient, each running into the next with no head or tail: a fine line, with a wider and much fainter band of the same colours just inside it. A wheel of colour turns behind a fixed cut-out of the edge, so the phone only has to turn a picture it has already drawn */
@@ -1545,7 +1554,7 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
-const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
+const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2','haze1','haze2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
 /* The background is also drawn less often than the rest of the app: the wide drifting lights fifteen times a second, the glow at the foot and the beams thirty. Its animations are held paused and stepped forward by hand at those rates, so the phone composes a new background frame only that often; everything touched or tapped still runs at the screen's full rate. */
 let ambTouch=performance.now(),ambHoldT=0,ambRest=false,ambTimer=0,ambLoop=0,ambRate=1,ambSlowDown=0,ambSeen=new Map(),ambScan=0,ambOdd=false,ambLast=0;
 const ambAnims=()=>{try{return document.getAnimations().filter(a=>AMB_SLOW.has(a.animationName)||AMB_FAST.has(a.animationName))}catch(e){return []}};
@@ -1946,6 +1955,8 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
   for(let i=0;i<64;i++){const x=(rnd()*W).toFixed(1),y=(Math.pow(rnd(),1.5)*H).toFixed(1),big=rnd()<.16,a=(.3+rnd()*.5+(big?.15:0)).toFixed(2),sp=big?.55:rnd()<.5?.1:0,glow=big?2.2:0;L[i%3].push(x+'px '+y+'px '+glow+'px '+sp+'px rgba('+(rnd()<.25?'198,214,255':'255,255,255')+','+a+')')}
   for(const sky of skies)[...sky.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')});
   /* now and then one star falls: a short streak that crosses part of the sky and is gone in under a second. One small element moved by transform and opacity, a few times a minute at most, and never while the page is hidden, off Home, scrolled past the sky, or resting */
+  /* by day the same place holds a morning sky: a faint blue that deepens toward the top, with three long bands of haze that drift slowly across it and thicken and thin, so the blue shows through and is covered again. Only transform and opacity move */
+  for(const sky of skies)sky.after(h('div',{class:'sky','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{})));
   for(const sky of skies)sky.append(h('b',{}));const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const fall=()=>{setTimeout(fall,7000+rnd()*13000);const now=document.querySelector('.view.on>.stars'),sh=now&&now.querySelector('b');if(calm||document.hidden||!sh||!sh.animate||getComputedStyle(now).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
     const x=W*(.3+rnd()*.65),y=6+rnd()*70,len=90+rnd()*90,ang=148+rnd()*22,r=ang*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;sh.style.left=x.toFixed(0)+'px';sh.style.top=y.toFixed(0)+'px';
@@ -3450,7 +3461,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='240';let updAt=0;
+const APP_V='241';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
