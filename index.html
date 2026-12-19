@@ -659,7 +659,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #pinbar{position:fixed;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);max-width:560px;margin:0 auto;display:flex;gap:8px;padding:0 12px;align-items:center;visibility:hidden;pointer-events:none}
 #pinbar.on{visibility:visible;pointer-events:auto}
 #pinbar{flex-wrap:wrap}#pinbar .search{display:none;flex:1 0 100%;margin:0}#pinbar.find .search{display:block}/* the pinned search field is dressed exactly as the month pill beside it: the same surface, the same height and rounding, and no outline */
-#pinbar .search input,#v-ledger .search input{margin:0;height:40px;background:var(--card);border:0;box-shadow:none;border-radius:18px}#pinbar .search i,#v-ledger .search i{top:11px}
+#pinbar .search input{margin:0;height:44px;background:var(--card);border:1px solid transparent;box-shadow:none;border-radius:18px}
 /* pinned, the field floats over the list, so it frosts what is behind it; it stays glass, but what is typed can be read */
 #pinbar .search input{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
 /* the search field is clipped by its own rounded box, so a focus outline could only ever show as slivers at the corners; it has none */
@@ -3798,7 +3798,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='297';let updAt=0;
+const APP_V='298';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
