@@ -1990,7 +1990,7 @@ function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.
   const bl=new Set(allCats());for(const c of [...bl])if(c.includes('►'))bl.add(c.split('►')[0].trim());const tops=new Set([...bl].filter(c=>!c.includes('►')&&[...bl].some(k=>k.startsWith(c+' ►'))));
   for(const c of [...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:tops.has(c)?c+' (whole category)':c.includes('►')?'   '+c.split('►').map(x=>x.trim()).join(' › '):c,selected:c===cat?'':null}));
   if(cat)sel.value=cat;sel.disabled=!!has;$('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';
-  const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();openSheet('sh-bud');if(!has)setTimeout(()=>{try{$('bud-amt').focus()}catch(e){}},350)}
+  const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();openSheet('sh-bud')}
 function budHint(){const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
   const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='Amounts are in '+S.disp+'.';return}
   const avg=ms.reduce((t,a)=>t+budSpent(c,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+fmt(avg,S.disp,{short:true})+' a month on this over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+S.disp+'.'}
@@ -2802,14 +2802,17 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
       /* typing the amount: the tray drops so the number sits just above the keys; any other field: the whole tray rides on top of the keyboard */
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
       /* any other field: the tray stays exactly where it is. The keyboard comes up over its lower part, and the tray's own contents are slid up inside it until the field, and the suggestions under it, are clear of the keys */
-      else{sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
+      else{if(sh.classList.contains('full')||sh.dataset.kbl||sh.offsetHeight-kbGuess()>=170)sh.style.bottom='';sh.style.maxHeight='';kbRoom(sh,f,kbGuess())}}
     else if(sh.style.bottom||sh.style.paddingBottom){/* the room is given back only when no field in the tray is being typed in any more */if(IOS&&sh.contains(document.activeElement)&&kbField(document.activeElement))continue;sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';sh.classList.remove('kb');if(sh.dataset.kbl){sh.style.height='';delete sh.dataset.kbl}}}
   if(kb>60)kbStill()}
 let kbPend=0;
 /* how tall the phone's keyboard is taken to be: the height measured the last time it could be measured, or the usual one for this phone, with its row of suggested words */
 function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
 /* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
-function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;/* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}sh.classList.add('kb');const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
+function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;
+  /* a short tray, one that would sit wholly or nearly wholly behind the keys, cannot make room inside itself: it rides up on top of the keyboard instead, whole, with its buttons */
+  if(!sh.classList.contains('full')&&!sh.dataset.kbl&&sh.offsetHeight-kb<170){sh.classList.add('kb');sh.style.paddingBottom='';const want=Math.round(kb)+'px';if(sh.style.bottom!==want)sh.style.bottom=want;return}
+ /* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}sh.classList.add('kb');const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
   if(to!=null&&Math.abs(to-(kbRoom.to==null?-1:kbRoom.to))>2){kbRoom.to=to;try{sh.scrollTo({top:to,behavior:'smooth'})}catch(e){sh.scrollTop=to}setTimeout(()=>{kbRoom.to=null},500)}}
 /* the phone likes to push the whole page up when a keyboard opens; the page is put straight back, so nothing behind the tray, and not the tray itself, moves */
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
@@ -3818,7 +3821,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='316';let updAt=0;
+const APP_V='317';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
