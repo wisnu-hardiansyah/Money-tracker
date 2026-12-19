@@ -551,11 +551,11 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 @keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{display:block}}:root[data-theme="dark"] .stars{display:block}
 @media (prefers-reduced-motion:reduce){.stars i{animation:none!important}}
-.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(to bottom,rgba(92,152,236,.3) 0,rgba(120,174,240,.17) 26%,rgba(160,200,246,.07) 52%,rgba(200,224,250,0) 78%);-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
+.sky{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 330px);z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(to bottom,rgba(78,142,236,.52) 0,rgba(100,160,240,.36) 20%,rgba(130,182,244,.22) 42%,rgba(165,204,248,.11) 66%,rgba(200,224,250,0) 100%);-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent);mask-image:linear-gradient(#000 0,#000 45%,transparent)}
 .sky i{position:absolute;left:-40%;width:180%;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0,rgba(255,255,255,.6) 38%,rgba(255,255,255,0) 72%);will-change:transform,opacity}
 .sky i:nth-child(1){top:calc(env(safe-area-inset-top) - 14px);height:58px;animation:haze1 23s ease-in-out infinite alternate}
 .sky i:nth-child(2){top:calc(env(safe-area-inset-top) + 30px);height:70px;animation:haze2 31s ease-in-out infinite alternate}
-.sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 78px);height:84px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
+.sky i:nth-child(3){top:calc(env(safe-area-inset-top) + 92px);height:110px;animation:haze1 39s ease-in-out -14s infinite alternate-reverse}
 @keyframes haze1{from{transform:translate3d(-14%,0,0) scaleY(.8);opacity:.12}to{transform:translate3d(12%,0,0) scaleY(1.1);opacity:.92}}
 @keyframes haze2{from{transform:translate3d(13%,0,0) scaleY(1.1);opacity:.9}to{transform:translate3d(-12%,0,0) scaleY(.8);opacity:.1}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky{display:none}}:root[data-theme="dark"] .sky{display:none}
@@ -3461,7 +3461,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='241';let updAt=0;
+const APP_V='242';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
