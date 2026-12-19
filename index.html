@@ -339,7 +339,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 /* Insights: the grid and its pages */
 .igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 16px 0}
 .icard{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:2px;padding:14px 14px 13px;border-radius:22px;background:var(--card);min-height:132px;min-width:0;transition:transform .14s;box-shadow:var(--hedge,none)}.icard:active{transform:scale(.97)}.igrid{position:relative}.icard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.igrid.arranging .icard{touch-action:none;animation:cardwig .19s ease-in-out infinite alternate}.igrid.arranging .icard:nth-child(2n){animation-duration:.21s;animation-direction:alternate-reverse}.igrid.arranging .icard:active{transform:none}.igrid .icard.lift{animation:none;z-index:5;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.34);will-change:transform}.iarrw{position:relative;height:0;z-index:3}.iarrd{position:absolute;right:16px;bottom:10px;padding:7px 18px;border-radius:99px;background:var(--card);color:var(--ink);font:600 14px var(--fb,inherit);opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}.iarrd.on{opacity:1;pointer-events:auto;transform:none}
-@keyframes cardwig{from{rotate:-.8deg}to{rotate:.8deg}}@media (prefers-reduced-motion:reduce){.igrid.arranging .icard{animation:none}}
+@keyframes rowwig{from{rotate:-.32deg}to{rotate:.32deg}}@keyframes cardwig{from{rotate:-.8deg}to{rotate:.8deg}}@media (prefers-reduced-motion:reduce){.igrid.arranging .icard{animation:none}}
 .ict{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ict>i{font-size:15px;color:var(--mute)}.itag{font:600 10.5px var(--fb);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:3px 8px;border-radius:9px;background:rgba(var(--hov),.1)}
 .icn{font:600 13px var(--fb);color:var(--mute)}.icf{font:700 21px/1.25 var(--fd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.icf.dim{opacity:.35}.ics{font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ics.pos{color:var(--pos)}.ics.neg{color:var(--neg)}.icard.soon{opacity:.72}
 .ipg{padding:0 16px}.itop{display:flex;align-items:center;gap:12px;padding:calc(30px + env(safe-area-inset-top)) 0 6px}.itop h2{flex:1;min-width:0;margin:0;font:700 24px/1.1 var(--fd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.irng{flex:none}
@@ -369,7 +369,7 @@ html:root[data-live] #hero-alt .sbars button .col i.inc.kp{--kg:color-mix(in srg
 .setl{padding:0 16px}.setl .card{margin:0}.setl .sumh:first-child{margin-top:4px}.setl .row .t2.neg{color:var(--neg)}.setl label.row{cursor:pointer}
 #more-body.ipg .sec{padding-left:2px;padding-right:2px}#more-body.ipg .pad{padding-left:0;padding-right:0}
 :root.amb-off .stars i{animation-play-state:paused!important}
-.clist .crow{position:relative;transition:background .15s}.clist .crow.sub{padding-left:40px}.clist .crow.sub .mk{width:28px;height:28px;font-size:14px}.clist .crow>i:last-child{color:var(--mute);opacity:.55;font-size:18px}
+.clist .crow{position:relative;transition:background .15s}.clist .crow.sub{padding-left:40px}.clist .crow.sub.shut{display:none}.clist .cfold{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;display:grid;place-items:center;border-radius:50%;color:var(--mute);font-size:16px}.clist .cfold i{transition:transform .22s cubic-bezier(.3,.85,.25,1)}.clist .crow:not(.open) .cfold i{transform:rotate(-90deg)}.clist .cfold:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}/* while one is held, the others wiggle as the accounts on Home do */.clist.arranging .crow:not(.lift){animation:rowwig .2s ease-in-out infinite alternate;transform-origin:50% 50%}.clist.arranging .crow:not(.lift):nth-child(2n){animation-duration:.23s;animation-direction:alternate-reverse}@media (prefers-reduced-motion:reduce){.clist.arranging .crow{animation:none!important}}.clist .crow.sub .mk{width:28px;height:28px;font-size:14px}.clist .crow>i:last-child{color:var(--mute);opacity:.55;font-size:18px}
 .clist .crow.lift{z-index:5;background:var(--shbg,var(--bg));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px var(--line);border-radius:16px;transition:none;pointer-events:none}
 .clist .crow.tb::before,.clist .crow.ta::after{content:"";position:absolute;left:14px;right:14px;height:3px;border-radius:2px;background:var(--ink);z-index:4}.clist .crow.tb::before{top:-2px}.clist .crow.ta::after{bottom:-2px}.clist .crow.ti{background:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:inset 0 0 0 2px var(--ink);border-radius:14px}
 /* the icon tray */
@@ -956,7 +956,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div id="tx-pad" class="npad" aria-label="Number pad. Swipe sideways for the calculator">
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="/" class="op">÷</button><button data-k="back" class="op" aria-label="Delete"><i class="ph ph-backspace"></i></button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="*" class="op">×</button><button data-k="clear" class="op">C</button>
-    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button><button data-k="done" class="go" id="tx-go" aria-label="Done"><i class="ph-bold ph-check"></i></button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button><button data-k="done" class="go" id="tx-go" aria-label="Done"><i class="ph ph-check"></i></button>
     <button data-k="0">0</button><button data-k="000">000</button><button data-k=".">.</button><button data-k="+" class="op">+</button>
   </div>
   </div>
@@ -1510,7 +1510,7 @@ document.querySelector('nav a[href="#ledger"]').addEventListener('click',()=>{if
 let flySpot=null,flyHome=null,flyUntil=0;try{flySpot=JSON.parse(localStorage.getItem('mt-fly')||'null')}catch(e){}
 function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   r0=r0||(from&&from.getBoundingClientRect());if(calm||!from||!from.animate||!r0||!r0.width||r0.top+r0.height<0||r0.top>innerHeight){nav();return}
-  const E='cubic-bezier(.22,.8,.24,1)',D=300,ghost=from.cloneNode(true);let k0=1;
+  const E='cubic-bezier(.22,.8,.24,1)',D=240,ghost=from.cloneNode(true);let k0=1;
   ambHold(620);ghost.style.cssText+=';position:fixed;left:'+r0.left+'px;top:'+r0.top+'px;margin:0;z-index:60;pointer-events:none;transform-origin:0 0;zoom:1;visibility:visible;will-change:transform;-webkit-clip-path:circle(50%);clip-path:circle(50%)';document.body.append(ghost);
   /* the travelling copy is kept round by its own outline, because a rounded picture can lose its corners for a moment while it is being moved; and its size is read from the copy itself, at its natural size */
   k0=r0.width/(ghost.offsetWidth||r0.width);ghost.style.transform='scale('+k0+')';
@@ -1538,8 +1538,8 @@ function accFly(from,id,dir,r0,nav){const calm=matchMedia('(prefers-reduced-moti
     if(dir>0){const g=view.querySelector('.aglow');void g
       const head=d.el.closest('.lacc'),blocks=[...head.children].filter(c=>!c.contains(d.el)).slice(0,1).concat([d.el.nextElementSibling]).filter(Boolean),tail=[];let nx=head.nextElementSibling;while(nx){tail.push(nx);nx=nx.nextElementSibling}
       /* the header's own lines come up together, then everything under the header as one block each */
-      for(const c of [...head.children].filter(c=>!c.contains(d.el)).concat([d.el.nextElementSibling]).filter(Boolean).filter(shown))c.animate([{opacity:0},{opacity:1}],{duration:240,delay:70,easing:'ease-out',fill:'backwards'});
-      for(const c of tail.filter(shown))c.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:280,delay:110,easing:E,fill:'backwards'})}
+      for(const c of [...head.children].filter(c=>!c.contains(d.el)).concat([d.el.nextElementSibling]).filter(Boolean).filter(shown))c.animate([{opacity:0},{opacity:1}],{duration:190,delay:40,easing:'ease-out',fill:'backwards'});
+      for(const c of tail.filter(shown))c.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:220,delay:70,easing:E,fill:'backwards'})}
     else for(const c of [...view.children].filter(shown))c.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'})})()},dir<0?90:0))}
 function accBack(){if(backHere()){goBackLink();return}const b=document.querySelector('.view.on .la-id'),mk=b&&b.querySelector('.mk'),id=location.hash==='#port'?PT:S.facc;if(!mk){go('home');return}const r=b.getBoundingClientRect();accFly(mk,id,-1,{left:r.left,top:r.top,width:r.height,height:r.height},()=>go('home'))}
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
@@ -1813,7 +1813,9 @@ const saveBudget=()=>tryW(()=>S.db.doc('meta/budget').set({m:S.budget}));
 const budLimit=c=>{const b=S.budget[c];if(!b)return null;const v=conv(b.v,b.ccy,S.disp);return v==null?null:v};
 const budSpent=(c,cats)=>{let t=0;for(const [n,v] of cats)if(n===c||n.startsWith(c+' ►'))t+=v;return t};
 function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.budCat=cat||'';
-  for(const c of allCats().filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:c,selected:c===cat?'':null}));
+  /* a budget can sit on a whole category, which then counts everything inside it, or on a single subcategory. Whole categories are listed even when nothing has been filed directly under them */
+  const bl=new Set(allCats());for(const c of [...bl])if(c.includes('►'))bl.add(c.split('►')[0].trim());const tops=new Set([...bl].filter(c=>!c.includes('►')&&[...bl].some(k=>k.startsWith(c+' ►'))));
+  for(const c of [...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:tops.has(c)?c+' (whole category)':c.includes('►')?'   '+c.split('►').map(x=>x.trim()).join(' › '):c,selected:c===cat?'':null}));
   if(cat)sel.value=cat;sel.disabled=!!has;$('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';
   const lim=has?budLimit(cat):null;$('bud-amt').value=lim?String(Math.round(lim*100)/100):'';budHint();openSheet('sh-bud');if(!has)setTimeout(()=>{try{$('bud-amt').focus()}catch(e){}},350)}
 function budHint(){const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
@@ -1827,7 +1829,7 @@ $('bud-see').addEventListener('click',()=>{const c=$('bud-cat').value;closeSheet
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
 /* a small list that drops from a button, in the same style as the currency list */
 function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.remove();if(old._for===bt)return}const r=bt.getBoundingClientRect();
-  const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},items.map(o=>h('button',{role:'option',class:o.on?'on':'','aria-selected':o.on?'true':'false',onclick:e=>{e.stopPropagation();pop.remove();if(!o.on)o.fn()}},opt.fit?h('span',{class:'pml'},h('span',{text:o.label})):o.label,o.on?h('i',{class:'ph-bold ph-check'}):null)));
+  const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},items.map(o=>h('button',{role:'option',class:o.on?'on':'','aria-selected':o.on?'true':'false',onclick:e=>{e.stopPropagation();pop.remove();if(!o.on)o.fn()}},opt.fit?h('span',{class:'pml'},h('span',{text:o.label})):o.label,o.on?h('i',{class:'ph ph-check'}):null)));
   pop._for=bt;document.body.append(pop);
   /* a long list is given the room between its button and the bar at the foot of the screen, and slides inside that room under the finger, without moving the page behind it. When the button sits low, the list opens upward from it */
   {const below=innerHeight-r.bottom-108,above=r.top-64,up=below<190&&above>below,room=Math.min(opt.fit?252:1e4,Math.max(140,up?above:below));pop.style.maxHeight=room+'px';
@@ -1987,9 +1989,13 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
     const sp=prev?(prev.sp>=1?.72+rnd()*.14:1.16+rnd()*.16):.86+rnd()*.3;now._tr={th,sp};
     const dx=Math.cos(th*Math.PI/180),dy0=Math.sin(th*Math.PI/180),X0=-24,X1=w+24,Y0=-24,Y1=hi+95;let ta=-1e9,tb=1e9;if(Math.abs(dx)>1e-6){const a1=(X0-px)/dx,a2=(X1-px)/dx;ta=Math.max(ta,Math.min(a1,a2));tb=Math.min(tb,Math.max(a1,a2))}{const a1=(Y0-py)/dy0,a2=(Y1-py)/dy0;ta=Math.max(ta,Math.min(a1,a2));tb=Math.min(tb,Math.max(a1,a2))}
     const fl=rnd()<.5,x0=px+(fl?tb:ta)*dx,y0=py+(fl?tb:ta)*dy0,x1=px+(fl?ta:tb)*dx,y1=py+(fl?ta:tb)*dy0,L=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI,T=Math.max(22000,L/12.3*1000)*sp,F=30000,seg=L/TRN,each=T/TRN;
-    b.style.transform='translate3d('+x0.toFixed(0)+'px,'+y0.toFixed(0)+'px,0) rotate('+ang.toFixed(2)+'deg)';b._busy=true;if(first!=='second'&&rnd()<.3)setTimeout(()=>trail('second'),2500+rnd()*9000);let dy=0;
-    [...b.children].forEach((u,k)=>{u.style.left=(k*seg-seg*.22).toFixed(1)+'px';u.style.width=(seg*1.44).toFixed(1)+'px';dy=Math.max(-5,Math.min(5,dy*.35+(rnd()*2-1)*4.2));const D=each+F,a=each/D,m=a+(1-a)*.5;
-      const an=u.animate([{transform:'translate3d(0,0,0) scale(0,.2)',opacity:.9,offset:0},{transform:'translate3d(0,0,0) scale(1,.2)',opacity:.9,offset:a},{transform:'translate3d(0,'+(dy*.55).toFixed(1)+'px,0) scale(1.03,.72)',opacity:.46,offset:m},{transform:'translate3d(0,'+dy.toFixed(1)+'px,0) scale(1.06,1.25)',opacity:0,offset:1}],{duration:D,delay:k*each,easing:'linear',fill:'both'});if(k===TRN-1)an.onfinish=an.oncancel=()=>{b._busy=false}})};
+    /* the same trail is laid in the sky of every tab at once, so it is still there, at the same stage, when the tab is changed; only the tab on screen costs anything to draw */
+    const bi=[...now.querySelectorAll('b')].indexOf(b),twins=[...document.querySelectorAll('.view>.sky')].map(k=>k.querySelectorAll('b')[bi]).filter(Boolean),dys=[];let dy=0;for(let k=0;k<TRN;k++){dy=Math.max(-5,Math.min(5,dy*.35+(rnd()*2-1)*4.2));dys.push(dy)}
+    if(first!=='second'&&rnd()<.3)setTimeout(()=>trail('second'),2500+rnd()*9000);
+    for(const tb of twins){tb.style.transform='translate3d('+x0.toFixed(0)+'px,'+y0.toFixed(0)+'px,0) rotate('+ang.toFixed(2)+'deg)';tb._busy=true;
+      [...tb.children].forEach((u,k)=>{u.style.left=(k*seg-seg*.22).toFixed(1)+'px';u.style.width=(seg*1.44).toFixed(1)+'px';const D=each+F,a=each/D,m=a+(1-a)*.5,d=dys[k];
+        /* it thins away on a curve that eases out, so the last of it fades to nothing and never blinks off */
+        const an=u.animate([{transform:'translate3d(0,0,0) scale(0,.2)',opacity:.9,offset:0},{transform:'translate3d(0,0,0) scale(1,.2)',opacity:.9,offset:a},{transform:'translate3d(0,'+(d*.55).toFixed(1)+'px,0) scale(1.03,.72)',opacity:.4,offset:m},{transform:'translate3d(0,'+(d*.85).toFixed(1)+'px,0) scale(1.05,1.05)',opacity:.12,offset:m+(1-m)*.6},{transform:'translate3d(0,'+d.toFixed(1)+'px,0) scale(1.06,1.25)',opacity:0,offset:1}],{duration:D,delay:k*each,easing:'linear',fill:'both'});if(tb===b&&k===TRN-1)an.onfinish=an.oncancel=()=>{for(const q of twins)q._busy=false}})}};
   setTimeout(()=>trail(true),1500);
   const fall=()=>{setTimeout(fall,7000+rnd()*13000);const now=document.querySelector('.view.on>.stars'),sh=now&&now.querySelector('b');if(calm||document.hidden||!sh||!sh.animate||getComputedStyle(now).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
     const x=W*(.3+rnd()*.65),y=6+rnd()*70,len=90+rnd()*90,ang=148+rnd()*22,r=ang*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;sh.style.left=x.toFixed(0)+'px';sh.style.top=y.toFixed(0)+'px';
@@ -2254,14 +2260,14 @@ function renderMore(){const body=clear($('more-body')),hd=document.querySelector
       if(k==='ver'){card.append(h('div',{class:'row'},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:'Money tracker'}),h('div',{class:'t2',text:sub[k]+' · checks for a newer one each time it opens'}))));continue}
       card.append(h('button',{class:'row',onclick:()=>{tick();SET.pg=k;renderMore();$('scroll').scrollTop=0}},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:name}),h('div',{class:'t2'+(k==='bak'&&(daysB==null||daysB>30)?' neg':''),text:sub[k]})),ico('caret-right')))}
     wrap.append(card)}
-  body.append(wrap,h('p',{class:'note',style:'margin:16px 20px 0',text:'Everything is kept on this phone only. A backup file is the one copy that survives if the app is removed.'}))}
+  body.append(wrap)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav a[data-v]'))BACKS=[]},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[data-v="more"]');if(a&&SET.pg){SET.pg=null;if(location.hash==='#more'){renderMore();$('scroll').scrollTop=0}}},true);
 const SETP={
 acc(body){
   if(S.accounts.length){const lack=S.accounts.filter(a=>!a.site&&!a.img&&guessSite(a.name));
     /* the card that offered Add account and Find icons stood here; accounts are added from Home */
-    body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('p',{style:'margin:0 0 10px',text:invAccs().length?invAccs().length+(invAccs().length===1?' investment account':' investment accounts')+', '+S.hold.length+' holdings. Prices last checked '+(S.pxAt||'never')+'.':'No investment accounts yet. Paste a setup text, or open an account, choose Edit and tick Investment account.'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
+    body.append(h('div',{class:'sec'},h('h2',{text:'Investments'})),h('div',{class:'card in'},h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill solid',onclick:()=>{$('su-text').value='';$('su-hint').textContent='';openSheet('sh-setup')}},ico('clipboard-text'),'Paste setup'),h('label',{class:'pill',for:'ico-file',style:'cursor:pointer;margin:0;color:var(--ink)'},ico('images'),'Load icon file')),h('p',{class:'note',style:'margin:10px 0 0',text:'An icon file holds pictures for your holdings. They stay on this phone and are included in your backup.'})))}
   /* account groups */
   const gn=groupNames();
   body.append(h('div',{class:'sec'},h('h2',{text:'Account groups'}),h('span',{class:'sub',text:gn.length?'Order shown on the home page':''})));
@@ -2272,7 +2278,7 @@ acc(body){
 cur(body){const ccys=[...new Set(S.accounts.map(a=>a.ccy))].sort();
   body.append(h('div',{class:'sec'},h('h2',{text:'Show amounts in'})));
   if(!ccys.length)body.append(h('p',{class:'note',text:'Add an account first. Totals are then shown in the currency you choose here.'}));
-  else body.append(h('div',{class:'card'},ccys.map(c=>h('button',{class:'row','aria-pressed':c===S.disp?'true':'false',onclick:()=>{if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};renderMore()}},h('span',{class:'mk sm tk',style:'--c:var(--'+(c===S.disp?'ink':'mute')+')'},c),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:S.accounts.filter(a=>a.ccy===c).length+' accounts'})),c===S.disp?h('i',{class:'ph-bold ph-check'}):null))));
+  else body.append(h('div',{class:'card'},ccys.map(c=>h('button',{class:'row','aria-pressed':c===S.disp?'true':'false',onclick:()=>{if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};renderMore()}},h('span',{class:'mk sm tk',style:'--c:var(--'+(c===S.disp?'ink':'mute')+')'},c),h('span',{class:'tx'},h('div',{class:'t1',text:c}),h('div',{class:'t2',text:S.accounts.filter(a=>a.ccy===c).length+' accounts'})),c===S.disp?h('i',{class:'ph ph-check'}):null))));
   /* rates */
   const others=[...new Set(S.accounts.map(a=>a.ccy).concat(Object.keys(S.fx)))].filter(c=>c!=='IDR').sort();
   body.append(h('div',{class:'sec'},h('h2',{text:'Exchange rates'}),h('span',{class:'sub',text:S.fxAt?'set '+S.fxAt:''})));
@@ -2291,7 +2297,7 @@ theme(body){
   body.append(h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(MODES).map(m=>h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.mode===m?600:500)+';color:'+(S.mode===m?'var(--ink)':'var(--mute)'),'aria-pressed':S.mode===m?'true':'false',onclick:()=>setMode(m)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+MODE_SW[m]+';box-shadow:'+(S.mode===m?'0 0 0 3px var(--bg),0 0 0 5px var(--ink)':'inset 0 0 0 1px rgba(128,128,128,.35)')}),MODES[m]))),
     h('p',{class:'note',style:'margin:12px 0 0',text:'Auto follows the phone: light by day and dark at night, if the phone is set to change by itself.'})));},
-text(body){body.append(h('div',{class:'card'},Object.keys(TXT).map(k=>h('button',{class:'row','aria-pressed':k===TXTK?'true':'false',onclick:()=>{TXTK=k;try{localStorage.setItem('mt-text',k)}catch(e){}tick();applyText();renderMore()}},h('span',{class:'mk sm',style:'--c:var(--'+(k===TXTK?'ink':'mute')+')'},h('b',{style:'font:700 '+({s:11,m:13,l:15,xl:17})[k]+'px var(--fd)',text:'Aa'})),h('span',{class:'tx'},h('div',{class:'t1',text:TXT[k][0]}),h('div',{class:'t2',text:k==='m'?'The size the app was drawn for':TXT[k][1]+' of standard'})),k===TXTK?h('i',{class:'ph-bold ph-check'}):null))),
+text(body){body.append(h('div',{class:'card'},Object.keys(TXT).map(k=>h('button',{class:'row','aria-pressed':k===TXTK?'true':'false',onclick:()=>{TXTK=k;try{localStorage.setItem('mt-text',k)}catch(e){}tick();applyText();renderMore()}},h('span',{class:'mk sm',style:'--c:var(--'+(k===TXTK?'ink':'mute')+')'},h('b',{style:'font:700 '+({s:11,m:13,l:15,xl:17})[k]+'px var(--fd)',text:'Aa'})),h('span',{class:'tx'},h('div',{class:'t1',text:TXT[k][0]}),h('div',{class:'t2',text:k==='m'?'The size the app was drawn for':TXT[k][1]+' of standard'})),k===TXTK?h('i',{class:'ph ph-check'}):null))),
     h('p',{class:'note',style:'margin:12px 4px 0',text:'This changes the size of words and numbers through the phone itself. Labels inside charts keep their size.'}))},
 imp(body){const nTx=[...S.months.values()].reduce((t,m)=>t+m.rows.length,0);
   /* import */
@@ -2339,22 +2345,26 @@ async function catPlace(name,ref,where){const t=catTree(),all=[];for(const top o
   if(ref!=null){const i=rest.indexOf(ref);if(i>-1){if(where==='before')at=i;else{at=i+1;if(where!=='afterRow')while(at<rest.length&&rest[at].startsWith(ref+' ►'))at++}}}
   rest.splice(at,0,...blk);const nc=new Map();for(const n of rest)nc.set(n,S.cats.get(n)||catMeta(n));S.cats=nc;cache={};await saveCats()}
 SETP.cat=function(body){const t=catTree(),use=catUse(),cnt=n=>{let c=0;for(const [k,v] of use)if(k===n||k.startsWith(n+' ►'))c+=v;return c};
-  body.append(h('div',{style:'display:flex;gap:8px;margin:6px 0 12px'},h('button',{class:'pill solid',onclick:()=>{tick();openCat(null)}},ico('plus'),'New category')),
-    h('p',{class:'note',style:'margin:0 4px 12px',text:'Tap one to rename it, change its icon or put it inside another. Press and hold to move it: let go between two to reorder, or on top of one to put it inside.'}));
-  if(!t.tops.length){body.append(h('p',{class:'note',text:'No categories yet.'}));return}
+  /* a category that holds others can be folded shut, so the list is short enough to find things in; which ones are open is remembered on the phone. They start folded */
+  let open=[];try{open=JSON.parse(localStorage.getItem('mt-catopen')||'[]')}catch(e){}open=new Set(Array.isArray(open)?open:[]);
+  const add=h('div',{style:'display:flex;justify-content:center;margin:12px 0'},h('button',{class:'addc','aria-label':'New category',onclick:()=>{tick();openCat(null)}},ico('plus'),h('span',{text:'New category'})));
+  if(!t.tops.length){body.append(h('p',{class:'note',text:'No categories yet.'}),add);return}
   const list=h('div',{class:'card clist',id:'cat-list2'});
-  for(const top of t.tops){const m=catMeta(top),ks=t.kids.get(top),c=cnt(top);list.append(h('button',{class:'row crow','data-cat':top,onclick:()=>{if(Date.now()-dragJust<500)return;tick();openCat(top)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:top}),h('div',{class:'t2',text:(ks.length?ks.length+(ks.length===1?' inside · ':' inside · '):'')+(c?c.toLocaleString('en-GB')+(c===1?' transaction':' transactions'):'Not used yet')})),ico('dots-six-vertical')));
-    for(const k of ks){const mk=catMeta(k),ck=use.get(k)||0;list.append(h('button',{class:'row crow sub','data-cat':k,onclick:()=>{if(Date.now()-dragJust<500)return;tick();openCat(k)}},mark(mk.i,mk.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:k.slice(k.indexOf('►')+1).trim()}),h('div',{class:'t2',text:ck?ck.toLocaleString('en-GB')+(ck===1?' transaction':' transactions'):'Not used yet'})),ico('dots-six-vertical')))}}
-  body.append(list);catDrag(list)};
+  for(const top of t.tops){const m=catMeta(top),ks=t.kids.get(top),c=cnt(top),isOpen=open.has(top);
+    const fold=ks.length?h('span',{class:'cfold',role:'button','aria-label':(isOpen?'Fold ':'Open ')+top,'aria-expanded':isOpen?'true':'false'},ico('caret-down')):null;
+    const row=h('button',{class:'row crow'+(ks.length?' par':'')+(isOpen?' open':''),'data-cat':top,onclick:()=>{if(Date.now()-dragJust<500)return;tick();openCat(top)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:top}),h('div',{class:'t2',text:(ks.length?ks.length+' inside · ':'')+(c?c.toLocaleString('en-GB')+(c===1?' transaction':' transactions'):'Not used yet')})),fold);list.append(row);
+    const subs=[];for(const k of ks){const mk=catMeta(k),ck=use.get(k)||0,el=h('button',{class:'row crow sub'+(isOpen?'':' shut'),'data-cat':k,onclick:()=>{if(Date.now()-dragJust<500)return;tick();openCat(k)}},mark(mk.i,mk.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:k.slice(k.indexOf('►')+1).trim()}),h('div',{class:'t2',text:ck?ck.toLocaleString('en-GB')+(ck===1?' transaction':' transactions'):'Not used yet'})));subs.push(el);list.append(el)}
+    if(fold){const flip=e=>{e.stopPropagation();e.preventDefault();if(Date.now()-dragJust<500)return;tick();const now=!row.classList.contains('open');row.classList.toggle('open',now);fold.setAttribute('aria-expanded',now?'true':'false');for(const el of subs){el.classList.toggle('shut',!now);if(now&&el.animate)el.animate([{opacity:0,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],{duration:200,delay:subs.indexOf(el)*22,easing:'cubic-bezier(.25,.8,.3,1)',fill:'backwards'})}if(now)open.add(top);else open.delete(top);try{localStorage.setItem('mt-catopen',JSON.stringify([...open]))}catch(e){}};fold.addEventListener('click',flip)}}
+  body.append(list,add);catDrag(list)};
 function catDrag(list){let g=null,timer=0;const clr=()=>{for(const r of list.querySelectorAll('.tb,.ta,.ti'))r.classList.remove('tb','ta','ti')};
   const aim=(x,y)=>{const r=[...list.children].find(el=>{if(el===g.el)return false;const q=el.getBoundingClientRect();return y>=q.top&&y<q.bottom});if(!r)return null;const q=r.getBoundingClientRect(),f=(y-q.top)/q.height,sub=r.classList.contains('sub');return {r,name:r.dataset.cat,sub,zone:f<.3?'before':f>.7?'after':sub?'after':'in'}};
   list.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const el=e.target.closest('.crow');if(!el)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;clearTimeout(timer);g={el,x,y,on:false,name:el.dataset.cat};
-    timer=setTimeout(()=>{if(!g||g.el!==el)return;g.on=true;g.y0=g.ly!=null?g.ly:g.y;tick();el.classList.add('lift');ambHold(400)},380)},{passive:true});
+    timer=setTimeout(()=>{if(!g||g.el!==el)return;g.on=true;g.y0=g.ly!=null?g.ly:g.y;tick();list.classList.add('arranging');el.classList.add('lift');ambHold(400)},380)},{passive:true});
   list.addEventListener('touchmove',e=>{if(!g)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;g.ly=y;
     if(!g.on){if(Math.abs(x-g.x)>9||Math.abs(y-g.y)>9){clearTimeout(timer);g=null}return}
     if(e.cancelable)e.preventDefault();const sc=$('scroll');if(y<130)sc.scrollTop-=9;else if(y>innerHeight-150)sc.scrollTop+=9;
     g.el.style.transform='translate3d(0,'+(y-g.y0)+'px,0) scale(1.02)';clr();const a=aim(x,y);g.aim=a;if(a)a.r.classList.add(a.zone==='before'?'tb':a.zone==='in'?'ti':'ta')},{passive:false});
-  const end=async()=>{clearTimeout(timer);if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();clr();s0.el.classList.remove('lift');s0.el.style.transform='';const a=s0.aim;if(!a||a.name===s0.name)return;
+  const end=async()=>{clearTimeout(timer);if(!g)return;const s0=g;g=null;if(!s0.on)return;dragJust=Date.now();clr();list.classList.remove('arranging');s0.el.classList.remove('lift');s0.el.style.transform='';const a=s0.aim;if(!a||a.name===s0.name)return;
     const X=s0.name,names=catNames(),hasKids=names.some(n=>n.startsWith(X+' ►')),R=a.name,P=catTop(R);let nw=X,ref=R,where=a.zone;
     if(a.zone==='in'){if(hasKids){toast('Move what is inside '+X+' out first');return}if(X.startsWith(R+' ►')&&catTop(X)===R){return}nw=R+CSEP+catLeafN(X);ref=R;where='after'}
     else if(a.sub){if(hasKids){ref=P;where=a.zone==='before'?'before':'after'}else{nw=P+CSEP+catLeafN(X);ref=R;where=a.zone==='before'?'before':'afterRow'}}
@@ -2611,7 +2621,7 @@ function calcDraw(){const d=$('tx-disp'),e=CALC.s,hasOp=/\d[-+*\/]/.test(e),v=ca
   calcPaint(d,e);d.classList.toggle('zero',!e);
   dispFit(d);
   $('tx-amt').value=isNaN(v)||v<0?'':String(v);
-  const go=$('tx-go');clear(go);if(hasOp)go.textContent='=';else go.append(h('i',{class:'ph-bold ph-check'}));
+  const go=$('tx-go');clear(go);if(hasOp)go.textContent='=';else go.append(h('i',{class:'ph ph-check'}));
   const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+calcNum(String(v))}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
 function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);if(!(cur===want||isNaN(cur)&&isNaN(want)&&!$('tx-amt').value)){CALC.s=isNaN(want)?'':String(Math.abs(want))}if(!$('tx-sub').dataset.eq)calcDrawLite()}
 function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;calcPaint(d,e);d.classList.toggle('zero',!e);dispFit(d)}
@@ -2930,7 +2940,7 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
   bt.addEventListener('click',()=>{if(Date.now()-held<700)return;const p=$('cur-pop');if(p){p.remove();return}tick();meMenu()})})();
 function curPop(at){const old=$('cur-pop');if(old){old.remove();return}const bt=at||$('disp-seg'),r=bt.getBoundingClientRect();
   const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},allCcys().map(c=>h('button',{role:'option',class:c===S.disp?'on':'','aria-selected':c===S.disp?'true':'false',
-    onclick:e=>{e.stopPropagation();pop.remove();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}},c,c===S.disp?h('i',{class:'ph-bold ph-check'}):null)));
+    onclick:e=>{e.stopPropagation();pop.remove();if(c===S.disp)return;S.disp=c;try{localStorage.setItem('mt-disp',c)}catch(e){}tick();cache={};render()}},c,c===S.disp?h('i',{class:'ph ph-check'}):null)));
   document.body.append(pop);requestAnimationFrame(()=>pop.classList.add('on'));
   const shut=e=>{if(pop.contains(e.target)||bt.contains(e.target))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
@@ -3503,7 +3513,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='255';let updAt=0;
+const APP_V='256';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
