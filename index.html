@@ -3509,10 +3509,13 @@ async function setArch(a,on){const name=groupNames().find(isArch)||'Archive';
       if(go){tick();sh.classList.add('full');sh.style.height='';sh.scrollTop=s0.top0||0;setTimeout(()=>{sh.style.maxHeight='';sh.style.boxSizing=''},400)}
       else{sh.style.height=s0.h0+'px';setTimeout(()=>{if(!sh.classList.contains('full')){sh.style.height=s0.was||'';sh.style.maxHeight='';sh.style.boxSizing=''}},400)}return}
     if(!s0.on)return;if((s0.max||0)>10)eat=Date.now();$('scrim').style.opacity='';
-    const still=performance.now()-(s0.lt||0)>140,v=still?0:Math.max(s0.pt?(s0.ly-s0.py)/Math.max(1,s0.lt-s0.pt):0,s0.dy/Math.max(1,s0.lt-s0.t1)),far=Math.min(90,s0.sh.offsetHeight*.2),shut=s0.dy>far||(s0.dy>22&&v>.24);
+    const still=performance.now()-(s0.lt||0)>140,v=still?0:Math.max(s0.pt?(s0.ly-s0.py)/Math.max(1,s0.lt-s0.pt):0,s0.dy/Math.max(1,s0.lt-s0.t1)),isFull=s0.sh.classList.contains('full'),far=Math.min(90,s0.sh.offsetHeight*.2),
+      /* a full-screen tray: let go in the upper half and it settles back to its own size; dragged past halfway, or flicked, it closes */
+      gone=isFull&&(s0.dy>window.innerHeight*.5||(s0.dy>40&&v>1.1)),shut=isFull?s0.dy>18:(s0.dy>far||(s0.dy>22&&v>.24));
     /* let go: it glides the rest of the way, down or back up, at an unhurried pace */
     s0.sh.style.transition='transform '+(shut?500:420)+'ms cubic-bezier(.3,.5,.3,1),visibility 0s linear '+(shut?500:0)+'ms';setTimeout(()=>{s0.sh.style.transition='';s0.sh.style.willChange=''},560);
-    if(shut&&s0.sh.classList.contains('full')){dragJust=Date.now();tick();const sh=s0.sh,hf=sh.offsetHeight;sh.style.height=hf+'px';sh.classList.remove('full');void sh.offsetHeight;sh.style.height=sh.dataset.kbl?'':'';}
+    if(gone){dragJust=Date.now();tick();closeSheet()}
+    else if(shut&&isFull){dragJust=Date.now();tick();const sh=s0.sh,hf=sh.offsetHeight;sh.style.height=hf+'px';sh.classList.remove('full');void sh.offsetHeight;sh.style.height=sh.dataset.kbl?'':'';}
     else if(shut){dragJust=Date.now();tick();closeSheet()}
     s0.sh.getBoundingClientRect();s0.sh.style.transform=''}
   document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
@@ -3618,7 +3621,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='268';let updAt=0;
+const APP_V='269';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
