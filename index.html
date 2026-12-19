@@ -1655,6 +1655,8 @@ const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 /* the point that rides the tip of a line does not pop into being at the start: it fades in over the first part of the draw, about a quarter of it and never more than 0.28s, so it is quick in a tray and unhurried on a page, and the same everywhere */
 function dotIn(els,t0,dur){const now=performance.now(),D=Math.max(140,Math.min(280,dur*.26)),late=now-t0;if(late>=D)return;for(const e of els)if(e&&e.animate)try{e.animate([{opacity:0},{}],{duration:D,delay:Math.max(0,-late),easing:'ease-out',fill:'backwards'}).currentTime=Math.max(0,late)}catch(x){}}
 /* the line in a tray runs in parallel with the tray: it sets off with the tap, quick at first, so that it is about half drawn as the tray lands, and then glides the rest of the way at leisure */
+/* in a tray, or on a page that is itself arriving, the whole chart also comes up out of nothing over the time the tray takes to open, so it arrives with the tray instead of being found already there */
+function softIn(svg,t0){const late=performance.now()-t0,D=440;if(late>=D||!svg.animate)return;try{const a=svg.animate([{opacity:0},{}],{duration:D,easing:'cubic-bezier(.4,0,.6,1)',fill:'backwards',delay:Math.max(0,-late)});a.currentTime=Math.max(0,late)}catch(e){}}
 const TRAY_MS=1100,TRAY_LEAD=0,TSEEN=new Set();function trayT0(k){if(TSEEN.has(k))return 0;TSEEN.add(k);return performance.now()+TRAY_LEAD}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')TSEEN.clear()});
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
@@ -1728,7 +1730,7 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
     extra.style.opacity=0;extra.style.transition='opacity '+(dur<1200?'.3s':'.5s');ambHold(Math.max(0,o.t0-performance.now())+dur+120);
     const cp=SVG('clipPath',{id:id+'c'}),rc=SVG('rect',{x:0,y:-10,width:0,height:H+20});cp.append(rc);defs.append(cp);body.setAttribute('clip-path','url(#'+id+'c)');
     const line=body.lastChild,quick=curveAt(line);let len=0;if(!quick)len=line.getTotalLength();const at=quick||(x=>{let lo2=0,hi2=len;for(let i=0;i<14;i++){const m=(lo2+hi2)/2;if(line.getPointAtLength(m).x<x)lo2=m;else hi2=m}return line.getPointAtLength((lo2+hi2)/2)});
-    dotIn([halo,dot],o.t0,dur);
+    dotIn([halo,dot],o.t0,dur);if(o.out)softIn(svg,o.t0);
     (function step(){if(!svg.isConnected||!rc.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-o.t0)/dur)),e=o.out?1-(1-k)*(1-k):k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
       const x=pts[0][0]+(last[0]-pts[0][0])*e,p=at(x);rc.setAttribute('width',(p.x+.5).toFixed(1));
       for(const c of [halo,dot]){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}
@@ -3342,7 +3344,7 @@ function chartIn(svg,W,H,t0,dur,out){dur=dur||LINE_MS;if(!t0||performance.now()-
   const cs=[...dots.children],end=cs.length?[cs[0].getAttribute('cx'),cs[0].getAttribute('cy')]:null;
   const quick=main?curveAt(main):null;let len=0,x0=0,x1=W;try{if(quick){x0=quick.x0;x1=quick.x1;len=Math.max(1,x1-x0)}else if(main){len=main.getTotalLength();x0=main.getPointAtLength(0).x;x1=main.getPointAtLength(len).x}}catch(e){}
   const at=quick||(x=>{let lo=0,hi=len;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(main.getPointAtLength(m).x<x)lo=m;else hi=m}return main.getPointAtLength((lo+hi)/2)});
-  if(!len)dots.style.opacity=0;else dotIn([dots],t0,dur);
+  if(!len)dots.style.opacity=0;else dotIn([dots],t0,dur);if(out)softIn(svg,t0);
   (function step(){if(!svg.isConnected)return;const k=Math.max(0,Math.min(1,(performance.now()-t0)/dur)),e=out?1-(1-k)*(1-k):k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,tip=len?x0+(x1-x0)*e:W*e;
     rc2.setAttribute('width',(x0+(W-x0)*e).toFixed(1));
     if(len){const p=at(tip);rc.setAttribute('width',(p.x+.5).toFixed(1));for(const c of cs){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}}else rc.setAttribute('width',tip.toFixed(1));
@@ -3799,7 +3801,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='299';let updAt=0;
+const APP_V='300';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
