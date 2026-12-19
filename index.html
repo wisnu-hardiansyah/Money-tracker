@@ -2345,7 +2345,7 @@ INSP.income=function(b,yms,per){const cat=new Map(),src=new Map(),bym=new Map(ym
   const days=insDays(yms),n=Math.max(1,yms.length),big=h('div',{class:'big'});setBig(big,fmt(inc,S.disp));big.style.fontSize='';
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl',text:'Income over '+per}),h('div',{class:'itiles'},insTile('A day',insSh(inc/days),'on average'),insTile('A month',insSh(inc/n),'on average'),insTile('A year',insSh(inc/n*12),'at this pace'))));
   if(!(inc>0)){b.append(h('p',{class:'note',text:'No income was recorded in this period.'}));return}
-  insSec(b,'Each month');b.append(h('div',{class:'card icc'},insCols(yms.map(ym=>({label:insMl(ym,yms.length),bars:[{v:bym.get(ym),cls:'out'}],say:ymLabel(ym)+' '+fmt(bym.get(ym),S.disp,{short:true})})),{say:'Income each month',typ:1,tight:1,fade:1})));
+  insSec(b,'Monthly');b.append(h('div',{class:'card icc'},insCols(yms.map(ym=>({label:insMl(ym,yms.length),bars:[{v:bym.get(ym),cls:'out'}],say:ymLabel(ym)+' '+fmt(bym.get(ym),S.disp,{short:true})})),{say:'Income each month',typ:1,tight:1,fade:1})));
   const cats=[...cat].sort((x,y)=>y[1]-x[1]);insSec(b,'By category');const c1=h('div',{class:'card'});for(const [k,v] of cats.slice(0,6)){const m=catMeta(k);c1.append(insShare(mark(m.i,m.c,true),insShort(k),Math.round(v/inc*100)+'% · '+insSh(v/n)+' a month',insSh(v),v/cats[0][1]))}
   {const rest=cats.slice(6).reduce((t,c)=>t+c[1],0);if(rest>0)c1.append(insShare(mark('dots-three','slate',true),'Everything else',Math.round(rest/inc*100)+'% · '+(cats.length-6)+' categories',insSh(rest),rest/cats[0][1]))}b.append(c1);
   const ss=[...src].sort((x,y)=>y[1].v-x[1].v);insSec(b,'Top sources');const c2=h('div',{class:'card'});for(const [k,o] of ss.slice(0,6))c2.append(insShare(mark('hand-coins','moss',true),k,o.n+(o.n===1?' time':' times')+' · '+insSh(o.v/o.n)+' each time · '+Math.round(o.v/inc*100)+'%',insSh(o.v),o.v/ss[0][1].v));b.append(c2);
@@ -3802,7 +3802,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='306';let updAt=0;
+const APP_V='307';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
