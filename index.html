@@ -359,7 +359,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* the account tray */
 .actop{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.acib{position:relative;flex:none;border-radius:50%;transition:transform .12s}.acib:active{transform:scale(.94)}.acib #acc-prev{display:block}
 .acpen{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--shbg,var(--bg));color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.acnm{flex:1;min-width:0}.act{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 2px}.acnm input{width:100%;border:0;background:none;padding:0;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--ink);outline:0}.acnm input::placeholder{color:var(--mute);opacity:.6}
+.acnm{flex:1;min-width:0}.act{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 2px}.acnm input{width:100%;border:0;background:none;padding:0;font:700 22px var(--fd);letter-spacing:-.01em;color:var(--ink);outline:0}.acnm input,#icn-q{-webkit-appearance:none;appearance:none}.acnm input::-webkit-search-cancel-button,#icn-q::-webkit-search-cancel-button,.acnm input::-webkit-search-decoration,#icn-q::-webkit-search-decoration{display:none;-webkit-appearance:none}.acnm input::placeholder{color:var(--mute);opacity:.6}
 .acicw{margin:0 0 12px}.acicw[hidden]{display:none}.acicw .types button,.acicw .types label{flex:1;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);margin:0;cursor:pointer}.acicw .types i{font-size:16px;opacity:.75}.acicw .field{margin-top:8px}
 .actype{margin:0 0 12px}.actype button{font-size:14px}
 .sheet .acrows{padding:0;margin:0 0 12px;overflow:hidden}.sheet .acrows label.row{display:flex;margin:0;font-size:15px;font-weight:500;color:var(--ink);min-height:54px;padding:10px 14px;cursor:pointer}.acrows .t1{flex:none}
@@ -531,6 +531,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* dark theme, Home only: a few faint stars over the top of the page, down to about the big number. They are part of the page, so they leave with it when it is scrolled. Each of the three layers is one small element carrying its stars as shadows; one layer is still and two breathe slowly by opacity alone, and they rest with the other drifting lights */
 #stars{display:none;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
 #stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
+#stars b{position:absolute;width:64px;height:1.5px;border-radius:1px;opacity:0;transform-origin:100% 50%;margin-left:-64px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 40%,rgba(255,255,255,.95));will-change:transform,opacity;pointer-events:none}
 #stars i:nth-child(2){animation:star1 5.6s ease-in-out infinite alternate}#stars i:nth-child(3){animation:star2 7.4s ease-in-out infinite alternate}
 @keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stars{display:block}}:root[data-theme="dark"] #stars{display:block}
@@ -927,7 +928,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div>
   <!-- one tray for a new account and for an existing one. Icon and name lead; the icon is the way in to its website logo, a built-in icon and colour, or a photo -->
   <div class="actop"><button type="button" class="acib" id="acc-ib" aria-label="Change the icon" aria-expanded="false"><span id="acc-prev"></span><i class="ph ph-pencil-simple acpen" aria-hidden="true"></i></button>
-    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-name" autocomplete="off" placeholder="Account name" aria-label="Name"></div></div>
+    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-name" type="search" name="mt-label" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore placeholder="Call it, for example Wise" aria-label="What to call it"></div></div>
   <div hidden><button type="button" id="acc-find"></button><button type="button" id="acc-icon"></button><input id="acc-site" autocomplete="off"><input type="file" id="acc-pic" accept="image/*"></div>
   <div class="types actype" id="acc-type" role="group" aria-label="Type"><button type="button" data-t="day">Everyday</button><button type="button" data-t="inv">Investment</button></div>
   <input type="checkbox" id="acc-inv" hidden>
@@ -1069,7 +1070,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div>
   <div class="icn-top"><span id="icn-prev"></span></div>
   <div class="types actype" id="icn-seg" role="group" aria-label="Kind of icon"><button type="button" data-m="logo">Logo</button><button type="button" data-m="icon">Icon</button><button type="button" data-m="photo">Photo</button></div>
-  <div id="icn-logo"><input class="field" id="icn-q" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Name, for example Wise" aria-label="Name of the bank or company"><div class="icn-res" id="icn-res"></div><p class="hintl" id="icn-note" style="margin:10px 4px 0"></p></div>
+  <div id="icn-logo"><input class="field" id="icn-q" type="search" name="mt-logo" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search, for example Wise" aria-label="Search for a logo"><div class="icn-res" id="icn-res"></div><p class="hintl" id="icn-note" style="margin:10px 4px 0"></p></div>
   <div id="icn-icon"><div class="grid" id="icn-grid"></div><div class="sw icn-sw" id="icn-sw"></div></div>
   <div id="icn-photo"><p class="hintl" style="margin:6px 4px 0">Your own picture is cut to a square from its middle. Tap Photo again to choose another.</p></div>
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="icn-done">Done</button></div>
@@ -1907,7 +1908,13 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
 /* the stars: placed once, from a fixed seed, so the sky is the same every time */
 (function(){const el=$('stars');if(!el)return;let sd=20261219;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},W=Math.min(560,window.innerWidth||375),H=230,L=[[],[],[]];
   for(let i=0;i<64;i++){const x=(rnd()*W).toFixed(1),y=(Math.pow(rnd(),1.5)*H).toFixed(1),big=rnd()<.16,a=(.3+rnd()*.5+(big?.15:0)).toFixed(2),sp=big?.55:rnd()<.5?.1:0,glow=big?2.2:0;L[i%3].push(x+'px '+y+'px '+glow+'px '+sp+'px rgba('+(rnd()<.25?'198,214,255':'255,255,255')+','+a+')')}
-  [...el.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')})})();
+  [...el.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')});
+  /* now and then one star falls: a short streak that crosses part of the sky and is gone in under a second. One small element moved by transform and opacity, a few times a minute at most, and never while the page is hidden, off Home, scrolled past the sky, or resting */
+  const sh=h('b',{});el.append(sh);const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const fall=()=>{setTimeout(fall,7000+rnd()*13000);if(calm||document.hidden||!sh.animate||location.hash&&location.hash!=='#home'||getComputedStyle(el).display==='none'||$('scroll').scrollTop>120||openSheets.length||document.documentElement.classList.contains('amb-rest'))return;
+    const x=W*(.3+rnd()*.65),y=6+rnd()*70,len=90+rnd()*90,ang=148+rnd()*22,r=ang*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;sh.style.left=x.toFixed(0)+'px';sh.style.top=y.toFixed(0)+'px';
+    sh.animate([{transform:'translate3d(0,0,0) rotate('+ang+'deg) scaleX(.3)',opacity:0},{opacity:.85,offset:.25},{transform:'translate3d('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px,0) rotate('+ang+'deg) scaleX(1)',opacity:0}],{duration:700+rnd()*500,easing:'cubic-bezier(.3,.1,.6,1)'})};
+  setTimeout(fall,3500)})();
 /* ---------- Insights: a grid of small cards, each opening a page of its own ---------- */
 /* Eight cards. Net worth, cash flow and spending have their pages; the other five are named and wait. Every page reads one stretch of months, chosen from the calendar pill at its top, and everything on it is worked out from the saved transactions each time it opens. */
 const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['6','12','ytd','all'].includes(v))INS.rng=v}catch(e){}
@@ -3247,7 +3254,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='226';let updAt=0;
+const APP_V='227';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
