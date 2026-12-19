@@ -658,7 +658,10 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #scroll{transition:--pin .2s ease-out,--pinx .26s cubic-bezier(.3,.7,.2,1)}
 #pinbar{position:fixed;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);max-width:560px;margin:0 auto;display:flex;gap:8px;padding:0 12px;align-items:center;visibility:hidden;pointer-events:none}
 #pinbar.on{visibility:visible;pointer-events:auto}
-#pinbar{flex-wrap:wrap}#pinbar .search{display:none;flex:1 0 100%;margin:0}#pinbar.find .search{display:block}#pinbar .search input{margin:0;height:44px;background:color-mix(in srgb,var(--bg) 80%,var(--ink));box-shadow:0 6px 18px rgba(4,10,20,.26),inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+#pinbar{flex-wrap:wrap}#pinbar .search{display:none;flex:1 0 100%;margin:0}#pinbar.find .search{display:block}/* the pinned search field is dressed exactly as the month pill beside it: the same surface, the same height and rounding, and no outline */
+#pinbar .search input,#v-ledger .search input{margin:0;height:40px;background:var(--card);border:0;box-shadow:none;border-radius:18px}#pinbar .search i,#v-ledger .search i{top:11px}
+/* pinned, the field floats over the list, so it frosts what is behind it; it stays glass, but what is typed can be read */
+#pinbar .search input{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
 /* the search field is clipped by its own rounded box, so a focus outline could only ever show as slivers at the corners; it has none */
 .search input,.search input:focus,.search input:focus-visible{outline:none!important}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
@@ -2771,7 +2774,7 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   const note=$('tx-note');note.style.display=edit&&(TX.row.x||TX.row.j)?'':'none';
   const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
-  if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated.';return}
+  if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated based on latest market price.';return}
   note.textContent=edit&&TX.row.x?'This is one side of a transfer. The other side is a separate entry in the other account.':'This is a balance adjustment carried over from MoneyWiz.'}
 /* ---------- suggestions from earlier transactions, shown just above the keyboard ---------- */
 function sugIndex(){if(cache.sug)return cache.sug;const D=new Map(),P=new Map(),C=new Map();
@@ -3795,7 +3798,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='296';let updAt=0;
+const APP_V='297';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
