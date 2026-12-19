@@ -404,7 +404,9 @@ button.rtile:active{transform:scale(.98)}.rmed{display:grid;place-items:center;w
 .sheet .acrows{padding:0;margin:0 0 12px;overflow:hidden}.sheet .acrows label.row{display:flex;margin:0;font-size:15px;font-weight:500;color:var(--ink);min-height:54px;padding:10px 14px;cursor:pointer}.acrows .t1{flex:none}
 .ain{flex:1;min-width:0;border:0;background:none;text-align:right;font-size:16px;font-weight:600;color:var(--ink);padding:0;outline:0;height:32px}select.ain{-webkit-appearance:none;appearance:none;direction:rtl;text-overflow:ellipsis}.ain::placeholder{color:var(--mute);font-weight:500;opacity:.7}
 .acsw{-webkit-appearance:none;appearance:none;flex:none;margin:0 0 0 auto;width:48px;height:29px;border-radius:15px;background:rgba(var(--hov),.2);position:relative;transition:background .2s;cursor:pointer}.acsw::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,.8,.2,1)}.acsw:checked{background:#2FBF71}.acsw:checked::after{transform:translateX(19px)}
-.acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acedit{margin-top:auto;padding-top:8px}#sh-acc.sheet.mid>.acts{margin-top:0;padding-top:12px}#sh-acc:not(.editing)>.acts{margin-top:auto!important;padding-top:14px!important}
+.acedit{display:flex;gap:10px;margin:2px 0 0}.acedit .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px}.acedit .btn i{font-size:17px}.acedit .acdel{color:var(--neg)}#sh-acc .acedit{margin-top:auto;padding-top:8px}
+/* archive and delete are two small round icons at the top right of the tray; the foot of the tray is for Cancel and Save alone */
+.actop .acedit{flex:none;margin:0 0 0 auto;padding:0;gap:6px;align-self:flex-start}.actop .acedit .btn{flex:none;width:38px;height:38px;min-height:0;padding:0;border-radius:50%}.actop .acedit .btn span{display:none}.actop .acnm{min-width:0}#sh-acc.sheet.mid>.acts{margin-top:0;padding-top:12px}#sh-acc:not(.editing)>.acts{margin-top:auto!important;padding-top:14px!important}
 #tx-disp .caret{display:inline-block;width:2px;height:.82em;margin:0 -1px;border-radius:1px;background:var(--accent,currentColor);vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}#tx-disp .caret.still{animation:none}.sheet.calc .txamt b.mid::after{display:none}
 #tx-pad.trk button:not(.go){color:transparent!important;transition:color .15s}#tx-pad.trk button:not(.go) i{opacity:0}
 .ppg{display:grid;overflow:hidden;margin:18px -16px 0;touch-action:pan-y}
@@ -649,7 +651,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #cur-pop{position:fixed;z-index:8;min-width:92px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 12px 32px rgba(10,30,25,.22),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.85);opacity:0;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .14s}
 #home-body [data-acc].prs{transform:scale(.975);background-color:color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .07s ease-out,background-color .07s}
 /* in Activity the month, search and filters stay at the top of the page while the list scrolls under them; once they have left their resting place they turn to frosted glass so the rows passing beneath do not show through as text */
-#v-ledger.plain #l-month{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:6}
+#v-ledger #l-month{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:6}
 /* once the row is pinned, the list fades out beneath it the way it does at the bottom of the screen: clear to nothing, with the sky showing through, and no band of colour. The pinned row itself is a copy that sits outside the list, so the fade does not touch it; the row in the list keeps its place underneath and does the real work */
 @property --pin{syntax:'<number>';inherits:false;initial-value:0}
 @property --pinx{syntax:'<length>';inherits:false;initial-value:0px}
@@ -1008,7 +1010,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="grab"></div>
   <!-- one tray for a new account and for an existing one. Icon and name lead; the icon is the way in to its website logo, a built-in icon and colour, or a photo -->
   <div class="actop"><button type="button" class="acib" id="acc-ib" aria-label="Change the icon" aria-expanded="false"><span id="acc-prev"></span><i class="ph ph-pencil-simple acpen" aria-hidden="true"></i></button>
-    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-ttx" type="search" name="mt-q1" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" " aria-label="Title"><span class="acph" aria-hidden="true"></span></div></div>
+    <div class="acnm"><div class="act" id="acc-title">Account</div><input id="acc-ttx" type="search" name="mt-q1" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" " aria-label="Title"><span class="acph" aria-hidden="true"></span></div><div class="acedit" id="acc-edit"><button type="button" class="btn ghost" id="acc-arch" aria-label="Archive this account"><i class="ph ph-archive-box"></i><span>Archive</span></button><button type="button" class="btn ghost acdel" id="acc-del" aria-label="Delete this account"><i class="ph ph-trash"></i><span>Delete</span></button></div></div>
   <div hidden><button type="button" id="acc-find"></button><button type="button" id="acc-icon"></button><input id="acc-site" autocomplete="off"><input type="file" id="acc-pic" accept="image/*"></div>
   <div class="types actype" id="acc-type" role="group" aria-label="Type"><button type="button" data-t="day">Everyday</button><button type="button" data-t="inv">Investment</button></div>
   <input type="checkbox" id="acc-inv" hidden>
@@ -1027,7 +1029,6 @@ table.rec th{color:var(--mute);font-weight:600}
     <label class="row" for="acc-nw"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-chart-line-up"></i></span><span class="t1">Count in net worth</span><input type="checkbox" class="acsw" id="acc-nw"></label>
     <label class="row" for="acc-pin"><span class="mk sm" style="--c:var(--mute)"><i class="ph ph-cards"></i></span><span class="t1">Show card in home header</span><input type="checkbox" class="acsw" id="acc-pin"></label>
   </div>
-  <div class="acedit" id="acc-edit"><button type="button" class="btn ghost" id="acc-arch"><i class="ph ph-archive-box"></i><span>Archive</span></button><button type="button" class="btn ghost acdel" id="acc-del"><i class="ph ph-trash"></i><span>Delete</span></button></div>
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="acc-save">Save</button></div>
 </div>
 <div class="sheet" id="sh-spend" role="dialog" aria-label="Spending this month">
@@ -1931,11 +1932,11 @@ const LED={key:'',n:0,io:null};
 function pinDraw(){const host=clear($('pinrow')),c=$('l-month').cloneNode(true);for(const e of c.querySelectorAll('[id]')){e.dataset.for=e.id;e.removeAttribute('id')}host.append(...c.children);
   /* search opened while the row is pinned stays with the row: its field sits just under the pills, and the list starts its fade that much lower */
   const find=$('v-ledger').classList.contains('findon')&&!$('v-ledger').dataset.fo,pq=$('pin-q');$('pinbar').classList.toggle('find',find);if(document.activeElement!==pq)pq.value=$('l-q').value;}
-function pinSet(on){const V=$('v-ledger');on=!!on&&V.classList.contains('on')&&V.classList.contains('plain')&&!V.style.transform;const h0=$('pinbar');if(h0.classList.contains('on')===on)return;
+function pinSet(on){const V=$('v-ledger');on=!!on&&V.classList.contains('on')&&!V.style.transform;const h0=$('pinbar');if(h0.classList.contains('on')===on)return;
   const a=document.activeElement,pq=$('pin-q'),lq=$('l-q');h0.classList.toggle('on',on);if(on)pinDraw();else $('scroll').style.setProperty('--pinx','0px');$('scroll').style.setProperty('--pin',on?'1':'0');
   /* whoever is typing keeps typing: the cursor moves with the field as the row pins or lets go */
   try{if(on&&a===lq&&h0.classList.contains('find')){pq.value=lq.value;pq.focus({preventScroll:true})}else if(!on&&a===pq){lq.value=pq.value;lq.focus({preventScroll:true})}}catch(e){}}
-function pinSync(){const V=$('v-ledger');if(!V.classList.contains('on')||!V.classList.contains('plain')){pinSet(false);return}const st=parseFloat(getComputedStyle($('l-month')).top)||10;pinSet($('l-sent').getBoundingClientRect().top<st-.5)}
+function pinSync(){const V=$('v-ledger');if(!V.classList.contains('on')){pinSet(false);return}const st=parseFloat(getComputedStyle($('l-month')).top)||10;pinSet($('l-sent').getBoundingClientRect().top<st-.5)}
 $('pinbar').addEventListener('click',e=>{const b=e.target.closest('[data-for]');if(!b)return;const o=$(b.dataset.for);if(!o)return;const was=$('pinbar').classList.contains('find');o.click();if(b.dataset.for==='l-find'){const pb=$('pin-q').parentNode,opening=!was;if(opening){pinDraw();$('pinbar').classList.add('find');try{$('pin-q').focus({preventScroll:true})}catch(x){}if(pb.animate)pb.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'})}else{$('scroll').style.setProperty('--pinx','0px');$('pinbar').classList.remove('find')}return}setTimeout(()=>{if($('pinbar').classList.contains('on'))pinDraw()},0)});
 $('pin-q').addEventListener('input',e=>{const lq=$('l-q');lq.value=e.target.value;lq.dispatchEvent(new Event('input',{bubbles:true}))});
 $('scroll').addEventListener('scroll',()=>pinSync(),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
@@ -3035,7 +3036,7 @@ function openAcc(a,preset){AC.acc=a;AC.icon=a?a.icon||'bank':'bank';AC.col=a?a.c
   $('acc-inv').checked=!!(a&&a.inv);const cs=clear($('acc-cash'));cs.append(h('option',{value:'',text:'Choose an account'}));for(const o of S.accounts)if(o!==a&&!o.inv)cs.append(h('option',{value:o.id,text:o.name+' ('+o.ccy+')'}));cs.value=a&&a.cash&&accById(a.cash)?a.cash:'';
   $('acc-lot').value=a&&+a.lot>0?String(a.lot):'';$('acc-inv-w').style.display=$('acc-inv').checked?'':'none';AC.ist=a&&a.inv?(a.ist==='bal'||a.ist==='hold'?a.ist:S.hold.some(x=>x.a===a.id)?'hold':'bal'):'hold';istPaint();
   $('sh-acc').classList.toggle('editing',!!a);$('acc-edit').style.display=a?'':'none';$('acc-open-w').style.display=a?'none':'';
-  if(a){const ar=isArch(a.grp);$('acc-arch').lastElementChild.textContent=ar?'Restore':'Archive'}accTypePaint();accPrev();openSheet('sh-acc')}
+  if(a){const ar=isArch(a.grp);$('acc-arch').lastElementChild.textContent=ar?'Restore':'Archive';$('acc-arch').setAttribute('aria-label',ar?'Restore this account':'Archive this account');$('acc-arch').firstElementChild.className=ar?'ph ph-arrow-counter-clockwise':'ph ph-archive-box'}accTypePaint();accPrev();openSheet('sh-acc')}
 function accTypePaint(){const inv=$('acc-inv').checked;for(const b of $('acc-type').children){const on=(b.dataset.t==='inv')===inv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
 $('acc-type').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inv=b.dataset.t==='inv';if($('acc-inv').checked===inv)return;tick();$('acc-inv').checked=inv;$('acc-inv').dispatchEvent(new Event('change'));accTypePaint()});
 $('acc-ib').addEventListener('click',()=>{tick();openIcn()});
@@ -3794,7 +3795,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='294';let updAt=0;
+const APP_V='295';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
