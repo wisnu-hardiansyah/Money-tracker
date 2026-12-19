@@ -656,7 +656,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #scroll{transition:--pin .2s ease-out,--pinx .26s cubic-bezier(.3,.7,.2,1)}
 #pinbar{position:fixed;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);max-width:560px;margin:0 auto;display:flex;gap:8px;padding:0 12px;align-items:center;visibility:hidden;pointer-events:none}
 #pinbar.on{visibility:visible;pointer-events:auto}
-#pinbar{flex-wrap:wrap}#pinbar .search{display:none;flex:1 0 100%;margin:0}#pinbar.find .search{display:block}#pinbar .search input{margin:0;height:44px}
+#pinbar{flex-wrap:wrap}#pinbar .search{display:none;flex:1 0 100%;margin:0}#pinbar.find .search{display:block}#pinbar .search input{margin:0;height:44px;background:color-mix(in srgb,var(--bg) 80%,var(--ink));box-shadow:0 6px 18px rgba(4,10,20,.26),inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
 /* the search field is clipped by its own rounded box, so a focus outline could only ever show as slivers at the corners; it has none */
 .search input,.search input:focus,.search input:focus-visible{outline:none!important}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
@@ -1930,13 +1930,13 @@ const LED={key:'',n:0,io:null};
 /* the pinned copy: drawn from the real row whenever the list is drawn, and every tap on it is passed to the real button */
 function pinDraw(){const host=clear($('pinrow')),c=$('l-month').cloneNode(true);for(const e of c.querySelectorAll('[id]')){e.dataset.for=e.id;e.removeAttribute('id')}host.append(...c.children);
   /* search opened while the row is pinned stays with the row: its field sits just under the pills, and the list starts its fade that much lower */
-  const find=$('v-ledger').classList.contains('findon')&&!$('v-ledger').dataset.fo,pq=$('pin-q');$('pinbar').classList.toggle('find',find);if(document.activeElement!==pq)pq.value=$('l-q').value;$('scroll').style.setProperty('--pinx',find&&$('pinbar').classList.contains('on')?'52px':'0px')}
+  const find=$('v-ledger').classList.contains('findon')&&!$('v-ledger').dataset.fo,pq=$('pin-q');$('pinbar').classList.toggle('find',find);if(document.activeElement!==pq)pq.value=$('l-q').value;}
 function pinSet(on){const V=$('v-ledger');on=!!on&&V.classList.contains('on')&&V.classList.contains('plain')&&!V.style.transform;const h0=$('pinbar');if(h0.classList.contains('on')===on)return;
   const a=document.activeElement,pq=$('pin-q'),lq=$('l-q');h0.classList.toggle('on',on);if(on)pinDraw();else $('scroll').style.setProperty('--pinx','0px');$('scroll').style.setProperty('--pin',on?'1':'0');
   /* whoever is typing keeps typing: the cursor moves with the field as the row pins or lets go */
   try{if(on&&a===lq&&h0.classList.contains('find')){pq.value=lq.value;pq.focus({preventScroll:true})}else if(!on&&a===pq){lq.value=pq.value;lq.focus({preventScroll:true})}}catch(e){}}
 function pinSync(){const V=$('v-ledger');if(!V.classList.contains('on')||!V.classList.contains('plain')){pinSet(false);return}const st=parseFloat(getComputedStyle($('l-month')).top)||10;pinSet($('l-sent').getBoundingClientRect().top<st-.5)}
-$('pinbar').addEventListener('click',e=>{const b=e.target.closest('[data-for]');if(!b)return;const o=$(b.dataset.for);if(!o)return;const was=$('pinbar').classList.contains('find');o.click();if(b.dataset.for==='l-find'){const pb=$('pin-q').parentNode,opening=!was;if(opening){pinDraw();$('pinbar').classList.add('find');$('scroll').style.setProperty('--pinx','52px');try{$('pin-q').focus({preventScroll:true})}catch(x){}if(pb.animate)pb.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'})}else{$('scroll').style.setProperty('--pinx','0px');$('pinbar').classList.remove('find')}return}setTimeout(()=>{if($('pinbar').classList.contains('on'))pinDraw()},0)});
+$('pinbar').addEventListener('click',e=>{const b=e.target.closest('[data-for]');if(!b)return;const o=$(b.dataset.for);if(!o)return;const was=$('pinbar').classList.contains('find');o.click();if(b.dataset.for==='l-find'){const pb=$('pin-q').parentNode,opening=!was;if(opening){pinDraw();$('pinbar').classList.add('find');try{$('pin-q').focus({preventScroll:true})}catch(x){}if(pb.animate)pb.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'})}else{$('scroll').style.setProperty('--pinx','0px');$('pinbar').classList.remove('find')}return}setTimeout(()=>{if($('pinbar').classList.contains('on'))pinDraw()},0)});
 $('pin-q').addEventListener('input',e=>{const lq=$('l-q');lq.value=e.target.value;lq.dispatchEvent(new Event('input',{bubbles:true}))});
 $('scroll').addEventListener('scroll',()=>pinSync(),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
 /* the panel hangs under the funnel; a tap anywhere else, a scroll of the page or a change of page puts it away */
@@ -1957,8 +1957,10 @@ $('lf-clear').addEventListener('click',()=>{tick();S.ftype='all';S.fcat='';S.fmi
 $('l-find').addEventListener('click',()=>{tick();const V=$('v-ledger'),on=!V.classList.contains('findon'),box=$('l-q').parentNode,pinned=$('pinbar').classList.contains('on'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!on&&S.q){S.q='';$('l-q').value='';$('pin-q').value=''}
   if(!on)V.dataset.fo='1';const set=v=>V.classList.toggle('findon',v),after=()=>{delete V.dataset.fo;$('l-find').classList.toggle('on',V.classList.contains('findon'));if($('pinbar').classList.contains('on'))pinDraw()};
   /* the field appears under the pills and the list slides down to make room, or slides back up as the field goes: one movement, no laying out frame by frame */
-  if(calm){set(on);after()}else slideFold(box,()=>set(on),()=>set(!on),on,on?{}:{fade:box}).then(ok=>{if(!ok)set(on);after()}).catch(()=>{set(on);after()});
-  if(on&&!calm&&box.animate)box.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'});
+  /* with the row pinned, nothing behind it moves: the field in the list comes or goes unseen and the page is held exactly where it was */
+  if(pinned){const sc=$('scroll'),lb=$('ledger-body'),y0=lb.getBoundingClientRect().top;set(on);const d=lb.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)sc.scrollTop+=d;after()}
+  else if(calm){set(on);after()}else slideFold(box,()=>set(on),()=>set(!on),on,on?{}:{fade:box}).then(ok=>{if(!ok)set(on);after()}).catch(()=>{set(on);after()});
+  if(on&&!pinned&&!calm&&box.animate)box.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'});
   if(on){if(!pinned)try{$('l-q').focus({preventScroll:true})}catch(e){}}else{$('l-q').blur();$('pin-q').blur()}renderLedger();$('l-find').classList.toggle('on',on);if($('pinbar').classList.contains('on'))pinDraw()});
 function openFilter(kind){const body=clear($('flt-body')),pick=(fn)=>()=>{fn();tick();lfStage(false);renderLedger()};
   const opt=(label,on,fn,mk,sub)=>h('button',{class:'row',onclick:pick(fn)},mk||h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),sub?h('div',{class:'t2',text:sub}):null),mk&&on?ico('check'):null);
@@ -3792,7 +3794,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='291';let updAt=0;
+const APP_V='292';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
