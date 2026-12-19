@@ -2980,7 +2980,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='218';let updAt=0;
+const APP_V='219';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -3174,8 +3174,8 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
     card.append(h('button',{class:'row','data-sym':x.s,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}openHold(a.id,x)}},symMark(x.s,p==null?'mute':g>=0?'pos':'neg'),
       h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:(kinds.length>1?KINDS[kindOf(x.s)][0]+' · ':'')+lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
       h('span',{class:'amt',style:'text-align:right'},fmt(v,a.ccy),p==null||S.hide?null:h('div',{class:'t2',style:'color:var(--'+(g>=0?'pos':'neg')+')',text:(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%'}))))}
-  body.append(card,h('div',{class:'tiles'},h('div',{},h('span',{text:'You paid'}),h('b',{text:fmt(st.cost,a.ccy,{short:true})})),h('div',{},h('span',{text:'Sold in '+yr}),h('b',{class:sold>=0?'pos':'neg',text:fmt(sold,a.ccy,{short:true,plus:true})})),h('div',{},h('span',{text:'Dividends '+yr}),h('b',{class:'pos',text:fmt(div,a.ccy,{short:true})}))),
-    h('p',{class:'hintl',style:'margin-bottom:20px',text:'Each row shows lots, the average you paid and the price now. Slide a row left to buy more of it or sell. Tap a row to correct it, set its type or type a price.'}))}
+  /* the paid, sold and dividend tiles and the line explaining the rows used to follow the list; the header says the first and the rest was seldom read */
+  body.append(card,h('div',{style:'height:20px'}))}
 
 let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
