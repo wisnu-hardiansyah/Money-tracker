@@ -4,7 +4,7 @@
    - Prices: the network first, and the last ones fetched when there is none.
    - The version check is never saved: offline it simply fails and the app carries on.
    Only this site's own files and the price file are touched; nothing of the user's data passes through here. */
-const C='mt-shell-2',SHELL=['./','manifest.json','icon-180.png','icon-512.png','fonts/fonts.css','fonts/Phosphor.woff2','fonts/Phosphor-Fill.woff2','fonts/bricolage-grotesque-latin-opsz-normal.woff2','fonts/onest-latin-400-normal.woff2','fonts/onest-latin-500-normal.woff2','fonts/onest-latin-600-normal.woff2'];
+const C='mt-shell-3',SHELL=['./','manifest.json','icon-180.png','icon-512.png','fonts/fonts.css','fonts/Phosphor.woff2','fonts/Phosphor-Fill.woff2','fonts/bricolage-grotesque-latin-opsz-normal.woff2','fonts/onest-latin-400-normal.woff2','fonts/onest-latin-500-normal.woff2','fonts/onest-latin-600-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mt-shell-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(key,res)=>{if(res&&res.ok&&(res.type==='basic'||res.type==='cors')){const copy=res.clone();caches.open(C).then(c=>c.put(key,copy)).catch(()=>{})}return res};
