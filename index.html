@@ -351,7 +351,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .idot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--ink);margin:5px 10px 0 10px}
 .iavg{padding:6px 14px}.iavr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:8px;align-items:baseline;padding:10px 0}.iavr+.iavr{border-top:1px solid var(--line)}.iavr.hd{padding:8px 0 6px}.iavr small{font:600 11.5px var(--fb);color:var(--mute);text-align:right}.iavr span{font-weight:500}.iavr b{font:600 14px var(--fd);text-align:right;white-space:nowrap}.iavr.pos b{color:var(--pos)}.iavr.neg b{color:var(--neg)}
 .ipks{display:flex;gap:8px;margin:0 0 10px}.ipk{flex:1;min-width:0;justify-content:space-between;gap:8px}.ipk span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ipk>i:last-child{font-size:13px;color:var(--mute)}.idot2{flex:none;width:10px;height:10px;border-radius:3px}.ipk.a .idot2{background:color-mix(in srgb,var(--ink) 84%,transparent)}.ipk.b .idot2{background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--ink) 72%,transparent)}
-.ipg .card{margin:0}.ipg .card+.card,.ipg .itiles+.card,.ipg .card+.ipks{margin-top:12px}.ipg .hintl{margin-bottom:0}
+.ishr.iover .ibar i{background:var(--neg)}.ishr.iover .amt{color:var(--neg)}.ishr.itap{cursor:pointer}.itl b{min-width:0}.ipg .card{margin:0}.ipg .card+.card,.ipg .itiles+.card,.ipg .card+.ipks{margin-top:12px}.ipg .hintl{margin-bottom:0}
 /* the icon tray */
 .icn-top{display:grid;place-items:center;padding:6px 0 16px}.icn-top .mk{width:92px;height:92px;font-size:42px;transition:background .2s}#icn-seg{margin-bottom:14px}
 .icn-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.icn-res button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 10px;border-radius:18px;background:var(--card);min-width:0;transition:transform .12s}.icn-res button:active{transform:scale(.95)}.icn-res button.on{box-shadow:inset 0 0 0 2px var(--ink)}.icn-res .mk{width:52px;height:52px}.icn-res small{font-size:11.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -527,7 +527,14 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #v-home.hedit .hero{cursor:default}
 /* arranging the header: it lifts onto a faint surface, a band of light travels slowly round its edge in the theme's colours, and the rest of the page steps back */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-#v-home{position:relative}
+#v-home{position:relative;isolation:isolate}
+/* dark theme, Home only: a few faint stars over the top of the page, down to about the big number. They are part of the page, so they leave with it when it is scrolled. Each of the three layers is one small element carrying its stars as shadows; one layer is still and two breathe slowly by opacity alone, and they rest with the other drifting lights */
+#stars{display:none;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 196px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent);mask-image:linear-gradient(#000 0,#000 52%,transparent)}
+#stars i{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;background:transparent}
+#stars i:nth-child(2){animation:star1 5.6s ease-in-out infinite alternate}#stars i:nth-child(3){animation:star2 7.4s ease-in-out infinite alternate}
+@keyframes star1{from{opacity:.25}to{opacity:1}}@keyframes star2{from{opacity:1}to{opacity:.3}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #stars{display:block}}:root[data-theme="dark"] #stars{display:block}
+@media (prefers-reduced-motion:reduce){#stars i{animation:none!important}}
 #hero-ring{position:absolute;left:6px;right:6px;border-radius:30px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.85,.25,1);background:color-mix(in srgb,var(--card) 34%,transparent);box-shadow:0 26px 70px rgba(10,20,40,.20),0 4px 14px rgba(10,20,40,.08),inset 0 0 0 1px rgba(var(--hov),.10);--c1:var(--hero2);--c2:color-mix(in srgb,var(--hero2) 45%,#fff);--c3:var(--accent,#E0A23C)}
 #v-home.hedit #hero-ring{opacity:1;transform:none}
 /* the colours travel round the card's edge as one long gradient, each running into the next with no head or tail: a fine line, with a wider and much fainter band of the same colours just inside it. A wheel of colour turns behind a fixed cut-out of the edge, so the phone only has to turn a picture it has already drawn */
@@ -614,6 +621,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 #att-view .bar button{flex:1;height:48px;border-radius:24px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:15px}#att-view .bar button.rm{color:#FFB4A6}
 </style>
 <section class="view" id="v-home">
+  <div id="stars" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="greet-row"><button type="button" id="greet" aria-label="Greeting. Tap to set your name"><span id="greet-hi">Hello</span><b id="greet-name"></b></button>
     <button type="button" id="me-btn" aria-label="Menu: currency, theme, hide amounts, settings" aria-haspopup="true"></button></div>
   <div id="hero-ring" aria-hidden="true"><span class="rg"><i></i></span><span class="rg b"><i></i></span></div>
@@ -1500,7 +1508,7 @@ function smoothD(p){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);const t=
 /* one speed for every line that draws itself in, and one for every bar that grows, wherever they appear */
 const LINE_MS=1300,BAR_MS=620,BAR_GAP=40;
 /* ---------- the moving background costs the phone something for every frame it draws, so it moves only when that is worth it. It drifts while the app is being used, slows to a stop a few seconds after the last touch and starts again at the next one; it stops while the app is out of sight; and it holds still for the moment a chart draws or an account opens, so that only one thing is moving at a time ---------- */
-const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
+const AMB_SLOW=new Set(['lv1','lv2','lv3','lv4','lv5','amb1','amb2','amb3','heroamb','lg1','lg2','lg3','star1','star2']),AMB_FAST=new Set(['edgem','edgeb','lgb','ray1','ray2','ray3']),AMB_IDLE=6000,AMB_TICK=1000/30;
 /* The background is also drawn less often than the rest of the app: the wide drifting lights fifteen times a second, the glow at the foot and the beams thirty. Its animations are held paused and stepped forward by hand at those rates, so the phone composes a new background frame only that often; everything touched or tapped still runs at the screen's full rate. */
 let ambTouch=performance.now(),ambHoldT=0,ambRest=false,ambTimer=0,ambLoop=0,ambRate=1,ambSlowDown=0,ambSeen=new Map(),ambScan=0,ambOdd=false,ambLast=0;
 const ambAnims=()=>{try{return document.getAnimations().filter(a=>AMB_SLOW.has(a.animationName)||AMB_FAST.has(a.animationName))}catch(e){return []}};
@@ -1896,11 +1904,15 @@ function renderInsights(part){insDraw();return;
 const INSK=['nw','save','spend','inv','long'];
 function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')||'[]')}catch(e){}o=(Array.isArray(o)?o:[]).filter((k,i,a)=>INSK.includes(k)&&a.indexOf(k)===i);for(const k of INSK)if(!o.includes(k))o.push(k);return o}
 
+/* the stars: placed once, from a fixed seed, so the sky is the same every time */
+(function(){const el=$('stars');if(!el)return;let sd=20261219;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},W=Math.min(560,window.innerWidth||375),H=230,L=[[],[],[]];
+  for(let i=0;i<64;i++){const x=(rnd()*W).toFixed(1),y=(Math.pow(rnd(),1.5)*H).toFixed(1),big=rnd()<.16,a=(.3+rnd()*.5+(big?.15:0)).toFixed(2),sp=big?.55:rnd()<.5?.1:0,glow=big?2.2:0;L[i%3].push(x+'px '+y+'px '+glow+'px '+sp+'px rgba('+(rnd()<.25?'198,214,255':'255,255,255')+','+a+')')}
+  [...el.children].forEach((c,i)=>{c.style.boxShadow=L[i].join(',')})})();
 /* ---------- Insights: a grid of small cards, each opening a page of its own ---------- */
 /* Eight cards. Net worth, cash flow and spending have their pages; the other five are named and wait. Every page reads one stretch of months, chosen from the calendar pill at its top, and everything on it is worked out from the saved transactions each time it opens. */
 const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['6','12','ytd','all'].includes(v))INS.rng=v}catch(e){}
 const INSR=[['6','6 months','6M'],['12','12 months','12M'],['ytd','This year','YTD'],['all','All time','All']];
-const INSC=[['nw','Net worth','chart-line-up','pine',1],['cash','Cash flow','arrows-down-up','indigo',1],['spend','Spending','shopping-bag','vermilion',1],['income','Income','hand-coins','moss',0],['payee','Payees','storefront','marigold',0],['bud','Budgets','target','plum',0],['bal','Balances','scales','sky',0],['rec','Records','trophy','slate',0]];
+const INSC=[['nw','Net worth','chart-line-up','pine',1],['cash','Cash flow','arrows-down-up','indigo',1],['spend','Spending','shopping-bag','vermilion',1],['income','Income','hand-coins','moss',1],['payee','Payees','storefront','marigold',1],['bud','Budgets','target','plum',1],['bal','Balances','scales','sky',1],['rec','Records','trophy','slate',1]];
 function insMonths(){const all=span(),r=INS.rng;if(r==='all')return all;if(r==='ytd'){const y=today().slice(0,4),o=all.filter(k=>k.slice(0,4)===y);return o.length?o:all.slice(-1)}return all.slice(-(+r))}
 function insRows(yms,fn){for(const ym of yms){const m=S.months.get(ym);if(!m)continue;for(const r of m.rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const c=conv(r.v,a.ccy,S.disp);if(c==null)continue;fn(r,c,ym)}}}
 function insDays(yms){if(!yms.length)return 1;const a=new Date(yms[0]+'-01T00:00'),l=yms[yms.length-1],e0=new Date(+l.slice(0,4),+l.slice(5),0),t=new Date(today()+'T00:00'),e=e0<t?e0:t;return Math.max(1,Math.round((e-a)/864e5)+1)}
@@ -1909,7 +1921,10 @@ function insDraw(){const b=clear($('insights-body')),hd=document.querySelector('
   if(!S.accounts.length){hd.style.display='';b.append(h('div',{class:'empty'},ico('chart-line-up'),h('div',{text:'Insights appear once you have accounts and transactions.'})));return}
   if(INS.pg&&INSP[INS.pg]){hd.style.display='none';b.className='ipg';insPage(b)}else{INS.pg=null;hd.style.display='';insGrid(b)}}
 function insGrid(b){const ym=today().slice(0,7),g=agg(ym),ns=nwSeries(),nw=netWorth(),prev=ns.length>1?ns[ns.length-2].v:nw,dn=nw-prev,topc=[...g.cats].sort((x,y)=>y[1]-x[1])[0],kept=g.inc-g.out;
-  const fig={nw:[insSh(nw),(dn>=0?'Up ':'Down ')+insSh(Math.abs(dn))+' this month',dn>=0],cash:[(kept>=0?'+':'−')+insSh(Math.abs(kept)),g.inc>0?'Kept '+Math.round(kept/g.inc*100)+'% this month':'Kept this month',kept>=0],spend:[insSh(g.out),topc?'Most on '+topc[0].split('►').pop().trim():'This month',null]};
+  const fig={nw:[insSh(nw),(dn>=0?'Up ':'Down ')+insSh(Math.abs(dn))+' this month',dn>=0],cash:[(kept>=0?'+':'−')+insSh(Math.abs(kept)),g.inc>0?'Kept '+Math.round(kept/g.inc*100)+'% this month':'Kept this month',kept>=0],spend:[insSh(g.out),topc?'Most on '+topc[0].split('►').pop().trim():'This month',null],income:[insSh(g.inc),'This month',null]};
+  {const py=new Map();insRows([ym],(r,c)=>{if(c<0&&r.p)py.set(r.p,(py.get(r.p)||0)-c)});const t=[...py].sort((x,y)=>y[1]-x[1])[0];fig.payee=[String(py.size),t?'Most at '+t[0]:'Places this month',null];
+    const bn=Object.keys(S.budget||{}).filter(c=>budLimit(c)!=null),L=bn.reduce((t,c)=>t+budLimit(c),0),SP=bn.reduce((t,c)=>t+budSpent(c,g.cats),0);fig.bud=bn.length?[insSh(Math.abs(L-SP)),L-SP>=0?'Left this month':'Over this month',L-SP>=0]:['None','Set a limit on a category',null];
+    fig.bal=[String(S.accounts.filter(a=>!(a.grp&&isArch(a.grp))).length),'Accounts over time, or two compared',null];const ms=span().map(k=>({k,v:agg(k).inc-agg(k).out})).sort((x,y)=>y.v-x.v)[0];fig.rec=[ms?ymLabel(ms.k,true)+" '"+ms.k.slice(2,4):'—','Your best saving month',null]}
   const grid=h('div',{class:'igrid'});
   for(const [k,name,ic,col,live] of INSC){const f=fig[k];grid.append(h('button',{class:'icard'+(live?'':' soon'),'aria-label':name+(live?'':', coming next'),onclick:()=>{tick();if(!live){toast(name+' comes next, once the first three are right');return}INS.pg=k;insDraw();$('scroll').scrollTop=0}},
     h('div',{class:'ict'},mark(ic,col,true),live?ico('caret-right'):h('span',{class:'itag',text:'Next'})),h('div',{class:'icn',text:name}),
@@ -1973,6 +1988,71 @@ spend(b,yms,per){const tot=new Map(),bym=new Map(yms.map(k=>[k,new Map()])),big5
   {const cnt=[0,0,0,0,0,0,0],d0=new Date(yms[0]+'-01T00:00');for(let i=0;i<days;i++)cnt[(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i).getDay()+6)%7]++;const av=wd.map((v,i)=>cnt[i]?v/cnt[i]:0),mx=Math.max(...av),hi=av.indexOf(mx),nm=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],full=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'];
     insSec(b,'By weekday');b.append(h('div',{class:'card icc'},insCols(av.map((v,i)=>({label:nm[i],on:i===hi,bars:[{v,cls:i===hi?'out':'inc'}]})),{say:'Average spending on each day of the week'})),h('p',{class:'hintl',style:'margin:8px 4px 0',text:mx>0?'You spend most on '+full[hi]+', about '+insSh(mx)+' each.':''}))}}
 };
+/* the five pages built from the same parts as the first three */
+function insAccSeries(id){const a=accById(id);if(!a)return [];let run=+a.open||0;const out=[];for(const ym of span()){const m=S.months.get(ym);if(m)for(const r of m.rows)if(r.a===id)run+=r.v;out.push({ym,v:round2(run)})}return out}
+const insShort=k=>String(k||'').split('►').pop().trim(),insDate=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+INSP.income=function(b,yms,per){const cat=new Map(),src=new Map(),bym=new Map(yms.map(k=>[k,0])),big5=[];let inc=0;
+  insRows(yms,(r,c,ym)=>{if(c<=0)return;inc+=c;const k=r.c||'Uncategorised';cat.set(k,(cat.get(k)||0)+c);const s=(r.p||r.n||'Unnamed').trim()||'Unnamed',o=src.get(s)||{v:0,n:0};o.v+=c;o.n++;src.set(s,o);bym.set(ym,bym.get(ym)+c);if(big5.length<5||c>big5[big5.length-1].v){big5.push({r,v:c});big5.sort((x,y)=>y.v-x.v);if(big5.length>5)big5.pop()}});
+  const days=insDays(yms),n=Math.max(1,yms.length),big=h('div',{class:'big'});setBig(big,fmt(inc,S.disp));big.style.fontSize='';
+  b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl',text:'Income over '+per}),h('div',{class:'itiles'},insTile('A day',insSh(inc/days),'on average'),insTile('A month',insSh(inc/n),'on average'),insTile('A year',insSh(inc/n*12),'at this pace'))));
+  if(!(inc>0)){b.append(h('p',{class:'note',text:'No income was recorded in this period.'}));return}
+  insSec(b,'Each month');b.append(h('div',{class:'card icc'},insCols(yms.map(ym=>({label:insMl(ym,yms.length),bars:[{v:bym.get(ym),cls:'out'}]})),{say:'Income each month'})));
+  const cats=[...cat].sort((x,y)=>y[1]-x[1]);insSec(b,'By category');const c1=h('div',{class:'card'});for(const [k,v] of cats.slice(0,6)){const m=catMeta(k);c1.append(insShare(mark(m.i,m.c,true),insShort(k),Math.round(v/inc*100)+'% · '+insSh(v/n)+' a month',insSh(v),v/cats[0][1]))}
+  {const rest=cats.slice(6).reduce((t,c)=>t+c[1],0);if(rest>0)c1.append(insShare(mark('dots-three','slate',true),'Everything else',Math.round(rest/inc*100)+'% · '+(cats.length-6)+' categories',insSh(rest),rest/cats[0][1]))}b.append(c1);
+  const ss=[...src].sort((x,y)=>y[1].v-x[1].v);insSec(b,'Top sources');const c2=h('div',{class:'card'});for(const [k,o] of ss.slice(0,6))c2.append(insShare(mark('hand-coins','moss',true),k,o.n+(o.n===1?' time':' times')+' · '+insSh(o.v/o.n)+' each time · '+Math.round(o.v/inc*100)+'%',insSh(o.v),o.v/ss[0][1].v));b.append(c2);
+  insSec(b,'Largest five');const c3=h('div',{class:'card'});for(const q of big5){const r=q.r,m=catMeta(r.c);c3.append(h('button',{class:'row',onclick:()=>openTx(r)},mark(m.i,m.c,true),h('span',{class:'tx'},h('div',{class:'t1',text:r.n||r.p||insShort(r.c||'Income')}),h('div',{class:'t2',text:insDate(r.d)+' · '+insShort(r.c||'Uncategorised')})),h('span',{class:'amt num pos',text:fmt(q.v,S.disp,{short:true,plus:true})})))}b.append(c3)};
+INSP.payee=function(b,yms,per){const py=new Map();let out=0,named=0;
+  insRows(yms,(r,c)=>{if(c>=0)return;const v=-c;out+=v;const s=(r.p||'').trim();if(!s)return;named+=v;const o=py.get(s)||{v:0,n:0,last:'',c:new Map()};o.v+=v;o.n++;if(r.d>o.last)o.last=r.d;if(r.c)o.c.set(r.c,(o.c.get(r.c)||0)+v);py.set(s,o)});
+  const all=[...py],big=h('div',{class:'big'});setBig(big,String(all.length));big.style.fontSize='';
+  b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl',text:(all.length===1?'place you paid':'places you paid')+' over '+per})));
+  if(!all.length){b.append(h('p',{class:'note',text:'No spending with a payee filled in was found in this period.'}));return}
+  const byV=all.slice().sort((x,y)=>y[1].v-x[1].v),byN=all.slice().sort((x,y)=>y[1].n-x[1].n||y[1].v-x[1].v),topc=o=>{const t=[...o.c].sort((x,y)=>y[1]-x[1])[0];return t?t[0]:''};
+  b.lastChild.append(h('div',{class:'itiles'},insTile('Largest',byV[0][0],insSh(byV[0][1].v)),insTile('Most often',byN[0][0],byN[0][1].n+' times'),insTile('With a payee',Math.round(named/(out||1)*100)+'%','of spending')));
+  const row=([k,o],mx)=>{const m=catMeta(topc(o));return insShare(mark(m.i,m.c,true),k,o.n+(o.n===1?' visit':' visits')+' · '+insSh(o.v/o.n)+' a visit · last '+new Date(o.last+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),insSh(o.v),o.v/mx)};
+  insSec(b,'Largest');const c1=h('div',{class:'card'});for(const q of byV.slice(0,10))c1.append(row(q,byV[0][1].v));b.append(c1);
+  insSec(b,'Most often');const c2=h('div',{class:'card'});for(const [k,o] of byN.slice(0,6)){const m=catMeta(topc(o));c2.append(insShare(mark(m.i,m.c,true),k,insSh(o.v)+' in all · '+insSh(o.v/o.n)+' a visit',o.n+'×',o.n/byN[0][1].n))}b.append(c2);
+  const byA=all.filter(q=>q[1].n>=2).sort((x,y)=>y[1].v/y[1].n-x[1].v/x[1].n);if(byA.length){insSec(b,'Most per visit');const c3=h('div',{class:'card'});for(const [k,o] of byA.slice(0,5)){const m=catMeta(topc(o));c3.append(insShare(mark(m.i,m.c,true),k,o.n+' visits · '+insSh(o.v)+' in all',insSh(o.v/o.n),(o.v/o.n)/(byA[0][1].v/byA[0][1].n)))}b.append(c3,h('p',{class:'hintl',style:'margin:8px 4px 0',text:'Only places you paid at least twice are counted here.'}))}};
+INSP.bud=function(b,yms,per){const names=Object.keys(S.budget||{}).filter(c=>budLimit(c)!=null);
+  if(!names.length){b.append(h('div',{class:'ihero2'},h('div',{class:'big',text:'No budgets yet'}),h('div',{class:'lbl',text:'Set a monthly limit on a category and it is tracked here.'})),h('div',{class:'acts'},h('button',{class:'btn',onclick:()=>{tick();openBudget('')}},'Set a budget')));return}
+  const now=today().slice(0,7),g=agg(now),rows=names.map(c=>{const lim=budLimit(c),sp=budSpent(c,g.cats);let over=0,tot=0,worst=null;for(const ym of yms){const v=budSpent(c,agg(ym).cats);tot+=v;if(v>lim+.5){over++;if(!worst||v-lim>worst.d)worst={ym,d:v-lim}}}return {c,lim,sp,over,avg:tot/Math.max(1,yms.length),worst}}).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
+  const L=rows.reduce((t,r)=>t+r.lim,0),SP=rows.reduce((t,r)=>t+r.sp,0),left=L-SP,big=h('div',{class:'big'});setBig(big,fmt(Math.abs(left),S.disp));big.style.fontSize='';const overN=rows.filter(r=>r.sp>r.lim+.5).length;
+  b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},h('b',{class:left>=0?'pos':'neg',text:left>=0?'left this month':'over this month'}),' · '+insSh(SP)+' of '+insSh(L)),h('div',{class:'itiles'},insTile('Budgets',String(rows.length),'categories'),insTile('Over now',String(overN),overN===1?'category':'categories',overN?'neg':''),insTile('Months over',String(rows.reduce((t,r)=>t+r.over,0)),'in all, '+per,''))));
+  insSec(b,'Limit against actual, this month');const c1=h('div',{class:'card'});for(const r of rows){const m=catMeta(r.c),ov=r.sp>r.lim+.5,el=insShare(mark(m.i,m.c,true),insShort(r.c),(ov?insSh(r.sp-r.lim)+' over':insSh(r.lim-r.sp)+' left')+' · limit '+insSh(r.lim),insSh(r.sp),r.sp/r.lim);if(ov)el.classList.add('iover');el.classList.add('itap');el.addEventListener('click',()=>{tick();openBudget(r.c)});c1.append(el)}b.append(c1);
+  insSec(b,'How often you went over');const c2=h('div',{class:'card'}),n=yms.length;for(const r of rows.slice().sort((x,y)=>y.over-x.over)){const m=catMeta(r.c);c2.append(insShare(mark(m.i,m.c,true),insShort(r.c),'Usually '+insSh(r.avg)+' a month against '+insSh(r.lim)+(r.worst?' · worst '+ymLabel(r.worst.ym,true)+" '"+r.worst.ym.slice(2,4)+', '+insSh(r.worst.d)+' over':''),r.over+' of '+n,r.over/Math.max(1,n)))}b.append(c2,h('p',{class:'hintl',style:'margin:8px 4px 0',text:"Each month is measured against today's limit, because past limits are not kept."}))};
+INSP.bal=function(b,yms,per){const accs=S.accounts.filter(a=>!(a.grp&&isArch(a.grp)));if(!accs.length)return;if(!accById(INS.acc))INS.acc=(accs.slice().sort((x,y)=>Math.abs(conv(balances().get(y.id),y.ccy,S.disp)||0)-Math.abs(conv(balances().get(x.id),x.ccy,S.disp)||0))[0]).id;if(INS.acc2&&(!accById(INS.acc2)||INS.acc2===INS.acc))INS.acc2='';
+  const A=accById(INS.acc),B=INS.acc2?accById(INS.acc2):null,set=new Set(yms),sa=insAccSeries(A.id).filter(q=>set.has(q.ym)),sb=B?insAccSeries(B.id).filter(q=>set.has(q.ym)):null,redraw=()=>{const y=$('scroll').scrollTop;insDraw();$('scroll').scrollTop=y};
+  const pick=(w,cur,none)=>{const bt=h('button',{class:'pill ipk '+w,onclick:e=>{e.stopPropagation();tick();popMenu(bt,(none?[{label:'No comparison',on:!cur,fn:()=>{INS.acc2='';redraw()}}]:[]).concat(accs.filter(a=>a.id!==(w==='a'?INS.acc2:INS.acc)).map(a=>({label:a.name,on:cur&&a.id===cur.id,fn:()=>{if(w==='a')INS.acc=a.id;else INS.acc2=a.id;redraw()}}))))}},h('i',{class:'idot2'}),h('span',{text:cur?cur.name:'Compare with…'}),ico('caret-down'));return bt};
+  const now=balances().get(A.id),big=h('div',{class:'big'});setBig(big,fmt(now,A.ccy));big.style.fontSize='';const first=sa.length?sa[0].v:now,chg=now-first;
+  const hero=h('div',{class:'ihero2'},h('div',{class:'ipks',style:'margin:4px 0 12px'},pick('a',A),pick('b',B,true)),big,h('div',{class:'lbl'},A.name+' · ',h('b',{class:chg>=0?'pos':'neg',text:(chg>=0?'up ':'down ')+fmt(Math.abs(chg),A.ccy,{short:true})}),' over '+per));b.append(hero);
+  if(sa.length>1&&!B){const line=sa.map(q=>q.v);line[line.length-1]=now;const svg=SVG('svg',{role:'img','aria-label':A.name+' balance over '+per});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
+    requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,line,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now(),fade:1,inset:16,marks:[{i:0,label:ymLabel(sa[0].ym,true)+" '"+sa[0].ym.slice(2,4),dim:true},{i:line.length-1,label:fmt(chg,A.ccy,{short:true,plus:true}).replace(/[^\d+−\-.,KMBkmb]/g,'')}]})})}
+  if(sa.length){let hi=sa[0],lo=sa[0];for(const q of sa){if(q.v>hi.v)hi=q;if(q.v<lo.v)lo=q}const s1=v=>fmt(v,A.ccy,{short:true});b.append(h('div',{class:'itiles'},insTile('Highest',s1(hi.v),ymLabel(hi.ym)),insTile('Lowest',s1(lo.v),ymLabel(lo.ym)),insTile('Average',s1(sa.reduce((t,q)=>t+q.v,0)/sa.length),'at month end')))}
+  if(B&&sb){const cv=(v,a)=>conv(v,a.ccy,S.disp)||0;insSec(b,'Side by side, in '+S.disp,h('span',{class:'ileg'},h('i',{class:'b'}),A.name.slice(0,12),h('i',{class:'a'}),B.name.slice(0,12)));
+    b.append(h('div',{class:'card icc'},insCols(sa.map((q,i)=>({label:insMl(q.ym,sa.length),bars:[{v:Math.max(0,cv(q.v,A)),cls:'out'},{v:Math.max(0,cv(sb[i]?sb[i].v:0,B)),cls:'inc'}]})),{say:A.name+' against '+B.name+' at each month end'})));
+    const nb=balances().get(B.id),d=cv(now,A)-cv(nb,B);b.append(h('div',{class:'itiles two'},insTile(B.name,fmt(nb,B.ccy,{short:true}),'now'),insTile('Gap',insSh(Math.abs(d)),(d>=0?A.name:B.name)+' is ahead')))}
+  insSec(b,'Month by month');const card=h('div',{class:'card'});for(let i=sa.length-1;i>=0&&i>=sa.length-18;i--){const q=sa[i],pv=i?sa[i-1].v:null,d=pv==null?null:q.v-pv;card.append(h('div',{class:'row'},h('span',{class:'tx'},h('div',{class:'t1',text:ymLabel(q.ym)}),h('div',{class:'t2',text:'Ended at '+fmt(q.v,A.ccy,{short:true})+(B&&sb[i]?' · '+B.name+' '+fmt(sb[i].v,B.ccy,{short:true}):'')})),d==null?null:h('span',{class:'amt num '+(d>=0?'pos':'neg'),text:fmt(d,A.ccy,{short:true,plus:true})})))}b.append(card)};
+INSP.rec=function(b,yms,per){const day=new Map(),inday=new Map();let bigX=null,bigI=null,n=0;
+  insRows(yms,(r,c)=>{n++;if(c<0){day.set(r.d,(day.get(r.d)||0)-c);if(!bigX||-c>bigX.v)bigX={r,v:-c}}else if(c>0){inday.set(r.d,(inday.get(r.d)||0)+c);if(!bigI||c>bigI.v)bigI={r,v:c}}});
+  const ms=yms.map(ym=>{const g=agg(ym);return {ym,inc:g.inc,out:g.out,kept:g.inc-g.out,n:g.n}}).filter(m=>m.n>0),big=h('div',{class:'big'});setBig(big,String(n));big.style.fontSize='';
+  b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl',text:(n===1?'transaction':'transactions')+' over '+per})));if(!n){b.append(h('p',{class:'note',text:'Nothing was recorded in this period.'}));return}
+  const top=(m,f)=>[...m].sort(f)[0],rec=(ic,col,t1,t2,amt,cls,fn)=>h(fn?'button':'div',{class:'row',onclick:fn||null},mark(ic,col,true),h('span',{class:'tx'},h('div',{class:'t1',text:t1}),h('div',{class:'t2',text:t2})),h('span',{class:'amt num '+(cls||''),text:amt}));
+  const sd=top(day,(x,y)=>y[1]-x[1]),id=top(inday,(x,y)=>y[1]-x[1]),best=ms.slice().sort((x,y)=>y.kept-x.kept)[0],worst=ms.slice().sort((x,y)=>x.kept-y.kept)[0],hiS=ms.slice().sort((x,y)=>y.out-x.out)[0],loS=ms.slice().sort((x,y)=>x.out-y.out)[0],hiI=ms.slice().sort((x,y)=>y.inc-x.inc)[0];
+  insSec(b,'Bests');const c1=h('div',{class:'card'});
+  if(best)c1.append(rec('trophy','pine','Best saving month',ymLabel(best.ym)+(best.inc>0?' · kept '+Math.round(best.kept/best.inc*100)+'% of income':''),fmt(best.kept,S.disp,{short:true,plus:true}),best.kept>=0?'pos':'neg'));
+  if(hiI)c1.append(rec('hand-coins','moss','Highest income month',ymLabel(hiI.ym),insSh(hiI.inc),'pos'));
+  if(id)c1.append(rec('calendar-check','moss','Biggest income day',insDate(id[0]),insSh(id[1]),'pos'));
+  if(bigI)c1.append(rec('arrow-down-left','pine','Biggest single income',(bigI.r.n||bigI.r.p||insShort(bigI.r.c||'Income'))+' · '+insDate(bigI.r.d),insSh(bigI.v),'pos',()=>openTx(bigI.r)));
+  if(loS&&ms.length>1)c1.append(rec('leaf','pine','Lightest spending month',ymLabel(loS.ym),insSh(loS.out),''));
+  {const ds=[...day.keys()].sort(),d0=new Date(yms[0]+'-01T00:00'),N=insDays(yms);let run=0,bestRun=0,endAt='';for(let i=0;i<N;i++){const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),k=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());if(day.has(k))run=0;else{run++;if(run>bestRun){bestRun=run;endAt=k}}}
+    if(bestRun>1)c1.append(rec('moon-stars','indigo','Longest run with no spending','Ended '+insDate(endAt),bestRun+' days',''))}
+  {const ns=nwSeries().filter(q=>yms.includes(q.ym));if(ns.length){const hi=ns.slice().sort((x,y)=>y.v-x.v)[0];c1.append(rec('chart-line-up','pine','Highest net worth','At the end of '+ymLabel(hi.ym),insSh(hi.v),''))}}b.append(c1);
+  insSec(b,'Worsts');const c2=h('div',{class:'card'});
+  if(worst&&ms.length>1)c2.append(rec('warning','vermilion','Worst saving month',ymLabel(worst.ym)+(worst.kept<0?' · spent more than came in':''),fmt(worst.kept,S.disp,{short:true,plus:true}),worst.kept>=0?'pos':'neg'));
+  if(hiS)c2.append(rec('fire','vermilion','Heaviest spending month',ymLabel(hiS.ym),insSh(hiS.out),'neg'));
+  if(sd)c2.append(rec('calendar-x','vermilion','Biggest spending day',insDate(sd[0]),insSh(sd[1]),'neg'));
+  if(bigX)c2.append(rec('receipt','marigold','Biggest single expense',(bigX.r.n||bigX.r.p||insShort(bigX.r.c||'Expense'))+' · '+insDate(bigX.r.d),insSh(bigX.v),'neg',()=>openTx(bigX.r)));
+  {const ns=nwSeries().filter(q=>yms.includes(q.ym));if(ns.length>1){const lo=ns.slice().sort((x,y)=>x.v-y.v)[0];c2.append(rec('chart-line-down','vermilion','Lowest net worth','At the end of '+ymLabel(lo.ym),insSh(lo.v),''))}}b.append(c2)};
+
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a[data-v="insights"]');if(a&&INS.pg){INS.pg=null;if(location.hash==='#insights'){insDraw();$('scroll').scrollTop=0}}},true);
 
 function renderInsArr(){const root=clear($('insights-body')),months=span(),sel=agg(S.insYm&&months.includes(S.insYm)?S.insYm:months[months.length-1]),sh=v=>fmt(v,S.disp,{short:true});root.classList.add('arranging');
@@ -3167,7 +3247,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 })();
 
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='225';let updAt=0;
+const APP_V='226';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
