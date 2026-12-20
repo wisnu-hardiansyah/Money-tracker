@@ -689,9 +689,9 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 .hadd{display:grid;place-items:center;width:44px;height:28px;margin:12px auto 0;border-radius:14px;font-size:15px;color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.hadd:active{transform:scale(.94)}
 .rng{position:relative;margin:10px 26px 0;padding:0 0 14px;touch-action:none;-webkit-user-select:none;user-select:none}
 .rgl{font:600 15px var(--fb);color:var(--ink);text-align:center;margin:0 -12px 10px}
-.rgb{display:flex;align-items:flex-end;gap:3px;height:54px}.rgb i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--ink) 45%,transparent);transition:background .15s,box-shadow .15s}.rgb i.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.rgb{display:flex;align-items:flex-end;gap:8px;height:54px;padding:0 3px}.rgb i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 24%,transparent);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.8);transition:background .15s,box-shadow .15s}.rgb i.on{background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.3px #000}
 .rgk{position:relative;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.rgf{position:absolute;top:0;height:4px;border-radius:2px;background:var(--ink)}
-.rgt{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px var(--ink);transition:transform .12s}.rgt.act{transform:scale(1.18)}
+.rgt{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px #000;transition:transform .12s}.rgt.act{transform:scale(1.18)}
 .rgt::after{content:'';position:absolute;inset:-10px}
 .rge{display:flex;justify-content:space-between;margin:2px 14px 12px;font:500 11.5px var(--fb);color:var(--mute)}
 #lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop .lfa{display:flex;gap:10px;padding:8px 6px 6px}#lf-pop .lfa .btn{flex:1}
@@ -3940,7 +3940,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='342';let updAt=0;
+const APP_V='343';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
