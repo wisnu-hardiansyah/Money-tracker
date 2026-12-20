@@ -537,11 +537,11 @@ button.rtile:active{transform:scale(.98)}.rmed{display:grid;place-items:center;w
 #me-pop .mnt.run>span{padding-right:36px;animation:mntrun var(--md,8s) linear 1s infinite;will-change:transform}
 @keyframes mntrun{to{transform:translate3d(var(--mv),0,0)}}
 #me-pop .qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:0 6px 0 10px;margin:0}
-#me-pop .ql{font:500 13px var(--fb);color:var(--mute)}
+#me-pop .ql{font:500 13px var(--fb);color:var(--ink)}
 #me-pop .qseg{display:flex;gap:2px;padding:2px;border-radius:16px;background:rgba(var(--hov),.09)}
-#me-pop .qseg button{width:36px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:16px;color:var(--mute)}
+#me-pop .qseg button{width:36px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:16px;color:var(--ink)}
 #me-pop .qseg button.on{background:var(--hero2);color:#fff}
-#me-pop .qpill{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font:600 13px var(--fb);color:var(--ink);background:rgba(var(--hov),.10)}#me-pop .qpill:active{transform:scale(.96)}#me-pop .qpill i{font-size:13px;opacity:.55}
+#me-pop .qpill{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font:600 13px var(--fb);color:var(--ink);background:rgba(var(--hov),.10)}#me-pop .qpill:active{transform:scale(.96)}#me-pop .qpill i{font-size:13px;opacity:.85}
 #me-pop .qrow .acsw{transform:scale(.86);transform-origin:right center}
 @media (prefers-reduced-motion:reduce){#me-pop .mnt.run>span{animation:none}}
 #me-pop .opts.mq1{flex-wrap:wrap;justify-content:flex-start;max-width:250px}#me-pop .opts.mq2{justify-content:flex-start!important;margin:0;font:500 13.5px var(--fb);color:var(--ink)}#me-pop .opts.mq2 span{flex:1;white-space:nowrap;margin-right:10px}
@@ -781,7 +781,7 @@ textarea.field{height:auto;padding:10px 12px}
 :root[data-theme="dark"] .sheet.calc #tx-padw{background:#2B2B2D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button{background:#6B6B6E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op{background:#464649;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go{background:#0A84FF;color:#fff}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.hit{background:#3A3A3D}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.op.hit{background:#7C7C80}:root[data-theme="dark"] #sh-tx.calc #tx-pad button.go.hit{background:#0767C9}:root[data-theme="dark"] #sh-tx.calc .paddots i{background:rgba(255,255,255,.25)}:root[data-theme="dark"] #sh-tx.calc .paddots i.on{background:rgba(255,255,255,.75)}
 :root[data-theme="light"] .sheet.calc #tx-padw{background:#D1D4DA}:root[data-theme="light"] #sh-tx.calc #tx-pad button{background:#fff;color:#000}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op{background:#ABB1BB}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go{background:#0A7AFF;color:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.hit{background:#A9AEB8}:root[data-theme="light"] #sh-tx.calc #tx-pad button.op.hit{background:#fff}:root[data-theme="light"] #sh-tx.calc #tx-pad button.go.hit{background:#0759BD}
 /* the tray for a transaction is one fixed height, whatever it is showing: Expense, Income or Transfer, pad up or keyboard up. Its top edge never moves; a longer form scrolls inside it */
-/* the transaction tray is as tall as what it holds and no taller, so Delete, Cancel and Save sit at the foot of the screen; it is the same for a new entry and an old one, and the number pad comes up over its lower part without changing its height */#sh-tx{height:auto;max-height:89%;box-sizing:border-box}#sh-tx.calc,#sh-tx.keys{height:var(--txh,640px)}
+/* the transaction tray is as tall as what it holds and no taller, so Delete, Cancel and Save sit at the foot of the screen; it is the same for a new entry and an old one, and the number pad comes up over its lower part without changing its height */#sh-tx{height:var(--txh,640px);max-height:89%;box-sizing:border-box}
 /* the row above the amount is lower: the three types sit in a slimmer bar, and the camera is a circle of the same height */
 #sh-tx .txtop{align-items:center}#sh-tx .txhero .types{padding:2px;border-radius:17px}#sh-tx .txhero .types button{height:30px;border-radius:15px;font-size:13.5px}
 #sh-tx .scanb{width:38px;height:38px;border-radius:50%;font-size:19px;margin-left:auto;align-self:center;flex:none}#sh-tx .txamt b{min-width:0}
@@ -2598,7 +2598,7 @@ theme(body){
     return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:e=>setTheme(t,e)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+bg+';box-shadow:'+(S.theme===t?'0 0 0 3px var(--card),0 0 0 5px var(--ink)':'none')}),THEME_NAMES[t])};
   body.append(h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(MODES).map(m=>h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.mode===m?600:500)+';color:'+(S.mode===m?'var(--ink)':'var(--mute)'),'aria-pressed':S.mode===m?'true':'false',onclick:()=>setMode(m)},
-      h('span',{style:'width:56px;height:36px;border-radius:18px;display:grid;place-items:center;font-size:19px;'+(S.mode===m?'background:var(--hero2);color:#fff':'background:rgba(var(--hov),.09);color:var(--mute)')},h('i',{class:(S.mode===m?'ph-fill':'ph')+' ph-'+({'':'circle-half',light:'sun',dark:'moon'})[m],'aria-hidden':'true'})),MODES[m]))),
+      h('span',{style:'width:56px;height:36px;border-radius:18px;display:grid;place-items:center;font-size:19px;'+(S.mode===m?'background:var(--hero2);color:#fff':'background:rgba(var(--hov),.12);color:var(--ink)')},h('i',{class:(S.mode===m?'ph-fill':'ph')+' ph-'+({'':'circle-half',light:'sun',dark:'moon'})[m],'aria-hidden':'true'})),MODES[m]))),
     h('p',{class:'note',style:'margin:12px 0 0',text:'Auto follows the phone: light by day and dark at night, if the phone is set to change by itself.'})));},
 text(body){body.append(h('div',{class:'card'},Object.keys(TXT).map(k=>h('button',{class:'row','aria-pressed':k===TXTK?'true':'false',onclick:()=>{TXTK=k;try{localStorage.setItem('mt-text',k)}catch(e){}tick();applyText();renderMore()}},h('span',{class:'mk sm',style:'--c:var(--'+(k===TXTK?'ink':'mute')+')'},h('b',{style:'font:700 '+({s:11,m:13,l:15,xl:17})[k]+'px var(--fd)',text:'Aa'})),h('span',{class:'tx'},h('div',{class:'t1',text:TXT[k][0]}),h('div',{class:'t2',text:k==='m'?'The size the app was drawn for':TXT[k][1]+' of standard'})),k===TXTK?h('i',{class:'ph ph-check'}):null))),
     h('p',{class:'note',style:'margin:12px 4px 0',text:'This changes the size of words and numbers through the phone itself. Labels inside charts keep their size.'}))},
@@ -2866,7 +2866,7 @@ let kbPend=0;
 function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
 /* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
 /* a held tray is as tall as the new transaction tray and stands in the same place. The keyboard comes up over its lower part; its buttons sit just above the keys, and when there is more in it than fits above them, the contents slide inside the tray, never further than keeps the field being typed in on screen */
-function holdSet(sh,kb){const k=kb>60?kb:Math.round(kbGuess()),tx=$('sh-tx'),h0=tx?tx.offsetHeight:0,H=+sh.dataset.holdh||Math.round(Math.min(innerHeight*.89,h0>420?h0:innerHeight*.77));sh.dataset.holdh=H;sh.classList.add('held');sh.style.bottom='0px';sh.style.height=H+'px';sh.style.paddingBottom=Math.round(k+14)+'px';holdFit(sh);requestAnimationFrame(()=>holdFit(sh))}
+function holdSet(sh,kb){const k=kb>60?kb:Math.round(kbGuess()),H=+sh.dataset.holdh||tallH();sh.dataset.holdh=H;sh.classList.add('held');sh.style.bottom='0px';sh.style.height=H+'px';sh.style.paddingBottom=Math.round(k+14)+'px';holdFit(sh);requestAnimationFrame(()=>holdFit(sh))}
 function holdFit(sh){if(!sh.dataset.hold)return;/* the tray opens showing its very top and stays there; its contents move only as far as it takes to bring the field being typed in clear of the keys, or back from under the top edge */const f=document.activeElement;if(!f||f===sh||!sh.contains(f))return;const row=f.closest('.frow')||f,r=row.getBoundingClientRect(),q=sh.getBoundingClientRect(),lo=q.bottom-(parseFloat(sh.style.paddingBottom)||0)-8,hi=q.top+8;let y=sh.scrollTop;if(r.bottom>lo)y+=r.bottom-lo;else if(r.top<hi)y-=hi-r.top;y=Math.max(0,Math.round(y));if(Math.abs(sh.scrollTop-y)>1){try{sh.scrollTo({top:y,behavior:'smooth'})}catch(e){sh.scrollTop=y}}}
 function holdEnd(sh){sh.classList.remove('held');sh.style.bottom='';sh.style.height='';sh.style.paddingBottom='';delete sh.dataset.hold;delete sh.dataset.holdh}
 function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;if(sh.dataset.hold){holdSet(sh,kb);return}
@@ -2953,7 +2953,10 @@ function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;calcPaint(d,e);d.classList
 function padSettle(){const sh=$('sh-tx');if(!sh.classList.contains('calc'))return;const vv=window.visualViewport,kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;if(kb>60)return;
   sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}calcFit()}
 /* the height the transaction tray has with no pad up is measured, and kept when a pad comes up over it */
-function txH(){const sh=$('sh-tx');if(sh.classList.contains('full')||sh.dataset.kbl)return;const c=sh.classList.contains('calc'),k=sh.classList.contains('keys'),was=sh.style.height;sh.classList.remove('calc','keys');sh.style.height='';const hh=sh.offsetHeight;sh.style.height=was;if(c)sh.classList.add('calc');if(k)sh.classList.add('keys');if(hh>240)sh.style.setProperty('--txh',hh+'px')}
+/* every tall tray stands at one height, the same on every opening and whatever it holds or whichever keyboard is up: what does not fit slides inside it */
+function tallH(){return Math.round(Math.min(innerHeight*.89,Math.max(560,innerHeight*.77)))}
+function txH(){const sh=$('sh-tx');if(sh.classList.contains('full')||sh.dataset.kbl)return;sh.style.setProperty('--txh',tallH()+'px')}
+try{txH()}catch(e){}
 function calcShow(on,quiet){const sh=$('sh-tx');CALC.p=null;if(on)txH();if(on){try{document.activeElement&&document.activeElement.blur()}catch(e){}$('sug').classList.remove('on');sh.style.bottom='';sh.style.maxHeight='';sh.style.paddingBottom='';for(const t of [120,380,800])setTimeout(padSettle,t);
     /* the keypad takes exactly the room the details take, so the tray is the same height either way */
   }
@@ -3894,7 +3897,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='329';let updAt=0;
+const APP_V='330';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
