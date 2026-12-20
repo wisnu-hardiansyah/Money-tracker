@@ -1795,13 +1795,14 @@ const DFOLD=new Set();let dfolding=false;
 /* Folding without asking the phone to lay the page out again on every frame: the change is made in one go, and what sits below it is slid into its new place by movement alone, which the phone can do without redrawing. `flow(el)` is everything after el on the page; `slideFold` measures how far those things will travel, slides them, and only then (when closing) makes the change itself. If the page is scrolled so far down that closing would make it jump, it says no and the caller folds the old way */
 function flow(el){const out=[],stop=$('scroll');let n=el;while(n&&n!==stop&&n!==document.body){let x=n.nextElementSibling;while(x){if(x.offsetParent!==null){const p=getComputedStyle(x).position;if(p==='static'||p==='relative')out.push(x)}x=x.nextElementSibling}n=n.parentElement}return out}
 async function slideFold(el,apply,undo,opening,opt){opt=opt||{};const fs=flow(el),sc=$('scroll'),ease='cubic-bezier(.3,.7,.2,1)',D=opt.ms||(opening?260:220);if(fs.length>90||!el.animate)return false;
-  const probe=fs[0]||null,box=opt.clip||null,st0=sc.scrollTop,y0=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom;apply();
-  const y1=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,d=y1-y0;
+  const probe=fs[0]||null,box=opt.clip||null,st0=sc.scrollTop,y0=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,bh0=box?box.offsetHeight:0;apply();
+  /* the box that holds it all is cut by as much as the box itself grows or shrinks, which is less than the rows travel when the box is already as tall as it may be and scrolls inside */
+  const y1=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,d=y1-y0,bd=box?box.offsetHeight-bh0:0;
   if(!opening){if(Math.abs(sc.scrollTop-st0)>.5){undo();sc.scrollTop=st0;return false}undo()}
   if(Math.abs(d)<1){if(!opening)apply();return true}
   const R=box?getComputedStyle(box).borderRadius:'0px',cl=v=>'inset(0 0 '+Math.max(0,v).toFixed(1)+'px 0 round '+R+')',A=[];
-  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box)A.push(box.animate([{clipPath:cl(d)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
-  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box)A.push(box.animate([{clipPath:cl(0)},{clipPath:cl(-d)}],{duration:D,easing:ease,fill:'forwards'}));
+  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box&&Math.abs(bd)>=1)A.push(box.animate([{clipPath:cl(bd)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
+  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box&&Math.abs(bd)>=1)A.push(box.animate([{clipPath:cl(0)},{clipPath:cl(-bd)}],{duration:D,easing:ease,fill:'forwards'}));
   /* what is closing is gone before the things below have slid far over it, so nothing is ever seen through anything else */
   if(opt.fade)A.push(opt.fade.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)',offset:.45},{opacity:0,transform:'scale(.97)'}],{duration:D,easing:'ease-out',fill:'forwards'}));
   await Promise.all(A.map(a=>a.finished.catch(()=>{})));apply();for(const a of A)try{a.cancel()}catch(e){}return true}
@@ -2035,7 +2036,7 @@ function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'m
   i.append(card)}
 function drawLF(force){if(LFR&&!force&&$('lf-body').firstChild){lfLabels();return}const b=clear($('lf-body')),v=lfVals(),P=$('lf-pop');LFR={};
   const row=(ic,label,kind)=>{const on=LFO.has(kind),x=v[kind],ex=h('div',{class:'iexp setx'+(on?' on':'')},h('div',{class:'iexpi'})),mk=h('span',{class:'mk sm',style:'--c:var(--'+(x[1]?'ink':'mute')+')'},ico(ic,x[1])),t2=h('div',{class:'t2',text:x[0]}),
-      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,null);
+      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,P);
         /* a part opened low in the panel is brought into view inside it */if(o){const r=ex.getBoundingClientRect(),q=P.getBoundingClientRect();if(r.bottom>q.bottom-60){try{P.scrollTo({top:P.scrollTop+Math.min(r.bottom-q.bottom+70,bt.getBoundingClientRect().top-q.top-8),behavior:'smooth'})}catch(e){}}}bt._busy=false}},mk,h('span',{class:'tx'},h('div',{class:'t1',text:label}),t2),ico('caret-down'));
     LFR[kind]={t2,mk,ic,bt,ex};if(on)lfFill(kind,ex.firstChild);b.append(bt,ex)};
   row('calendar-blank','Period','period');row('arrows-left-right','Type','type');if(!document.body.classList.contains('accpg'))row('bank','Account','account');row('tag','Category','category');row('coins','Amount','amount');lfLabels()}
@@ -3950,7 +3951,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='346';let updAt=0;
+const APP_V='347';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
