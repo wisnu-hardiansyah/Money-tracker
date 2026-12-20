@@ -788,7 +788,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow .fl{flex:none}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
-.fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}
+.fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}#bud-name{flex:1;min-width:0;text-align:right}
 .fsel{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:38px;font-size:16px;font-weight:500;color:var(--ink)}.fsel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel i{flex:none;font-size:13px;opacity:.55}#bud-cat-row.fix .fsel i{display:none}
 .frow input::placeholder{color:color-mix(in srgb,var(--mute) 60%,transparent);font-weight:400}
 .frow input[type=date]{display:flex;justify-content:flex-end}
@@ -1186,7 +1186,8 @@ table.rec th{color:var(--mute);font-weight:600}
 <div class="sheet" id="sh-bud" role="dialog" aria-label="Budget">
   <div class="grab"></div><h3 id="bud-title">Budget</h3>
   <div class="card frm">
-    <label class="frow" id="bud-cat-row" role="button" aria-haspopup="listbox"><span id="bud-mk"></span><span class="fl">Category</span><span class="fsel" id="bud-cat-bt"><span id="bud-cat-tx"></span><i class="ph ph-caret-down" aria-hidden="true"></i></span><select id="bud-cat" hidden></select></label>
+    <label class="frow"><span class="mk sm" style="--c:#5B6B8C"><i class="ph-fill ph-text-aa"></i></span><span class="fl">Name</span><input id="bud-name" autocomplete="off" autocapitalize="sentences" maxlength="40" placeholder="Optional"></label>
+    <label class="frow" id="bud-cat-row" role="button" aria-haspopup="listbox"><span id="bud-mk"></span><span class="fl">Categories</span><span class="fsel" id="bud-cat-bt"><span id="bud-cat-tx"></span><i class="ph ph-caret-down" aria-hidden="true"></i></span><select id="bud-cat" hidden></select></label>
     <label class="frow"><span class="mk sm" style="--c:#2F7D6B"><i class="ph-fill ph-target"></i></span><span class="fl">Monthly limit</span><button type="button" class="fchip" id="bud-ccy" aria-haspopup="listbox" aria-label="Currency of the limit">Rp</button><input id="bud-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
   <p class="note" id="bud-note" style="margin:10px 4px 0"></p>
@@ -1435,7 +1436,7 @@ async function loadAll(){
   if(cs.exists)for(const c of (cs.data().list||[]))if(c&&c.n)S.cats.set(c.n,{i:c.i,c:c.c});
   if(fx.exists){const f=fx.data();S.fx={IDR:1};for(const k in (f.r||{}))if(+f.r[k]>0)S.fx[k]=+f.r[k];S.fx.IDR=1;S.fxAt=f.at||''}
   try{let has='';try{has=localStorage.getItem('mt-name')||''}catch(e){}if(!has){const me=await db.doc('meta/me').get();if(me.exists&&typeof me.data().name==='string'&&me.data().name.trim())try{localStorage.setItem('mt-name',me.data().name.trim().slice(0,24))}catch(e){}}}catch(e){}
-  S.budget={};try{const bd=await db.doc('meta/budget').get();if(bd.exists&&bd.data().m&&typeof bd.data().m==='object')for(const k in bd.data().m){const x=bd.data().m[k];if(x&&+x.v>0&&/^[A-Z]{3}$/.test(x.ccy||''))S.budget[k]={v:+x.v,ccy:x.ccy}}}catch(e){}
+  S.budget={};try{const bd=await db.doc('meta/budget').get();if(bd.exists&&bd.data().m&&typeof bd.data().m==='object')for(const k in bd.data().m){const x=bd.data().m[k];if(x&&+x.v>0&&/^[A-Z]{3}$/.test(x.ccy||'')){S.budget[k]={v:+x.v,ccy:x.ccy};if(typeof x.name==='string'&&x.name.trim())S.budget[k].name=x.name.trim().slice(0,40);if(Array.isArray(x.more)&&x.more.length)S.budget[k].more=x.more.filter(q=>typeof q==='string'&&q&&q!==k)}}}catch(e){}
   S.files={};try{const fd=await db.doc('meta/files').get();if(fd.exists&&fd.data().m&&typeof fd.data().m==='object')S.files=fd.data().m}catch(e){}
   setTimeout(()=>{attSweep().catch(()=>{})},4000);
   S.fresh=!ms.metadata.fromCache&&!as.metadata.fromCache;
@@ -1989,22 +1990,27 @@ const saveBudget=()=>tryW(()=>S.db.doc('meta/budget').set({m:S.budget}));
 const budLimit=c=>{const b=S.budget[c];if(!b)return null;const v=conv(b.v,b.ccy,S.disp);return v==null?null:v};
 /* a budget is shown in the currency its limit was set in. Totals over several budgets take that currency when they all share it, else the display currency */
 const budCcyOf=c=>(S.budget[c]&&S.budget[c].ccy)||S.disp,budK=(v,k,o)=>{const w=k===S.disp?v:conv(v,S.disp,k);return w==null?fmt(v,S.disp,o):fmt(w,k,o)},budF=(v,c,o)=>budK(v,budCcyOf(c),o),budAllK=names=>{const ks=[...new Set(names.map(budCcyOf))];return ks.length===1?ks[0]:S.disp};
-const budSpent=(c,cats)=>{let t=0;for(const [n,v] of cats)if(n===c||n.startsWith(c+' ►'))t+=v;return t};
+/* a budget can cover several categories and carry a name of its own. It is kept under its first category; the others sit in more. An amount is counted once even when two of its categories overlap */
+const budCats=c=>{const b=S.budget[c];return b&&b.more&&b.more.length?[c,...b.more]:[c]},budSum=(list,cats)=>{let t=0;for(const [n,v] of cats)if(list.some(c=>n===c||n.startsWith(c+' ►')))t+=v;return t},budSpent=(c,cats)=>budSum(budCats(c),cats),budName=c=>{const b=S.budget[c],s1=String(c||'').split('►').pop().trim();return b&&b.name?b.name:b&&b.more&&b.more.length?s1+' +'+b.more.length:s1};
 /* the currencies in use, rupiah first: those of the accounts, and any added by hand and not taken off */
 function ccyInUse(){const used=new Set(S.accounts.map(a=>a.ccy)),off=ccyOff();return [...new Set(['IDR',...used,...Object.keys(S.fx),...ccyAdded()])].filter(c=>/^[A-Z]{3}$/.test(c)&&(c==='IDR'||used.has(c)||!off.has(c))).sort((a,b)=>a==='IDR'?-1:b==='IDR'?1:a.localeCompare(b))}
 let BUDC='IDR';const budCcyPaint=()=>{const b=$('bud-ccy');b.textContent=(SYM[BUDC]||BUDC).trim();b.setAttribute('aria-label','Currency of the limit: '+BUDC+'. Tap to change')};
+let BUDSEL=[],BUDOPT=[];
 function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.budCat=cat||'';
-  /* a budget can sit on a whole category, which then counts everything inside it, or on a single subcategory. Whole categories are listed even when nothing has been filed directly under them */
+  /* a budget can sit on a whole category, which then counts everything inside it, or on a single subcategory, or on several of either. Whole categories are listed even when nothing has been filed directly under them. A category already inside another budget is left out, so nothing is counted twice */
   const bl=new Set(allCats());for(const c of [...bl])if(c.includes('►'))bl.add(c.split('►')[0].trim());const tops=new Set([...bl].filter(c=>!c.includes('►')&&[...bl].some(k=>k.startsWith(c+' ►'))));
-  for(const c of [...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>c===cat||!S.budget[c]))sel.append(h('option',{value:c,text:tops.has(c)?c+' (whole category)':c.includes('►')?'   '+c.split('►').map(x=>x.trim()).join(' › '):c,selected:c===cat?'':null}));
-  if(cat)sel.value=cat;sel.disabled=!!has;$('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';
-  /* an existing limit is shown as it was typed, in its own currency; a new one starts in the display currency */BUDC=has&&has.ccy?has.ccy:S.disp;budCcyPaint();$('bud-amt').value=has&&has.v?String(Math.round(has.v*100)/100):'';budHint();$('bud-cat-row').classList.toggle('fix',!!has);
-  /* a short tray with one thing to type: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when the category list is used. For a new budget the cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard */
+  const used=new Set();for(const k in S.budget)if(k!==cat)for(const q of budCats(k))used.add(q);
+  BUDOPT=[...bl].sort((a,b)=>a.localeCompare(b)).filter(c=>!used.has(c)).map(c=>({v:c,t:tops.has(c)?c+' (whole category)':c.includes('►')?c.split('►').map(x=>x.trim()).join(' › '):c}));
+  for(const o of BUDOPT)sel.append(h('option',{value:o.v,text:o.t}));
+  BUDSEL=(has?budCats(cat):cat?[cat]:BUDOPT.length?[BUDOPT[0].v]:[]).filter(c=>BUDOPT.some(o=>o.v===c));if(BUDSEL.length)sel.value=BUDSEL[0];
+  $('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';$('bud-name').value=has&&has.name?has.name:'';
+  /* an existing limit is shown as it was typed, in its own currency; a new one starts in the display currency */BUDC=has&&has.ccy?has.ccy:S.disp;budCcyPaint();$('bud-amt').value=has&&has.v?String(Math.round(has.v*100)/100):'';budHint();$('bud-cat-row').classList.remove('fix');
+  /* a short tray: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when a list is used. The cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard, for a new budget and for one being changed alike */
   const sh=$('sh-bud');sh.dataset.hold='1';sh.style.bottom=Math.round(kbGuess())+'px';openSheet('sh-bud');
-  if(!has)try{$('bud-amt').focus({preventScroll:true})}catch(e){}}
-function budHint(){{const o=$('bud-cat').selectedOptions[0];$('bud-cat-tx').textContent=o?o.textContent.trim():'Choose'}const c=$('bud-cat').value,m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
+  try{const a=$('bud-amt');a.focus({preventScroll:true});const n=a.value.length;try{a.setSelectionRange(n,n)}catch(e){}}catch(e){}}
+function budHint(){{const o=BUDOPT.find(x=>x.v===BUDSEL[0]);$('bud-cat-tx').textContent=!BUDSEL.length?'Choose':BUDSEL.length===1?(o?o.t:BUDSEL[0]):BUDSEL.length+' categories';if(BUDSEL.length)$('bud-cat').value=BUDSEL[0];$('bud-name').placeholder=BUDSEL.length?String(BUDSEL[0]).split('►').pop().trim()+(BUDSEL.length>1?' +'+(BUDSEL.length-1):''):'Optional'}const c=BUDSEL[0]||'',m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
   const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='The limit is in '+BUDC+'.';return}
-  const avg=ms.reduce((t,a)=>t+budSpent(c,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+budK(avg,BUDC,{short:true})+' a month on this over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+BUDC+'.'}
+  const avg=ms.reduce((t,a)=>t+budSum(BUDSEL,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+budK(avg,BUDC,{short:true})+' a month on '+(BUDSEL.length>1?'these':'this')+' over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+BUDC+'.'}
 $('bud-cat').addEventListener('change',budHint);
 /* the currency of the limit is a small chip in the field itself; it drops the same kind of list as the category and leaves the cursor where it is */
 $('bud-ccy').addEventListener('mousedown',e=>e.preventDefault());
@@ -2014,15 +2020,15 @@ $('bud-ccy').addEventListener('click',e=>{e.preventDefault();e.stopPropagation()
 /* neither the row nor the list may take the cursor away from the limit, or the keyboard would drop */
 $('bud-cat-row').addEventListener('mousedown',e=>e.preventDefault());
 $('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bud-cat');if(sel.disabled)return;e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,parseFloat($('sh-bud').style.bottom)||0);
-  popMenu($('bud-cat-bt'),[...sel.options].map(o=>({label:o.textContent.trim(),on:o.value===sel.value,fn:()=>{sel.value=o.value;budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
-$('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=$('bud-cat').value,v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
-  S.budget[c]={v,ccy:BUDC};await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
+  popMenu($('bud-cat-bt'),BUDOPT.map(o=>({label:o.t,on:BUDSEL.includes(o.v),fn:on=>{BUDSEL=BUDSEL.filter(x=>x!==o.v);if(on)BUDSEL.push(o.v);budHint()}})),{floor:kb,z:70,multi:true});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
+$('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=BUDSEL[0],v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
+  const o={v,ccy:BUDC},nm=$('bud-name').value.trim();if(nm)o.name=nm.slice(0,40);if(BUDSEL.length>1)o.more=BUDSEL.slice(1);if(S.budCat&&S.budCat!==c)delete S.budget[S.budCat];S.budget[c]=o;await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
-$('bud-see').addEventListener('click',()=>{const c=$('bud-cat').value;closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(c));S.fcat=c;S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
+$('bud-see').addEventListener('click',()=>{const c=BUDSEL[0]||$('bud-cat').value;closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(c));S.fcat=c;S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
 /* a small list that drops from a button, in the same style as the currency list */
 function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.remove();if(old._for===bt)return}const r=bt.getBoundingClientRect();
-  const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},items.map(o=>h('button',{role:'option',class:o.on?'on':'','aria-selected':o.on?'true':'false',onclick:e=>{e.stopPropagation();pop.remove();if(!o.on)o.fn()}},opt.fit?h('span',{class:'pml'},h('span',{text:o.label})):o.label,o.on?h('i',{class:'ph ph-check'}):null)));
+  const pop=h('div',{id:'cur-pop',role:'listbox',style:'top:'+(r.bottom+6)+'px;right:'+Math.max(8,innerWidth-r.right)+'px'},items.map(o=>h('button',{role:'option',class:o.on?'on':'','aria-selected':o.on?'true':'false',onclick:e=>{e.stopPropagation();if(opt.multi){tick();const bt2=e.currentTarget,on=!bt2.classList.contains('on');bt2.classList.toggle('on',on);bt2.setAttribute('aria-selected',on?'true':'false');const ic=bt2.querySelector('i.ph-check');if(ic)ic.remove();if(on)bt2.append(h('i',{class:'ph ph-check'}));o.fn(on);return}pop.remove();if(!o.on)o.fn()}},opt.fit?h('span',{class:'pml'},h('span',{text:o.label})):o.label,o.on?h('i',{class:'ph ph-check'}):null)));
   /* a period list ends with Custom: chosen, it shows its two dates under it and the list stays open while they are set */
   if(opt.custom){const cb=h('button',{role:'option',class:opt.custom.on?'on':'','aria-selected':opt.custom.on?'true':'false',onclick:e=>{e.stopPropagation();if(pop.querySelector('.cspbox'))return;tick();for(const x of pop.querySelectorAll('button.on')){x.classList.remove('on');const ic=x.querySelector('i');if(ic)ic.remove()}cb.classList.add('on');cb.append(h('i',{class:'ph ph-check'}));pop.append(cspBlock(opt.custom.fn));opt.custom.fn()}},'Custom',opt.custom.on?h('i',{class:'ph ph-check'}):null);pop.append(cb);if(opt.custom.on)pop.append(cspBlock(opt.custom.fn));pop.classList.add('haspan')}
   pop._for=bt;document.body.append(pop);
@@ -2386,8 +2392,8 @@ INSP.bud=function(b,yms,per){const names=Object.keys(S.budget||{}).filter(c=>bud
   const now=today().slice(0,7),g=agg(now),rows=names.map(c=>{const lim=budLimit(c),sp=budSpent(c,g.cats);let over=0,tot=0,worst=null;for(const ym of yms){const v=budSpent(c,agg(ym).cats);tot+=v;if(v>lim+.5){over++;if(!worst||v-lim>worst.d)worst={ym,d:v-lim}}}return {c,lim,sp,over,avg:tot/Math.max(1,yms.length),worst}}).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
   const L=rows.reduce((t,r)=>t+r.lim,0),SP=rows.reduce((t,r)=>t+r.sp,0),left=L-SP,big=h('div',{class:'big'});const AK=budAllK(names),aS=v=>budK(v,AK,{short:true});setBig(big,budK(Math.abs(left),AK));big.style.fontSize='';const overN=rows.filter(r=>r.sp>r.lim+.5).length;
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},h('b',{class:left>=0?'pos':'neg',text:left>=0?'left this month':'over this month'}),' · '+aS(SP)+' of '+aS(L)),h('div',{class:'itiles'},insTile('Budgets',String(rows.length),'categories'),insTile('Over now',String(overN),overN===1?'category':'categories',overN?'neg':''),insTile('Months over',String(rows.reduce((t,r)=>t+r.over,0)),'in all, '+per,''))));
-  insSec(b,'Limit against actual, this month');const c1=h('div',{class:'card'});for(const r of rows){const m=catMeta(r.c),bS=v=>budF(v,r.c,{short:true}),ov=r.sp>r.lim+.5,el=insShare(mark(m.i,m.c,true),insShort(r.c),(ov?bS(r.sp-r.lim)+' over':bS(r.lim-r.sp)+' left')+' · limit '+bS(r.lim),bS(r.sp),r.sp/r.lim);if(ov)el.classList.add('iover');el.classList.add('itap');el.addEventListener('click',()=>{tick();openBudget(r.c)});c1.append(el)}b.append(c1);
-  insSec(b,'How often you went over');const c2=h('div',{class:'card'}),n=yms.length;for(const r of rows.slice().sort((x,y)=>y.over-x.over)){const m=catMeta(r.c),bS=v=>budF(v,r.c,{short:true});c2.append(insShare(mark(m.i,m.c,true),insShort(r.c),'Usually '+bS(r.avg)+' a month against '+bS(r.lim)+(r.worst?' · worst '+ymLabel(r.worst.ym,true)+" '"+r.worst.ym.slice(2,4)+', '+bS(r.worst.d)+' over':''),r.over+' of '+n,r.over/Math.max(1,n)))}b.append(c2,h('p',{class:'hintl',style:'margin:8px 4px 0',text:"Each month is measured against today's limit, because past limits are not kept."}))};
+  insSec(b,'Limit against actual, this month');const c1=h('div',{class:'card'});for(const r of rows){const m=catMeta(r.c),bS=v=>budF(v,r.c,{short:true}),ov=r.sp>r.lim+.5,el=insShare(mark(m.i,m.c,true),budName(r.c),(ov?bS(r.sp-r.lim)+' over':bS(r.lim-r.sp)+' left')+' · limit '+bS(r.lim),bS(r.sp),r.sp/r.lim);if(ov)el.classList.add('iover');el.classList.add('itap');el.addEventListener('click',()=>{tick();openBudget(r.c)});c1.append(el)}b.append(c1);
+  insSec(b,'How often you went over');const c2=h('div',{class:'card'}),n=yms.length;for(const r of rows.slice().sort((x,y)=>y.over-x.over)){const m=catMeta(r.c),bS=v=>budF(v,r.c,{short:true});c2.append(insShare(mark(m.i,m.c,true),budName(r.c),'Usually '+bS(r.avg)+' a month against '+bS(r.lim)+(r.worst?' · worst '+ymLabel(r.worst.ym,true)+" '"+r.worst.ym.slice(2,4)+', '+bS(r.worst.d)+' over':''),r.over+' of '+n,r.over/Math.max(1,n)))}b.append(c2,h('p',{class:'hintl',style:'margin:8px 4px 0',text:"Each month is measured against today's limit, because past limits are not kept."}))};
 INSP.bal=function(b,yms,per){const accs=S.accounts.filter(a=>!(a.grp&&isArch(a.grp)));if(!accs.length)return;if(!accById(INS.acc))INS.acc=(accs.slice().sort((x,y)=>Math.abs(conv(balances().get(y.id),y.ccy,S.disp)||0)-Math.abs(conv(balances().get(x.id),x.ccy,S.disp)||0))[0]).id;if(INS.acc2&&(!accById(INS.acc2)||INS.acc2===INS.acc))INS.acc2='';
   const A=accById(INS.acc),B=INS.acc2?accById(INS.acc2):null,set=new Set(yms),sa=insAccSeries(A.id).filter(q=>set.has(q.ym)),sb=B?insAccSeries(B.id).filter(q=>set.has(q.ym)):null,redraw=()=>{const y=$('scroll').scrollTop;insDraw();$('scroll').scrollTop=y};
   const pick=(w,cur,none)=>{const bt=h('button',{class:'pill ipk '+w,onclick:e=>{e.stopPropagation();tick();popMenu(bt,(none?[{label:'No comparison',on:!cur,fn:()=>{INS.acc2='';redraw()}}]:[]).concat(accs.filter(a=>a.id!==(w==='a'?INS.acc2:INS.acc)).map(a=>({label:a.name,on:cur&&a.id===cur.id,fn:()=>{if(w==='a')INS.acc=a.id;else INS.acc2=a.id;redraw()}}))))}},h('i',{class:'idot2'}),h('span',{text:cur?cur.name:'Compare with…'}),ico('caret-down'));return bt};
@@ -2610,7 +2616,7 @@ function catTree(){const names=catNames(),tops=[],kids=new Map();for(const n of 
 function catUse(){const u=new Map();for(const m of S.months.values())for(const r of m.rows)if(r.c)u.set(r.c,(u.get(r.c)||0)+1);return u}
 async function catRename(old,nw){if(old===nw)return;const pre=old+' ►',map=c=>c===old?nw:(c&&c.startsWith(pre)?nw+c.slice(old.length):c);
   for(const [ym,m] of S.months){let ch=false;for(const r of m.rows){const c=map(r.c);if(c!==r.c){r.c=c;ch=true}}if(ch){await writeMonth(ym,m.rows,m.n);m.n=Math.max(1,Math.ceil(m.rows.length/CH))}}
-  const nc=new Map();for(const [k,v] of S.cats)nc.set(map(k),v);S.cats=nc;let bch=false;const nb={};for(const k in S.budget){const k2=map(k);if(k2!==k)bch=true;nb[k2]=S.budget[k]}if(bch){S.budget=nb;await saveBudget()}cache={}}
+  const nc=new Map();for(const [k,v] of S.cats)nc.set(map(k),v);S.cats=nc;let bch=false;const nb={};for(const k in S.budget){const k2=map(k);if(k2!==k)bch=true;nb[k2]=S.budget[k];if(nb[k2].more){const m2=nb[k2].more.map(map);if(m2.some((x,i)=>x!==nb[k2].more[i]))bch=true;nb[k2].more=m2}}if(bch){S.budget=nb;await saveBudget()}cache={}}
 /* every category gets a saved place, then the moved one and what is inside it are lifted out and put back at the new spot */
 async function catPlace(name,ref,where){const t=catTree(),all=[];for(const top of t.tops){all.push(top);for(const k of t.kids.get(top))all.push(k)}
   const blk=all.filter(n=>n===name||n.startsWith(name+' ►')),rest=all.filter(n=>!blk.includes(n));let at=rest.length;
@@ -2668,7 +2674,7 @@ $('cat-save').addEventListener('click',()=>busy($('cat-save'),async()=>{const le
 $('cat-del').addEventListener('click',async()=>{const n=CT.old;if(!n)return;const use=catUse();let c=0;for(const [k,v] of use)if(k===n||k.startsWith(n+' ►'))c+=v;
   if(c){toast(c.toLocaleString('en-GB')+(c===1?' transaction uses':' transactions use')+' this category. Change them first.');return}
   if(!await ask('Delete '+catLeafN(n)+'?','No transaction uses it. It will be removed from the list'+(catNames().some(k=>k.startsWith(n+' ►'))?', with the unused categories inside it.':'.'),'Delete'))return;
-  for(const k of [...S.cats.keys()])if(k===n||k.startsWith(n+' ►'))S.cats.delete(k);if(S.budget[n]){delete S.budget[n];await saveBudget()}cache={};await saveCats();closeSheet();tick();render()});
+  for(const k of [...S.cats.keys()])if(k===n||k.startsWith(n+' ►'))S.cats.delete(k);{let ch=false;if(S.budget[n]){delete S.budget[n];ch=true}for(const k in S.budget){const b=S.budget[k];if(b.more&&b.more.some(x=>x===n||x.startsWith(n+' ►'))){b.more=b.more.filter(x=>!(x===n||x.startsWith(n+' ►')));if(!b.more.length)delete b.more;ch=true}}if(ch)await saveBudget()}cache={};await saveCats();closeSheet();tick();render()});
 
 function dockX(name){const a=document.querySelector('nav a[data-v="'+(name==='port'?'home':name)+'"]');return a?a.offsetLeft:0}
 function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'}
@@ -3296,7 +3302,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
     const say=T==='ov'?'Over budget this month':T==='hot'?'Left this month · spending ahead of pace':'Left this month · on track';
     host.append(big,h('div',{class:'lbl',text:say}),
       h('div',{class:'hrows'},h('div',{class:'hrow btot','aria-label':'All budgets: '+Math.round(ts/tl*100)+' percent used, '+Math.round(frac*100)+' percent of the month gone'},h('div',{class:'top2'},h('span',{text:'Day '+day+' of '+dim+(left>0&&T!=='ov'?' · '+budK(Math.max(0,perDay),AK,{short:true})+' a day left':'')}),h('b',{text:Math.round(ts/tl*100)+'% used'})),bar(ts,tl,'tot')),
-        buds.sort((x,y)=>y.sp/y.lim-x.sp/x.lim).slice(0,3).map(b=>{const m=catMeta(b.k);return h('div',{class:'hrow ic',style:'--k:'+(PAL[m.c]||PAL.slate)},h('i',{class:'ph ph-'+(m.i||'tag')+' hic','aria-hidden':'true'}),h('div',{class:'top2'},h('span',{text:b.k.split('►').pop().trim()}),h('b',{text:budF(b.sp,b.k,{short:true})+' / '+budF(b.lim,b.k,{short:true})})),bar(b.sp,b.lim))})));return}
+        buds.sort((x,y)=>y.sp/y.lim-x.sp/x.lim).slice(0,3).map(b=>{const m=catMeta(b.k);return h('div',{class:'hrow ic',style:'--k:'+(PAL[m.c]||PAL.slate)},h('i',{class:'ph ph-'+(m.i||'tag')+' hic','aria-hidden':'true'}),h('div',{class:'top2'},h('span',{text:budName(b.k)}),h('b',{text:budF(b.sp,b.k,{short:true})+' / '+budF(b.lim,b.k,{short:true})})),bar(b.sp,b.lim))})));return}
   if(c==='hold'){const t=invSum(),pc=Math.abs(t.put)>1?t.gain/t.put*100:0;$('hero-name').textContent='Investments';B(fmt(t.val,S.disp));
     host.append(big,
       /* the three figures as small marked pills, in the manner of the in and out pills on the net worth header */
@@ -3494,7 +3500,7 @@ function drawSpend(){const ym=today().slice(0,7),pym=ymAdd(ym,-1),cur=spendDays(
   const body=clear($('sp-body')),cats=[...a.cats].sort((x,y)=>y[1]-x[1]),see=(n)=>{closeSheet();if(location.hash!=='#ledger')linkFrom(openSpend);S.fcat=n;S.facc='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.ym=ym;S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')};
   /* a budget set on a parent category covers everything under it, so budgets get their own short list first */
   const bl=Object.keys(S.budget).map(k=>({k,lim:budLimit(k),sp:budSpent(k,a.cats)})).filter(b=>b.lim!=null).sort((x,y)=>y.sp/y.lim-x.sp/x.lim);
-  if(bl.length)body.append(h('div',{class:'sumh',text:'Budgets'}),h('div',{class:'card'},bl.map(b=>{const m=catMeta(b.k),over=b.sp>b.lim;return h('button',{class:'row sprow',onclick:()=>{tick();closeSheet();setTimeout(()=>openBudget(b.k),260)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('span',{class:'spl'},h('span',{class:'t1',text:b.k.split('►').pop().trim()}),h('b',{class:'amt',text:budF(b.sp,b.k,{short:true})})),
+  if(bl.length)body.append(h('div',{class:'sumh',text:'Budgets'}),h('div',{class:'card'},bl.map(b=>{const m=catMeta(b.k),over=b.sp>b.lim;return h('button',{class:'row sprow',onclick:()=>{tick();closeSheet();setTimeout(()=>openBudget(b.k),260)}},mark(m.i,m.c,true),h('span',{class:'tx'},h('span',{class:'spl'},h('span',{class:'t1',text:budName(b.k)}),h('b',{class:'amt',text:budF(b.sp,b.k,{short:true})})),
     h('div',{class:'budbar',style:'--c:'+(over?'var(--neg)':'var(--ink)')},h('i',{style:'width:'+Math.min(100,b.sp/b.lim*100)+'%'})),h('div',{class:'t2'+(over?' neg':''),text:over?budF(b.sp-b.lim,b.k,{short:true})+' over the '+budF(b.lim,b.k,{short:true})+' budget':budF(b.lim-b.sp,b.k,{short:true})+' left of '+budF(b.lim,b.k,{short:true})})))})));
   body.append(h('div',{class:'sumh',text:'By category'}));
   if(!cats.length)body.append(h('div',{class:'card'},h('div',{class:'say'},h('p',{style:'color:var(--mute)',text:'Nothing spent yet this month.'}))));
@@ -3848,7 +3854,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='321';let updAt=0;
+const APP_V='322';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
