@@ -694,7 +694,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 .rgt{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px #000;transition:transform .12s}.rgt.act{transform:scale(1.18)}
 .rgt::after{content:'';position:absolute;inset:-10px}
 .rge{display:flex;justify-content:space-between;margin:2px 14px 12px;font:500 11.5px var(--fb);color:var(--mute)}
-#lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop .lfa{display:flex;gap:10px;padding:8px 6px 6px}#lf-pop .lfa .btn{flex:1}
+#lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop .lfa{display:flex;gap:10px;padding:22px 6px 6px;position:sticky;bottom:-6px;z-index:2;margin:-14px -6px -6px;padding-left:12px;padding-right:12px;padding-bottom:12px;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 90%,transparent) 0,color-mix(in srgb,var(--bg) 84%,transparent) 62%,transparent);border-radius:0 0 24px 24px;pointer-events:none}#lf-pop .lfa .btn{pointer-events:auto}#lf-pop .lfa .btn{flex:1}
 #lf-pop .lfhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}#lf-pop .lfhd b{font-size:16px}#lf-pop .lfo .acts,#lf-pop .lfo .two,#lf-pop .lfo .note{margin-left:8px!important;margin-right:8px!important}#lf-pop .lfo .acts{padding-bottom:6px}
 #lf-pop .lfm,#lf-pop .lfo{animation:lfin .16s ease both}@keyframes lfin{from{opacity:0}to{opacity:1}}
 #cur-pop button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;height:38px;padding:0 12px;border-radius:13px;font:600 14px var(--fb);color:var(--ink)}
@@ -1083,7 +1083,7 @@ html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:roo
 </div>
 <div id="pinbar"><div id="pinrow" style="display:contents"></div><div class="search"><i class="ph ph-magnifying-glass"></i><input class="field" id="pin-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div></div>
 <div id="lf-pop" role="dialog" aria-label="Filters">
-  <div class="lfm"><div id="lf-body"></div><div class="lfa"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" id="lf-done">Done</button></div></div>
+  <div class="lfm"><div id="lf-body"></div><div class="lfa"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" id="lf-done">Apply</button></div></div>
   <div class="lfo" hidden><div class="lfhd"><button class="gear" id="flt-back" aria-label="Back to the filters"><i class="ph ph-caret-left"></i></button><b id="flt-title">Filter</b></div><div id="flt-body"></div></div>
 </div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
@@ -1795,14 +1795,14 @@ const DFOLD=new Set();let dfolding=false;
 /* Folding without asking the phone to lay the page out again on every frame: the change is made in one go, and what sits below it is slid into its new place by movement alone, which the phone can do without redrawing. `flow(el)` is everything after el on the page; `slideFold` measures how far those things will travel, slides them, and only then (when closing) makes the change itself. If the page is scrolled so far down that closing would make it jump, it says no and the caller folds the old way */
 function flow(el){const out=[],stop=$('scroll');let n=el;while(n&&n!==stop&&n!==document.body){let x=n.nextElementSibling;while(x){if(x.offsetParent!==null){const p=getComputedStyle(x).position;if(p==='static'||p==='relative')out.push(x)}x=x.nextElementSibling}n=n.parentElement}return out}
 async function slideFold(el,apply,undo,opening,opt){opt=opt||{};const fs=flow(el),sc=$('scroll'),ease='cubic-bezier(.3,.7,.2,1)',D=opt.ms||(opening?260:220);if(fs.length>90||!el.animate)return false;
-  const probe=fs[0]||null,box=opt.clip||null,st0=sc.scrollTop,y0=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,bh0=box?box.offsetHeight:0;apply();
+  const probe=fs[0]||null,box=opt.clip||null,st0=sc.scrollTop,y0=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,bh0=box?box.offsetHeight:0,gh0=box&&opt.grow?parseFloat(getComputedStyle(box).height):0;apply();
   /* the box that holds it all is cut by as much as the box itself grows or shrinks, which is less than the rows travel when the box is already as tall as it may be and scrolls inside */
-  const y1=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,d=y1-y0,bd=box?box.offsetHeight-bh0:0;
+  const y1=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,d=y1-y0,bd=box?box.offsetHeight-bh0:0,gh1=box&&opt.grow?parseFloat(getComputedStyle(box).height):0,/* a floating panel is not cut, which would take its shadow and rounded foot with it: its real height is eased instead */gk=[{height:gh0+'px'},{height:gh1+'px'}];
   if(!opening){if(Math.abs(sc.scrollTop-st0)>.5){undo();sc.scrollTop=st0;return false}undo()}
   if(Math.abs(d)<1){if(!opening)apply();return true}
   const R=box?getComputedStyle(box).borderRadius:'0px',cl=v=>'inset(0 0 '+Math.max(0,v).toFixed(1)+'px 0 round '+R+')',A=[];
-  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box&&Math.abs(bd)>=1)A.push(box.animate([{clipPath:cl(bd)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
-  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box&&Math.abs(bd)>=1)A.push(box.animate([{clipPath:cl(0)},{clipPath:cl(-bd)}],{duration:D,easing:ease,fill:'forwards'}));
+  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box&&Math.abs(bd)>=1)A.push(opt.grow?box.animate(gk,{duration:D,easing:ease}):box.animate([{clipPath:cl(bd)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
+  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box&&Math.abs(bd)>=1)A.push(opt.grow?box.animate(gk,{duration:D,easing:ease,fill:'forwards'}):box.animate([{clipPath:cl(0)},{clipPath:cl(-bd)}],{duration:D,easing:ease,fill:'forwards'}));
   /* what is closing is gone before the things below have slid far over it, so nothing is ever seen through anything else */
   if(opt.fade)A.push(opt.fade.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)',offset:.45},{opacity:0,transform:'scale(.97)'}],{duration:D,easing:'ease-out',fill:'forwards'}));
   await Promise.all(A.map(a=>a.finished.catch(()=>{})));apply();for(const a of A)try{a.cancel()}catch(e){}return true}
@@ -1812,9 +1812,9 @@ async function boxFold(box,open,rows){const ease='cubic-bezier(.3,.7,.2,1)';
   box.style.display='none';const ok=await slideFold(box,()=>{box.style.display=''},()=>{},true);if(!ok){box.style.display='';return false}
   box.animate([{opacity:0,transform:'scale(.97)'},{opacity:0,transform:'scale(.97)',offset:.4},{opacity:1,transform:'scale(1)'}],{duration:300,easing:'ease-out'});
   (rows||[]).slice(0,14).forEach((r,i)=>r.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:260,delay:120+i*30,easing:ease,fill:'backwards'}));return true}
-async function iexpSet(ex,o,card){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,set=v=>{ex.classList.add('now');ex.classList.toggle('on',v)};let ok=false;
+async function iexpSet(ex,o,card,grow){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,set=v=>{ex.classList.add('now');ex.classList.toggle('on',v)};let ok=false;
   const inner=ex.firstElementChild;let fa=null;if(!calm&&!o&&inner&&inner.animate)fa=inner.animate([{opacity:1},{opacity:0}],{duration:70,fill:'forwards'});
-  try{if(!calm)ok=await slideFold(ex,()=>set(o),()=>set(!o),o,{clip:card||null})}catch(e){}
+  try{if(!calm)ok=await slideFold(ex,()=>set(o),()=>set(!o),o,{clip:card||null,grow:!!grow})}catch(e){}
   if(fa)try{fa.cancel()}catch(e){}
   if(!ok){ex.classList.remove('now');if(o)void ex.offsetHeight;ex.classList.toggle('on',o)}else if(o&&inner&&inner.animate)inner.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:320,easing:'ease-out'})}
 async function foldDay(d,hdr){if(dfolding)return;const card=hdr.nextElementSibling;if(!card||!card.classList.contains('card'))return;dfolding=true;tick();const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ease='cubic-bezier(.3,.7,.2,1)',close=!DFOLD.has(d);
@@ -2036,7 +2036,7 @@ function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'m
   i.append(card)}
 function drawLF(force){if(LFR&&!force&&$('lf-body').firstChild){lfLabels();return}const b=clear($('lf-body')),v=lfVals(),P=$('lf-pop');LFR={};
   const row=(ic,label,kind)=>{const on=LFO.has(kind),x=v[kind],ex=h('div',{class:'iexp setx'+(on?' on':'')},h('div',{class:'iexpi'})),mk=h('span',{class:'mk sm',style:'--c:var(--'+(x[1]?'ink':'mute')+')'},ico(ic,x[1])),t2=h('div',{class:'t2',text:x[0]}),
-      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,P);
+      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,P,true);
         /* a part opened low in the panel is brought into view inside it */if(o){const r=ex.getBoundingClientRect(),q=P.getBoundingClientRect();if(r.bottom>q.bottom-60){try{P.scrollTo({top:P.scrollTop+Math.min(r.bottom-q.bottom+70,bt.getBoundingClientRect().top-q.top-8),behavior:'smooth'})}catch(e){}}}bt._busy=false}},mk,h('span',{class:'tx'},h('div',{class:'t1',text:label}),t2),ico('caret-down'));
     LFR[kind]={t2,mk,ic,bt,ex};if(on)lfFill(kind,ex.firstChild);b.append(bt,ex)};
   row('calendar-blank','Period','period');row('arrows-left-right','Type','type');if(!document.body.classList.contains('accpg'))row('bank','Account','account');row('tag','Category','category');row('coins','Amount','amount');lfLabels()}
@@ -3951,7 +3951,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='348';let updAt=0;
+const APP_V='349';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
