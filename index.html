@@ -879,7 +879,7 @@ textarea.field{height:190px;padding:10px 12px;font:14px/1.5 ui-monospace,Menlo,m
 .bars small{font-size:10.5px;color:var(--mute)}
 .bars .on small{color:var(--ink);font-weight:600}
 .catbar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
-.catbar.pc{position:relative;overflow:visible;height:6px}.catbar.pc.tot{height:9px;border-radius:5px}.catbar.pc i{border-radius:inherit}#hero-alt .catbar.pc.ok i,.catbar.pc.ok i{background:color-mix(in srgb,var(--pos) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--pos)!important}#hero-alt .catbar.pc.hot i,.catbar.pc.hot i{background:color-mix(in srgb,var(--neg) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--neg)!important}#hero-alt .catbar.pc.ov i,.catbar.pc.ov i{background:color-mix(in srgb,var(--neg) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--neg)!important}.catbar.pc u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--hero-ink,#fff);opacity:.9;text-decoration:none}.hrow.btot{padding-top:6px}.hrow.btot .top2{font-size:12.5px;opacity:.85}
+.catbar.pc{position:relative;overflow:visible;height:6px}.catbar.pc.tot{height:9px;border-radius:5px}.catbar.pc i{border-radius:inherit}#hero-alt .catbar.pc.ok i,.catbar.pc.ok i{background:color-mix(in srgb,var(--pos) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--pos)!important}#hero-alt .catbar.cor i,.catbar.cor i,#hero-alt .catbar.pc.hot i,.catbar.pc.hot i{background:color-mix(in srgb,var(--neg) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--neg)!important}#hero-alt .catbar.pc.ov i,.catbar.pc.ov i{background:color-mix(in srgb,var(--neg) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--neg)!important}.catbar.pc u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--hero-ink,#fff);opacity:.9;text-decoration:none}.hrow.btot{padding-top:6px}.hrow.btot .top2{font-size:12.5px;opacity:.85}
 .catbar i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .62s cubic-bezier(.2,.9,.25,1)}
 .say{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
 .say+.say{border-top:1px solid var(--line)}
@@ -3371,7 +3371,7 @@ function heroAlt(c){const host=clear($('hero-alt')),months=span(),nowYm=months[m
     const prev=months.slice(-7,-1).map(agg).filter(a=>a.n),avg=prev.length?prev.reduce((t,a)=>t+a.out,0)/prev.length:0;
     $('hero-name').textContent='Spending · '+ymLabel(nowYm);B(fmt(sel.out,S.disp));
     host.append(big,h('div',{class:'lbl',text:buds.length?(ts>tl?sh(ts-tl)+' over your budgets of '+sh(tl):sh(tl-ts)+' left of your '+sh(tl)+' in budgets'):avg>0?'Your usual month is about '+sh(avg):'So far this month'}),
-      h('div',{class:'hrows'},cats.length?cats.map(([n,v])=>{const m=catMeta(n);return h('div',{class:'hrow ic',style:'--k:'+(PAL[m.c]||PAL.slate)},h('i',{class:'ph ph-'+(m.i||'tag')+' hic','aria-hidden':'true'}),h('div',{class:'top2'},h('span',{text:n.split('►').pop().trim()}),h('b',{text:sh(v)})),h('div',{class:'catbar',style:'--c:'+(PAL[m.c]||PAL.slate)},h('i',{style:'width:'+(v/cats[0][1]*100)+'%'})))}):h('div',{class:'lbl',style:'margin-top:18px',text:'No spending recorded yet this month.'})));return}
+      h('div',{class:'hrows'},cats.length?cats.map(([n,v])=>{const m=catMeta(n);return h('div',{class:'hrow ic',style:'--k:'+(PAL[m.c]||PAL.slate)},h('i',{class:'ph ph-'+(m.i||'tag')+' hic','aria-hidden':'true'}),h('div',{class:'top2'},h('span',{text:n.split('►').pop().trim()}),h('b',{text:sh(v)})),h('div',{class:'catbar cor',style:'--c:'+(PAL[m.c]||PAL.slate)},h('i',{style:'width:'+(v/cats[0][1]*100)+'%'})))}):h('div',{class:'lbl',style:'margin-top:18px',text:'No spending recorded yet this month.'})));return}
   /* budgets: what is left of this month's budgets, large; a bar for the whole with a mark at today, which is where spending would stand if it were spread evenly over the month; then the budgets nearest their limit, each with the same mark. A bar is green while it is behind the mark and coral once past it */
   if(c==='bud'){const sel=agg(nowYm),d0=new Date(today()+'T00:00'),dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),day=d0.getDate(),frac=day/dim,left=dim-day;
     const buds=Object.keys(S.budget||{}).map(k=>({k,lim:budLimit(k),sp:budSpent(k,sel.cats)})).filter(b=>b.lim!=null&&b.lim>0),tl=buds.reduce((t,b)=>t+b.lim,0),ts=buds.reduce((t,b)=>t+b.sp,0);
@@ -3940,7 +3940,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='340';let updAt=0;
+const APP_V='341';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
