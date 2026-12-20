@@ -686,6 +686,13 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 /* the filters drop from their own button as a panel on the page, not as a tray */
 #lf-pop{position:fixed;z-index:8;left:12px;right:12px;max-width:536px;margin:0 auto;padding:6px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.28),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.9) translateY(-6px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s linear .18s}
 #lf-pop.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s}
+.rng{position:relative;margin:10px 26px 0;padding:0 0 14px;touch-action:none;-webkit-user-select:none;user-select:none}
+.rgl{font:600 15px var(--fb);color:var(--ink);text-align:center;margin:0 -12px 10px}
+.rgb{display:flex;align-items:flex-end;gap:3px;height:54px}.rgb i{flex:1;border-radius:3px 3px 0 0;background:rgba(var(--hov),.16);transition:background .15s}.rgb i.on{background:var(--hero2)}
+.rgk{position:relative;height:4px;border-radius:2px;background:rgba(var(--hov),.18)}.rgf{position:absolute;top:0;height:4px;border-radius:2px;background:var(--hero2)}
+.rgt{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .12s}.rgt.act{transform:scale(1.18)}
+.rgt::after{content:'';position:absolute;inset:-10px}
+.rge{display:flex;justify-content:space-between;margin:2px 14px 12px;font:500 11.5px var(--fb);color:var(--mute)}
 #lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop .lfa{display:flex;gap:10px;padding:8px 6px 6px}#lf-pop .lfa .btn{flex:1}
 #lf-pop .lfhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}#lf-pop .lfhd b{font-size:16px}#lf-pop .lfo .acts,#lf-pop .lfo .two,#lf-pop .lfo .note{margin-left:8px!important;margin-right:8px!important}#lf-pop .lfo .acts{padding-bottom:6px}
 #lf-pop .lfm,#lf-pop .lfo{animation:lfin .16s ease both}@keyframes lfin{from{opacity:0}to{opacity:1}}
@@ -1996,8 +2003,22 @@ function lfFill(kind,i){clear(i);const card=h('div',{class:'card',style:'margin:
   else if(kind==='type'){for(const k in TYPES)card.append(opt(TYPES[k],S.ftype===k,()=>{S.ftype=k}))}
   else if(kind==='account'){faccOn();card.append(opt('All accounts',!S.faccs.length,()=>{S.faccs=[]}));for(const a of S.accounts){const on=S.faccs.includes(a.id);card.append(opt(a.name,on,()=>{S.faccs=on?S.faccs.filter(x=>x!==a.id):S.faccs.concat([a.id])},accMark(a,'sm'),a.ccy))}}
   else if(kind==='category'){const cur=fcatList(),put=l=>{S.fcatName='';S.fcat=l.length?'\x1f'+l.join('\x1f'):''};card.append(opt('All categories',!cur.length,()=>put([])));for(const c of allCats().concat(['Uncategorised'])){const m=catMeta(c),on=cur.includes(c);card.append(opt(c,on,()=>put(on?cur.filter(x=>x!==c):cur.concat([c])),mark(m.i,m.c,true)))}}
-  else{i.append(h('p',{class:'note',style:'margin:8px 12px 4px',text:'Matches the size of the amount, whether it came in or went out.'}),h('div',{class:'two',style:'margin:0 10px'},h('div',{},h('label',{for:'flt-min',text:'At least'}),h('input',{class:'field',id:'flt-min',inputmode:'decimal',autocomplete:'off',value:S.fmin!=null?S.fmin:''})),h('div',{},h('label',{for:'flt-max',text:'At most'}),h('input',{class:'field',id:'flt-max',inputmode:'decimal',autocomplete:'off',value:S.fmax!=null?S.fmax:''}))),
-      h('div',{class:'acts',style:'margin:14px 10px 10px'},h('button',{class:'btn ghost',text:'Any amount',onclick:()=>{S.fmin=S.fmax=null;done()}}),h('button',{class:'btn',text:'Apply',onclick:()=>{const a=parseAmt($('flt-min').value),b=parseAmt($('flt-max').value);S.fmin=isNaN(a)?null:Math.abs(a);S.fmax=isNaN(b)?null:Math.abs(b);if(S.fmin!=null&&S.fmax!=null&&S.fmin>S.fmax){const t=S.fmin;S.fmin=S.fmax;S.fmax=t}done()}})));return}
+  else{/* the amount is set by sliding two handles along a line of round steps, over a small chart of how many transactions fall in each step; the far ends mean no lower or no upper limit */
+    const base=S.disp==='IDR'?1000:1,ST=[0,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000].map(x=>x*base),N=ST.length,sf=v=>fmt(v,S.disp,{short:true});
+    let lo=0,hi=N;if(S.fmin!=null){for(let k=0;k<N;k++)if(ST[k]<=S.fmin)lo=k}if(S.fmax!=null){hi=N;for(let k=N-1;k>=0;k--)if(ST[k]>=S.fmax)hi=k;if(hi<=lo)hi=Math.min(N,lo+1)}
+    const cnt=new Array(N).fill(0);for(const [,m] of S.months)if(m)for(const r of m.rows){const av=Math.abs(r.v);let k=0;while(k<N-1&&av>=ST[k+1])k++;cnt[k]++}const mx=Math.max(1,...cnt);
+    const bars=h('div',{class:'rgb','aria-hidden':'true'},cnt.map(c=>h('i',{style:'height:'+Math.max(4,Math.round(Math.sqrt(c/mx)*100))+'%'}))),fillEl=h('div',{class:'rgf'}),t1=h('button',{class:'rgt',type:'button',role:'slider','aria-label':'At least'}),t2=h('button',{class:'rgt',type:'button',role:'slider','aria-label':'At most'}),lab=h('div',{class:'rgl'}),track=h('div',{class:'rgk'},fillEl,t1,t2),box=h('div',{class:'rng'},lab,bars,track);
+    const paint=()=>{const p=k=>(k/N*100).toFixed(2)+'%';t1.style.left=p(lo);t2.style.left=p(hi);fillEl.style.left=p(lo);fillEl.style.width=((hi-lo)/N*100).toFixed(2)+'%';[...bars.children].forEach((x,k)=>x.classList.toggle('on',k>=lo&&k<hi));
+      const a=lo>0?ST[lo]:null,b=hi<N?ST[hi]:null;lab.textContent=a==null&&b==null?'Any amount':a!=null&&b!=null?sf(a)+' to '+sf(b):a!=null?'From '+sf(a):'Up to '+sf(b);t1.setAttribute('aria-valuetext',a==null?'No minimum':sf(a));t2.setAttribute('aria-valuetext',b==null?'No maximum':sf(b))},
+      commit=()=>{S.fmin=lo>0?ST[lo]:null;S.fmax=hi<N?ST[hi]:null;renderLedger();lfLabels()};
+    let drag=null;const at=x=>{const r=track.getBoundingClientRect();return Math.max(0,Math.min(N,Math.round((x-r.left)/r.width*N)))},
+      move=x=>{const k=at(x);if(drag===1){const v=Math.min(k,hi-1);if(v!==lo){lo=v;tick();paint()}}else{const v=Math.max(k,lo+1);if(v!==hi){hi=v;tick();paint()}}};
+    box.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+    box.addEventListener('pointerdown',e=>{const k=at(e.clientX),r=track.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*N;drag=Math.abs(x-lo)<=Math.abs(x-hi)?(x>hi?2:1):2;if(lo===hi-1&&x<lo)drag=1;try{box.setPointerCapture(e.pointerId)}catch(z){}(drag===1?t1:t2).classList.add('act');move(e.clientX);e.preventDefault()});
+    box.addEventListener('pointermove',e=>{if(drag)move(e.clientX)});
+    const end=()=>{if(!drag)return;drag=null;t1.classList.remove('act');t2.classList.remove('act');commit()};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+    const key=(t,w)=>t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();if(w===1)lo=Math.max(0,Math.min(hi-1,lo+d));else hi=Math.max(lo+1,Math.min(N,hi+d));paint();commit()});key(t1,1);key(t2,2);
+    paint();i.append(box,h('div',{class:'rge'},h('span',{text:sf(0)}),h('span',{text:sf(ST[N-1])+' +'})));return}
   i.append(card)}
 function drawLF(force){if(LFR&&!force&&$('lf-body').firstChild){lfLabels();return}const b=clear($('lf-body')),v=lfVals(),P=$('lf-pop');LFR={};
   const row=(ic,label,kind)=>{const on=LFO.has(kind),x=v[kind],ex=h('div',{class:'iexp setx'+(on?' on':'')},h('div',{class:'iexpi'})),mk=h('span',{class:'mk sm',style:'--c:var(--'+(x[1]?'ink':'mute')+')'},ico(ic,x[1])),t2=h('div',{class:'t2',text:x[0]}),
@@ -3916,7 +3937,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='336';let updAt=0;
+const APP_V='337';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
