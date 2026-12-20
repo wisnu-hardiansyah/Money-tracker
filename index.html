@@ -3826,7 +3826,7 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
   function dest(dx){const c=cur();if(c==='port')return dx>0?'home':null;const i=ORDER.indexOf(c);if(i<0)return null;return dx<0?ORDER[i+1]||null:ORDER[i-1]||null}
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest||swipe||txSw)return;
     if(t.closest('#v-home .hero,#p-acc,.icc,.idsw,.idots,.curlist,.ipg .hsp,.ipks,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
-  function begin(dx){const to=dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
+  function begin(dx,toX){const to=toX||dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
     if(c==='home')homeY=sc.scrollTop;
     const keep=to==='home'&&(c==='port'||c==='ledger')&&homeY>0?homeY:0;g.keep=keep;
     nx.style.cssText='display:block;position:absolute;left:0;right:0;top:'+(sc.scrollTop-keep)+'px;animation:none;transition:none;will-change:transform;transform:translate3d('+(g.dir*g.W)+'px,0,0)';
@@ -3861,6 +3861,12 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
         swiped=s0.to;lastView=s0.to;try{location.replace('#'+s0.to)}catch(e){location.hash=s0.to}setTimeout(()=>{if(swiped===s0.to&&location.hash==='#'+s0.to)swiped=null},200)}
       else{s0.nx.style.cssText='';s0.cv.style.transition='';s0.cv.style.transform='';s0.cv.style.willChange=''}
       busy=false},ms+20)}
+  /* a tap on the bottom bar moves between pages exactly as a swipe does once the finger lets go: the old page slides out, the new one slides in beside it from the side its icon is on, and the marker in the bar travels with them */
+  let pend=null;window.tabSlide=function(to){/* a second tap while two pages are still moving waits for them, then goes on to the page asked for */if(busy&&ORDER.indexOf(to)>=0){pend=to;return true}const c=cur(),i0=ORDER.indexOf(c),i1=ORDER.indexOf(to);if(busy||g||openSheets.length||i0<0||i1<0||i0===i1||document.body.classList.contains('accpg')||document.querySelector('.arranging')||matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
+    const dir=i1>i0?1:-1;g={x:0,y:0,dx:0,on:true};if(!begin(-dir,to)){g=null;return false}const s0=g;g=null;busy=true;const ms=340,tr='transform '+ms+'ms cubic-bezier(.22,.8,.26,1)';void s0.nx.offsetWidth;
+    s0.cv.style.transition=tr;s0.nx.style.transition=tr;s0.tr=tr;g=s0;place(-dir*s0.W);g=null;dragJust=Date.now();markDock(to,true);
+    setTimeout(()=>{sc.style.overflowY='';s0.cv.classList.remove('on');s0.nx.classList.add('on');s0.nx.style.cssText='';s0.cv.style.cssText='';sc.scrollTop=s0.keep;markDock(to,true);
+      swiped=to;lastView=to;try{location.replace('#'+to)}catch(e){location.hash=to}setTimeout(()=>{if(swiped===to&&location.hash==='#'+to)swiped=null},200);busy=false;if(pend){const p=pend;pend=null;if(p!==to)setTimeout(()=>{if(!tabSlide(p))go(p)},30)}},ms+20);return true};
   document.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY,e.target);else g=null},{passive:true});
   document.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
@@ -3888,7 +3894,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='327';let updAt=0;
+const APP_V='328';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4208,7 +4214,7 @@ addEventListener('hashchange',()=>{const sc=$('scroll'),to=(location.hash||'#hom
   if(lastView==='home')homeY=sc.scrollTop;
   const back=to==='home'&&(lastView==='port'||lastView==='ledger');lastView=to;sc.scrollTop=0;navRender=true;try{render()}finally{navRender=false}
   if(back&&homeY>0){$('v-home').classList.remove('rise');sc.scrollTop=homeY;requestAnimationFrame(()=>{sc.scrollTop=homeY})}});
-for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',e=>{e.preventDefault();tick();go(a.dataset.v)});
+for(const a of document.querySelectorAll('nav a'))a.addEventListener('click',e=>{e.preventDefault();tick();if(window.tabSlide&&tabSlide(a.dataset.v))return;go(a.dataset.v)});
 (async function start(){
   S.ym=today().slice(0,7);
   try{S.hcard=localStorage.getItem('mt-hcard')||'nw';S.hide=!!localStorage.getItem('mt-hide');S.disp=localStorage.getItem('mt-disp')||'IDR';const t=localStorage.getItem('mt-theme');if(t&&THEMES.hasOwnProperty(t))S.theme=t}catch(e){}
