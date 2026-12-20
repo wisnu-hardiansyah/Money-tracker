@@ -801,7 +801,7 @@ textarea.field{height:auto;padding:10px 12px}
 .txsub{margin:2px 4px 0;font-size:12.5px;opacity:.7;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frm{margin:0}
 .sheet label.frow{display:flex;align-items:center;gap:12px;margin:0;padding:8px 14px;min-height:54px;font-size:14px;font-weight:500;color:var(--mute)}
-.frow+.frow{border-top:1px solid var(--line)}
+.frow+.frow{border-top:1px solid var(--line)}#sh-bud .bpills+.frow{border-top:1px solid var(--line)}
 .frow .fl{flex:none}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
@@ -3916,7 +3916,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='335';let updAt=0;
+const APP_V='336';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
