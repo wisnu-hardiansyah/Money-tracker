@@ -686,7 +686,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 /* the filters drop from their own button as a panel on the page, not as a tray */
 #lf-pop{position:fixed;z-index:8;left:12px;right:12px;max-width:536px;margin:0 auto;padding:6px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.28),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.9) translateY(-6px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s linear .18s}
 #lf-pop.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s}
-.hadd{display:grid;place-items:center;width:44px;height:28px;margin:12px auto 0;border-radius:14px;font-size:15px;color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.hadd:active{transform:scale(.94)}
+.hadd{display:grid;place-items:center;width:44px;height:28px;margin:12px auto 0;border-radius:14px;font-size:15px;color:var(--hero-ink,#fff);background:color-mix(in srgb,var(--hero-ink,#fff) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero-ink,#fff) 14%,transparent)}.hadd:active{transform:scale(.94)}
 .rng{position:relative;margin:10px 26px 0;padding:0 0 14px;touch-action:none;-webkit-user-select:none;user-select:none}
 .rgl{font:600 15px var(--fb);color:var(--ink);text-align:center;margin:0 -12px 10px}
 .rgb{display:flex;align-items:flex-end;gap:8px;height:54px;padding:0 3px}.rgb i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 24%,transparent);box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.8);transition:background .15s,box-shadow .15s}.rgb i.on{background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.3px #000}
@@ -3951,7 +3951,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='347';let updAt=0;
+const APP_V='348';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
