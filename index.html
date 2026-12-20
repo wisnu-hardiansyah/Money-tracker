@@ -1643,7 +1643,7 @@ function accBack(){if(backHere()){goBackLink();return}const b=document.querySele
   document.addEventListener('pointermove',e=>{if(pr&&Math.hypot(e.clientX-px,e.clientY-py)>8)off()},{passive:true,capture:true});
   for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{const p=pr;if(p)setTimeout(()=>p.classList.remove('prs'),120);pr=null},{passive:true,capture:true});$('scroll').addEventListener('scroll',off,{passive:true})}
 /* a budget's link filters the list by all of its categories at once: they travel in the category filter as one string that starts with a separator, with the name to show beside it */
-let FSETK='',FSETV=[];const FSET=()=>{if(FSETK!==S.fcat){FSETK=S.fcat;FSETV=S.fcat.split('\x1f').filter(Boolean)}return FSETV},fcatLabel=()=>!S.fcat?'':S.fcat.charCodeAt(0)!==31?S.fcat:(S.fcatName||(FSET().length===1?FSET()[0]:FSET().length+' categories'));
+let FSETK='',FSETV=[],FSETA=[];const FSET=()=>{if(FSETK!==S.fcat){FSETK=S.fcat;const p=S.fcat.split('\x1e');FSETV=p[0].split('\x1f').filter(Boolean);FSETA=(p[1]||'').split('\x1f').filter(Boolean)}return FSETV},fcatLabel=()=>!S.fcat?'':S.fcat.charCodeAt(0)!==31?S.fcat:(S.fcatName||(FSET().length===1?FSET()[0]:FSET().length+' categories'));
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1904,7 +1904,7 @@ function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='mont
     for(const r of m.rows){if(lo&&r.d<=lo)continue;if(S.facc&&r.a!==S.facc)continue;
       const plain=!r.x&&!r.j;
       if(S.ftype==='exp'&&!(plain&&r.v<0))continue;if(S.ftype==='inc'&&!(plain&&r.v>0))continue;if(S.ftype==='xfer'&&!r.x)continue;
-      if(S.fcat){if(!plain)continue;const rc=r.c||'Uncategorised';if(S.fcat.charCodeAt(0)===31){if(!FSET().some(c=>rc===c||rc.startsWith(c+' ►')))continue}else if(rc!==S.fcat)continue}
+      if(S.fcat){if(!plain)continue;const rc=r.c||'Uncategorised';if(S.fcat.charCodeAt(0)===31){if(!FSET().some(c=>rc===c||rc.startsWith(c+' ►')))continue;if(FSETA.length&&!FSETA.includes(r.a))continue}else if(rc!==S.fcat)continue}
       const av=Math.abs(r.v);if(S.fmin!=null&&av<S.fmin)continue;if(S.fmax!=null&&av>S.fmax)continue;
       if(q&&!((r.p||'')+' '+(r.n||'')+' '+(r.c||'')+' '+(r.m||'')).toLowerCase().includes(q))continue;
       out.push(r)}}
@@ -2059,7 +2059,7 @@ $('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bu
 $('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=BUDSEL[0],v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
   const o={v,ccy:BUDC},nm=$('bud-name').value.trim();if(nm)o.name=nm.slice(0,40);if(BUDSEL.length>1)o.more=BUDSEL.slice(1);if(BUDACC.length)o.acc=BUDACC.slice();if(S.budCat&&S.budCat!==c)delete S.budget[S.budCat];S.budget[c]=o;await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
-$('bud-see').addEventListener('click',()=>{if(!BUDSEL.length){toast('Choose a category');return}const c=S.budCat&&S.budget[S.budCat]?S.budCat:BUDSEL[0],list=BUDSEL.slice(),nm=$('bud-name').value.trim()||(list.length===1?list[0]:String(list[0]).split('►').pop().trim()+' +'+(list.length-1));closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(S.budget[c]?c:''));S.fcat='\x1f'+list.join('\x1f');S.fcatName=nm;S.ftype='all';S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
+$('bud-see').addEventListener('click',()=>{if(!BUDSEL.length){toast('Choose a category');return}const c=S.budCat&&S.budget[S.budCat]?S.budCat:BUDSEL[0],list=BUDSEL.slice(),nm=$('bud-name').value.trim()||(list.length===1?list[0]:String(list[0]).split('►').pop().trim()+' +'+(list.length-1));closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(S.budget[c]?c:''));S.fcat='\x1f'+list.join('\x1f')+(BUDACC.length?'\x1e'+BUDACC.join('\x1f'):'');S.fcatName=nm;S.ftype='all';S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
 /* a small list that drops from a button, in the same style as the currency list */
 function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.remove();if(old._for===bt)return}const r=bt.getBoundingClientRect();
@@ -3907,7 +3907,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='332';let updAt=0;
+const APP_V='333';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
