@@ -789,6 +789,8 @@ textarea.field{height:auto;padding:10px 12px}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
 .fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}#bud-name{flex:1;min-width:0;text-align:right}
+#bud-pills{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 12px;height:0;opacity:0;transition:height .3s cubic-bezier(.3,.85,.25,1),padding .3s cubic-bezier(.3,.85,.25,1),opacity .2s ease}#bud-pills::-webkit-scrollbar{display:none}#bud-pills.on{height:52px;padding:0 12px 10px;opacity:1}
+#bud-pills button{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 5px;border-radius:21px;background:var(--card);font:500 14px var(--fb);color:var(--ink);max-width:70vw;white-space:nowrap}#bud-pills button .mk{width:32px;height:32px;font-size:16px}#bud-pills button span.nm{overflow:hidden;text-overflow:ellipsis}#bud-pills button>i.ph-x{font-size:12px;opacity:.5;margin-left:2px}
 .fsel{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:38px;font-size:16px;font-weight:500;color:var(--ink)}.fsel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel i{flex:none;font-size:13px;opacity:.55}#bud-cat-row.fix .fsel i{display:none}
 .frow input::placeholder{color:color-mix(in srgb,var(--mute) 60%,transparent);font-weight:400}
 .frow input[type=date]{display:flex;justify-content:flex-end}
@@ -1188,6 +1190,7 @@ table.rec th{color:var(--mute);font-weight:600}
   <div class="card frm">
     <label class="frow"><span class="mk sm" style="--c:#5B6B8C"><i class="ph-fill ph-text-aa"></i></span><span class="fl">Name</span><input id="bud-name" autocomplete="off" autocapitalize="sentences" maxlength="40" placeholder="Optional"></label>
     <label class="frow" id="bud-cat-row" role="button" aria-haspopup="listbox"><span id="bud-mk"></span><span class="fl">Categories</span><span class="fsel" id="bud-cat-bt"><span id="bud-cat-tx"></span><i class="ph ph-caret-down" aria-hidden="true"></i></span><select id="bud-cat" hidden></select></label>
+    <div id="bud-pills" role="list" aria-label="Categories in this budget"></div>
     <label class="frow"><span class="mk sm" style="--c:#2F7D6B"><i class="ph-fill ph-target"></i></span><span class="fl">Monthly limit</span><button type="button" class="fchip" id="bud-ccy" aria-haspopup="listbox" aria-label="Currency of the limit">Rp</button><input id="bud-amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   </div>
   <p class="note" id="bud-note" style="margin:10px 4px 0"></p>
@@ -1620,6 +1623,8 @@ function accBack(){if(backHere()){goBackLink();return}const b=document.querySele
   document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('#home-body [data-acc]');off();if(!r||e.target.closest('.gear'))return;pr=r;px=e.clientX;py=e.clientY;r.classList.add('prs')},{passive:true,capture:true});
   document.addEventListener('pointermove',e=>{if(pr&&Math.hypot(e.clientX-px,e.clientY-py)>8)off()},{passive:true,capture:true});
   for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{const p=pr;if(p)setTimeout(()=>p.classList.remove('prs'),120);pr=null},{passive:true,capture:true});$('scroll').addEventListener('scroll',off,{passive:true})}
+/* a budget's link filters the list by all of its categories at once: they travel in the category filter as one string that starts with a separator, with the name to show beside it */
+let FSETK='',FSETV=[];const FSET=()=>{if(FSETK!==S.fcat){FSETK=S.fcat;FSETV=S.fcat.split('\x1f').filter(Boolean)}return FSETV},fcatLabel=()=>!S.fcat?'':S.fcat.charCodeAt(0)!==31?S.fcat:(S.fcatName||(FSET().length===1?FSET()[0]:FSET().length+' categories'));
 function goAccount(id){S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
@@ -1880,7 +1885,7 @@ function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='mont
     for(const r of m.rows){if(lo&&r.d<=lo)continue;if(S.facc&&r.a!==S.facc)continue;
       const plain=!r.x&&!r.j;
       if(S.ftype==='exp'&&!(plain&&r.v<0))continue;if(S.ftype==='inc'&&!(plain&&r.v>0))continue;if(S.ftype==='xfer'&&!r.x)continue;
-      if(S.fcat&&(!plain||(r.c||'Uncategorised')!==S.fcat))continue;
+      if(S.fcat){if(!plain)continue;const rc=r.c||'Uncategorised';if(S.fcat.charCodeAt(0)===31){if(!FSET().some(c=>rc===c||rc.startsWith(c+' ►')))continue}else if(rc!==S.fcat)continue}
       const av=Math.abs(r.v);if(S.fmin!=null&&av<S.fmin)continue;if(S.fmax!=null&&av>S.fmax)continue;
       if(q&&!((r.p||'')+' '+(r.n||'')+' '+(r.c||'')+' '+(r.m||'')).toLowerCase().includes(q))continue;
       out.push(r)}}
@@ -1899,7 +1904,7 @@ function renderLedger(){
   /* the month is named once, on the wide bar with its arrows. While that bar is showing, the period chip is only a small calendar mark that opens the other periods; it carries words only when another period is chosen */
   const per=S.frange==='month'&&!q?h('button',{class:'chip ico','aria-label':'Period: '+ymLabel(S.ym)+'. Choose another period',onclick:()=>{tick();openFilter('period')}},ico('calendar-blank')):chip(S.frange==='month'?'All time':RANGES[S.frange],S.frange!=='month','period');
   chips.append(per,chip(S.ftype==='all'?'Type':TYPES[S.ftype],S.ftype!=='all','type'),
-    chip(fa?fa.name:'Account',!!fa,'account'),chip(S.fcat||'Category',!!S.fcat,'category'),
+    chip(fa?fa.name:'Account',!!fa,'account'),chip(fcatLabel()||'Category',!!S.fcat,'category'),
     chip(amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Amount',amt,'amount'));
   if(any)chips.append(h('button',{class:'chip',onclick:()=>{S.ftype='all';S.facc='';S.fcat='';S.fmin=S.fmax=null;S.frange='month';tick();renderLedger()}},ico('x'),'Clear'));
   const body=clear($('ledger-body'));let rows=ledgerRows();
@@ -1959,7 +1964,7 @@ document.addEventListener('click',e=>{if(Date.now()-lfEat<450){lfEat=0;e.stopPro
 $('scroll').addEventListener('scroll',()=>lfClose(),{passive:true});window.addEventListener('hashchange',()=>lfClose());
 $('lf-done').addEventListener('click',()=>{tick();lfClose()});$('flt-back').addEventListener('click',()=>{tick();lfStage(false)});
 function drawLF(){const b=clear($('lf-body')),amt=S.fmin!=null||S.fmax!=null,row=(ic,label,val,on,kind)=>h('button',{class:'row',onclick:()=>{tick();openFilter(kind)}},h('span',{class:'mk sm',style:'--c:var(--'+(on?'ink':'mute')+')'},ico(ic,on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),h('div',{class:'t2',text:val})),ico('caret-right'));
-  b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),document.body.classList.contains('accpg')?null:row('bank','Account',S.facc&&accById(S.facc)?accById(S.facc).name:'All accounts',!!S.facc,'account'),row('tag','Category',S.fcat||'All categories',!!S.fcat,'category'),
+  b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),document.body.classList.contains('accpg')?null:row('bank','Account',S.facc&&accById(S.facc)?accById(S.facc).name:'All accounts',!!S.facc,'account'),row('tag','Category',fcatLabel()||'All categories',!!S.fcat,'category'),
     row('coins','Amount',amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Any amount',amt,'amount'));
   $('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||amt||S.frange!=='month'?'':'hidden'}
 $('l-filt').addEventListener('click',()=>{tick();if($('lf-pop').classList.contains('on'))lfClose();else lfOpen()});
@@ -2008,7 +2013,9 @@ function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.
   /* a short tray: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when a list is used. The cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard, for a new budget and for one being changed alike */
   const sh=$('sh-bud');sh.dataset.hold='1';sh.style.bottom=Math.round(kbGuess())+'px';openSheet('sh-bud');
   try{const a=$('bud-amt');a.focus({preventScroll:true});const n=a.value.length;try{a.setSelectionRange(n,n)}catch(e){}}catch(e){}}
-function budHint(){{const o=BUDOPT.find(x=>x.v===BUDSEL[0]);$('bud-cat-tx').textContent=!BUDSEL.length?'Choose':BUDSEL.length===1?(o?o.t:BUDSEL[0]):BUDSEL.length+' categories';if(BUDSEL.length)$('bud-cat').value=BUDSEL[0];$('bud-name').placeholder=BUDSEL.length?String(BUDSEL[0]).split('►').pop().trim()+(BUDSEL.length>1?' +'+(BUDSEL.length-1):''):'Optional'}const c=BUDSEL[0]||'',m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
+/* the categories of the budget, as pills that slide sideways under the row, like the suggestions of a new transaction. A touch on one takes it out; none of them takes the cursor from the limit */
+function budPills(){const b=$('bud-pills'),show=BUDSEL.length>1;b.classList.toggle('on',show);if(!show){setTimeout(()=>{if(!b.classList.contains('on'))clear(b)},300);return}const have=new Map([...b.children].map(x=>[x.dataset.k,x])),next=BUDSEL.map(c=>{if(have.has(c))return have.get(c);const m=catMeta(c),bt=h('button',{type:'button',role:'listitem','aria-label':'Remove '+c+' from this budget'},mark(m.i,m.c,true),h('span',{class:'nm',text:String(c).split('►').pop().trim()}),h('i',{class:'ph ph-x','aria-hidden':'true'}));bt.dataset.k=c;bt.addEventListener('mousedown',e=>e.preventDefault());bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();BUDSEL=BUDSEL.filter(x=>x!==c);const p=$('cur-pop');if(p)p.remove();budHint()});if(bt.animate)bt.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.25,.8,.3,1)'});return bt});b.replaceChildren(...next)}
+function budHint(){budPills();{const o=BUDOPT.find(x=>x.v===BUDSEL[0]);$('bud-cat-tx').textContent=!BUDSEL.length?'Choose':BUDSEL.length===1?(o?o.t:BUDSEL[0]):BUDSEL.length+' categories';if(BUDSEL.length)$('bud-cat').value=BUDSEL[0];$('bud-name').placeholder=BUDSEL.length?String(BUDSEL[0]).split('►').pop().trim()+(BUDSEL.length>1?' +'+(BUDSEL.length-1):''):'Optional'}const c=BUDSEL[0]||'',m=catMeta(c),mk=$('bud-mk');mk.className='mk sm';mk.style.setProperty('--c',PAL[m.c]||PAL.slate);clear(mk).append(h('i',{class:'ph-fill ph-'+m.i}));
   const ms=span().slice(-7,-1).map(agg).filter(a=>a.n);if(!ms.length){$('bud-note').textContent='The limit is in '+BUDC+'.';return}
   const avg=ms.reduce((t,a)=>t+budSum(BUDSEL,a.cats),0)/ms.length;$('bud-note').textContent='You spent about '+budK(avg,BUDC,{short:true})+' a month on '+(BUDSEL.length>1?'these':'this')+' over the last '+ms.length+(ms.length===1?' full month':' full months')+'. The limit is in '+BUDC+'.'}
 $('bud-cat').addEventListener('change',budHint);
@@ -2024,7 +2031,7 @@ $('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bu
 $('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=BUDSEL[0],v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
   const o={v,ccy:BUDC},nm=$('bud-name').value.trim();if(nm)o.name=nm.slice(0,40);if(BUDSEL.length>1)o.more=BUDSEL.slice(1);if(S.budCat&&S.budCat!==c)delete S.budget[S.budCat];S.budget[c]=o;await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
-$('bud-see').addEventListener('click',()=>{const c=BUDSEL[0]||$('bud-cat').value;closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(c));S.fcat=c;S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
+$('bud-see').addEventListener('click',()=>{if(!BUDSEL.length){toast('Choose a category');return}const c=S.budCat&&S.budget[S.budCat]?S.budCat:BUDSEL[0],list=BUDSEL.slice(),nm=$('bud-name').value.trim()||(list.length===1?list[0]:String(list[0]).split('►').pop().trim()+' +'+(list.length-1));closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(S.budget[c]?c:''));S.fcat='\x1f'+list.join('\x1f');S.fcatName=nm;S.ftype='all';S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
 /* the header's own card, for the top of Insights: same surface, number, chips and line, and the same period switch */
 /* a small list that drops from a button, in the same style as the currency list */
 function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.remove();if(old._for===bt)return}const r=bt.getBoundingClientRect();
@@ -3854,7 +3861,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='322';let updAt=0;
+const APP_V='323';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
