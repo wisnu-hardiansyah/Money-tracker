@@ -1897,11 +1897,13 @@ function _renderHome(){
       h('button',{class:'sub',style:'padding:12px 0 12px 18px;margin:-12px 0',text:'See all',onclick:()=>{S.facc='';S.fcat='';go('ledger')}})));
     if(!rc)body.append(h('div',{class:'card'},recent.slice(0,6).map(txRow)))}}
 const RANGES={month:'By month','30':'Last 30 days','90':'Last 90 days',year:'This year',all:'All time'},TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
+/* the Activity filter can name several accounts and several categories. Its accounts are kept apart from the single account an account page shows, so choosing them never leaves the Activity tab */
+S.faccs=S.faccs||[];const faccOn=()=>!S.facc&&(S.faccs=S.faccs.filter(a=>accById(a))).length>0,faccLabel=()=>!faccOn()?'':S.faccs.length===1?accById(S.faccs[0]).name:S.faccs.length+' accounts',fcatList=()=>!S.fcat?[]:S.fcat.charCodeAt(0)===31?FSET().slice():[S.fcat];
 function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='month'?'all':S.frange;let lo='';
   if(range==='30')lo=dayAgo(30);else if(range==='90')lo=dayAgo(90);else if(range==='year')lo=(+today().slice(0,4)-1)+'-12-31';
   const out=[],src=range==='month'?[[S.ym,S.months.get(S.ym)]]:[...S.months];
   for(const [ym,m] of src){if(!m||(lo&&ym<lo.slice(0,7)))continue;
-    for(const r of m.rows){if(lo&&r.d<=lo)continue;if(S.facc&&r.a!==S.facc)continue;
+    for(const r of m.rows){if(lo&&r.d<=lo)continue;if(S.facc&&r.a!==S.facc)continue;if(!S.facc&&S.faccs.length&&!S.faccs.includes(r.a))continue;
       const plain=!r.x&&!r.j;
       if(S.ftype==='exp'&&!(plain&&r.v<0))continue;if(S.ftype==='inc'&&!(plain&&r.v>0))continue;if(S.ftype==='xfer'&&!r.x)continue;
       if(S.fcat){if(!plain)continue;const rc=r.c||'Uncategorised';if(S.fcat.charCodeAt(0)===31){if(!FSET().some(c=>rc===c||rc.startsWith(c+' ►')))continue;if(FSETA.length&&!FSETA.includes(r.a))continue}else if(rc!==S.fcat)continue}
@@ -1913,19 +1915,19 @@ function renderLedger(){
   const q=S.q.trim(),fa=S.facc&&accById(S.facc);if(S.facc&&!fa)S.facc='';
   $('m-lbl').textContent=ymLabel(S.ym);$('l-month').style.display=S.frange==='month'&&!q?'':'none';
   /* on one account's page the controls are a single slim row: the month with its arrows, then search and filters as two small icons. Search slides open on a tap; the filters sit in one small tray, and a dot on the icon says when one is on */
-  {const V=$('v-ledger'),acc=!!fa,fOn=S.ftype!=='all'||!!S.fcat||S.fmin!=null||S.fmax!=null||S.frange!=='month';const slim=true;V.classList.toggle('acc',true);V.classList.toggle('plain',!acc);if(V.classList.contains('on')){document.body.classList.toggle('accpg',acc);accHaze()}$('l-find').hidden=$('l-filt').hidden=false;
+  {const V=$('v-ledger'),acc=!!fa,fOn=S.ftype!=='all'||!!S.fcat||faccOn()||S.fmin!=null||S.fmax!=null||S.frange!=='month';const slim=true;V.classList.toggle('acc',true);V.classList.toggle('plain',!acc);if(V.classList.contains('on')){document.body.classList.toggle('accpg',acc);accHaze()}$('l-find').hidden=$('l-filt').hidden=false;
     if(slim){$('l-month').style.display='';const byMonth=S.frange==='month'&&!q;$('m-prev').style.visibility=$('m-next').style.visibility=byMonth?'':'hidden';if(!byMonth)$('m-lbl').textContent=q?'Search, all time':RANGES[S.frange];
       if(q)V.classList.add('findon');$('l-find').classList.toggle('on',V.classList.contains('findon'));$('l-filt').querySelector('.fdot').hidden=!fOn;$('l-filt').setAttribute('aria-label',fOn?'Filters, some are on':'Filters')}
     else{V.classList.remove('findon');$('m-prev').style.visibility=$('m-next').style.visibility=''}
     if($('lf-pop').classList.contains('on'))drawLF()}
   const chips=clear($('l-chips')),chip=(label,on,kind)=>h('button',{class:'chip'+(on?' on':''),onclick:()=>{tick();openFilter(kind)}},label,ico('caret-down'));
-  const amt=S.fmin!=null||S.fmax!=null,any=S.ftype!=='all'||S.facc||S.fcat||amt||S.frange!=='month';
+  const amt=S.fmin!=null||S.fmax!=null,any=S.ftype!=='all'||S.facc||faccOn()||S.fcat||amt||S.frange!=='month';
   /* the month is named once, on the wide bar with its arrows. While that bar is showing, the period chip is only a small calendar mark that opens the other periods; it carries words only when another period is chosen */
   const per=S.frange==='month'&&!q?h('button',{class:'chip ico','aria-label':'Period: '+ymLabel(S.ym)+'. Choose another period',onclick:()=>{tick();openFilter('period')}},ico('calendar-blank')):chip(S.frange==='month'?'All time':RANGES[S.frange],S.frange!=='month','period');
   chips.append(per,chip(S.ftype==='all'?'Type':TYPES[S.ftype],S.ftype!=='all','type'),
-    chip(fa?fa.name:'Account',!!fa,'account'),chip(fcatLabel()||'Category',!!S.fcat,'category'),
+    chip(fa?fa.name:faccLabel()||'Account',!!fa||faccOn(),'account'),chip(fcatLabel()||'Category',!!S.fcat,'category'),
     chip(amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Amount',amt,'amount'));
-  if(any)chips.append(h('button',{class:'chip',onclick:()=>{S.ftype='all';S.facc='';S.fcat='';S.fmin=S.fmax=null;S.frange='month';tick();renderLedger()}},ico('x'),'Clear'));
+  if(any)chips.append(h('button',{class:'chip',onclick:()=>{S.ftype='all';S.facc='';S.faccs=[];S.fcat='';S.fmin=S.fmax=null;S.frange='month';tick();renderLedger()}},ico('x'),'Clear'));
   const body=clear($('ledger-body'));let rows=ledgerRows();
   rows.sort((a,b)=>(b.d+(b.t||'')+b.id).localeCompare(a.d+(a.t||'')+a.id));
   /* running total for whatever is showing */
@@ -1947,7 +1949,7 @@ function renderLedger(){
   /* each day carries its balance on the right: what came in less what went out. Inside one account that is in the account's own money and counts everything that moved it; on the whole list it is in the display currency, and money moved between your own accounts or re-valued is left out, since it is neither earned nor spent */
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);else for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a),v=a?conv(r.v,a.ccy,S.disp):null;if(v!=null)dayNet.set(r.d,(dayNet.get(r.d)||0)+v)}
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
-  const key=[S.ym,S.facc,S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the page is easing in, only the first screen of rows is built; the rest are added once it has settled */first=flying?12:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const key=[S.ym,S.facc,S.faccs.join(','),S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the page is easing in, only the first screen of rows is built; the rest are added once it has settled */first=flying?12:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
         const dk=r.d,shut=DFOLD.has(dk),dh=h('div',{class:'day'+(shut?' shut':''),role:'button','aria-expanded':shut?'false':'true',onclick:()=>{if(Date.now()-dragJust<500)return;foldDay(dk,dh)}},h('span',{class:'dname'},new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined}),h('i',{class:'ph ph-caret-down dcar','aria-hidden':'true'})),dayNet.has(r.d)?(v=>h('span',{class:'num dnet '+(v>0?'pos':v<0?'neg':''),text:S.hide?'•••':fmt(v,fa?fa.ccy:S.disp,{plus:true,short:!fa&&Math.abs(v)>=1e7})}))(dayNet.get(r.d)):null);
@@ -1983,11 +1985,11 @@ document.addEventListener('click',e=>{if(Date.now()-lfEat<450){lfEat=0;e.stopPro
 $('scroll').addEventListener('scroll',()=>lfClose(),{passive:true});window.addEventListener('hashchange',()=>lfClose());
 $('lf-done').addEventListener('click',()=>{tick();lfClose()});$('flt-back').addEventListener('click',()=>{tick();lfStage(false)});
 function drawLF(){const b=clear($('lf-body')),amt=S.fmin!=null||S.fmax!=null,row=(ic,label,val,on,kind)=>h('button',{class:'row',onclick:()=>{tick();openFilter(kind)}},h('span',{class:'mk sm',style:'--c:var(--'+(on?'ink':'mute')+')'},ico(ic,on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),h('div',{class:'t2',text:val})),ico('caret-right'));
-  b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),document.body.classList.contains('accpg')?null:row('bank','Account',S.facc&&accById(S.facc)?accById(S.facc).name:'All accounts',!!S.facc,'account'),row('tag','Category',fcatLabel()||'All categories',!!S.fcat,'category'),
+  b.append(row('calendar-blank','Period',S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month','period'),row('arrows-left-right','Type',TYPES[S.ftype],S.ftype!=='all','type'),document.body.classList.contains('accpg')?null:row('bank','Account',faccLabel()||'All accounts',faccOn(),'account'),row('tag','Category',fcatLabel()||'All categories',!!S.fcat,'category'),
     row('coins','Amount',amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Any amount',amt,'amount'));
-  $('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||amt||S.frange!=='month'?'':'hidden'}
+  $('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||faccOn()||amt||S.frange!=='month'?'':'hidden'}
 $('l-filt').addEventListener('click',()=>{tick();if($('lf-pop').classList.contains('on'))lfClose();else lfOpen()});
-$('lf-clear').addEventListener('click',()=>{tick();S.ftype='all';S.fcat='';S.fmin=S.fmax=null;S.frange='month';renderLedger()});
+$('lf-clear').addEventListener('click',()=>{tick();S.ftype='all';S.fcat='';S.faccs=[];S.fmin=S.fmax=null;S.frange='month';renderLedger()});
 $('l-find').addEventListener('click',()=>{tick();const V=$('v-ledger'),on=!V.classList.contains('findon'),box=$('l-q').parentNode,pinned=$('pinbar').classList.contains('on'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!on&&S.q){S.q='';$('l-q').value='';$('pin-q').value=''}
   if(!on)V.dataset.fo='1';const set=v=>V.classList.toggle('findon',v),after=()=>{delete V.dataset.fo;$('l-find').classList.toggle('on',V.classList.contains('findon'));if($('pinbar').classList.contains('on'))pinDraw()};
   /* the field appears under the pills and the list slides down to make room, or slides back up as the field goes: one movement, no laying out frame by frame */
@@ -2001,8 +2003,11 @@ function openFilter(kind){const body=clear($('flt-body')),pick=(fn)=>()=>{fn();t
   const card=h('div',{class:'card',style:'margin:0'});
   if(kind==='period'){$('flt-title').textContent='Period';for(const k in RANGES)card.append(opt(RANGES[k],S.frange===k,()=>{S.frange=k},null,k==='month'?'Step through months with the arrows':null))}
   else if(kind==='type'){$('flt-title').textContent='Type';for(const k in TYPES)card.append(opt(TYPES[k],S.ftype===k,()=>{S.ftype=k}))}
-  else if(kind==='account'){$('flt-title').textContent='Account';card.append(opt('All accounts',!S.facc,()=>{S.facc=''}));for(const a of S.accounts)card.append(opt(a.name,S.facc===a.id,()=>{S.facc=a.id},accMark(a,'sm'),a.ccy))}
-  else if(kind==='category'){$('flt-title').textContent='Category';card.append(opt('All categories',!S.fcat,()=>{S.fcat=''}));for(const c of allCats().concat(['Uncategorised'])){const m=catMeta(c);card.append(opt(c,S.fcat===c,()=>{S.fcat=c},mark(m.i,m.c,true)))}}
+  else if(kind==='account'||kind==='category'){/* several can be ticked: the list stays open and the transactions behind it follow each tick; the arrow or Done puts it away */
+    const isA=kind==='account',again=()=>{tick();renderLedger();const sc=$('flt-body'),y=sc.scrollTop,py=sc.parentNode.scrollTop;openFilter(kind);$('flt-body').scrollTop=y;$('flt-body').parentNode.scrollTop=py},
+      mrow=(label,on,fn,mk,sub)=>h('button',{class:'row','aria-pressed':on?'true':'false',onclick:()=>{fn();again()}},mk||h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),sub?h('div',{class:'t2',text:sub}):null),on&&mk?ico('check'):null);
+    if(isA){$('flt-title').textContent='Accounts';faccOn();card.append(mrow('All accounts',!S.faccs.length,()=>{S.faccs=[]}));for(const a of S.accounts){const on=S.faccs.includes(a.id);card.append(mrow(a.name,on,()=>{S.faccs=on?S.faccs.filter(x=>x!==a.id):S.faccs.concat([a.id])},accMark(a,'sm'),a.ccy))}}
+    else{$('flt-title').textContent='Categories';const cur=fcatList(),put=l=>{S.fcatName='';S.fcat=l.length?'\x1f'+l.join('\x1f'):''};card.append(mrow('All categories',!cur.length,()=>put([])));for(const c of allCats().concat(['Uncategorised'])){const m=catMeta(c),on=cur.includes(c);card.append(mrow(c,on,()=>put(on?cur.filter(x=>x!==c):cur.concat([c])),mark(m.i,m.c,true)))}}}
   else{$('flt-title').textContent='Amount';
     body.append(h('p',{class:'note',style:'margin:0 2px 4px',text:'Matches the size of the amount, whether it came in or went out.'}),h('div',{class:'two'},h('div',{},h('label',{for:'flt-min',text:'At least'}),h('input',{class:'field',id:'flt-min',inputmode:'decimal',autocomplete:'off',value:S.fmin!=null?S.fmin:''})),h('div',{},h('label',{for:'flt-max',text:'At most'}),h('input',{class:'field',id:'flt-max',inputmode:'decimal',autocomplete:'off',value:S.fmax!=null?S.fmax:''}))),
       h('div',{class:'acts',style:'margin-top:14px'},h('button',{class:'btn ghost',text:'Any amount',onclick:pick(()=>{S.fmin=S.fmax=null})}),h('button',{class:'btn',text:'Apply',onclick:pick(()=>{const a=parseAmt($('flt-min').value),b=parseAmt($('flt-max').value);S.fmin=isNaN(a)?null:Math.abs(a);S.fmax=isNaN(b)?null:Math.abs(b);if(S.fmin!=null&&S.fmax!=null&&S.fmin>S.fmax){const t=S.fmin;S.fmin=S.fmax;S.fmax=t}})})));
@@ -3907,7 +3912,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='333';let updAt=0;
+const APP_V='334';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
