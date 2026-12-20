@@ -805,7 +805,7 @@ textarea.field{height:auto;padding:10px 12px}
 .frow .fl{flex:none}
 .frow>i{flex:none;font-size:13px;opacity:.5;margin-left:-6px}
 .frow select,.frow input{flex:1;min-width:0;width:100%;height:38px;border:0;outline:0;background:none;padding:0;text-align:right;text-align-last:right;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none}
-.fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}#bud-name{flex:1;min-width:0;text-align:right}
+.fchip{flex:none;margin-left:auto;height:30px;min-width:34px;padding:0 10px;border-radius:15px;font:600 13.5px var(--fb);color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}.fchip:active{transform:scale(.96)}.fchip+input{flex:0 1 auto;width:9ch;min-width:5ch}#bud-name{flex:1;min-width:0;text-align:right}#sh-bud .acts{transition:margin-top .22s cubic-bezier(.3,.85,.25,1)}
 #bud-pills{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 12px;height:0;opacity:0;transition:height .3s cubic-bezier(.3,.85,.25,1),padding .3s cubic-bezier(.3,.85,.25,1),opacity .2s ease}#bud-pills::-webkit-scrollbar{display:none}#bud-pills.on{height:52px;padding:0 12px 10px;opacity:1}
 #bud-pills button{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 10px 0 5px;border-radius:21px;background:var(--card);font:500 14px var(--fb);color:var(--ink);max-width:70vw;white-space:nowrap}#bud-pills button .mk{width:32px;height:32px;font-size:16px}#bud-pills button span.nm{overflow:hidden;text-overflow:ellipsis}#bud-pills button>i.ph-x{font-size:12px;opacity:.5;margin-left:2px}
 .fsel{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;height:38px;font-size:16px;font-weight:500;color:var(--ink)}.fsel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel i{flex:none;font-size:13px;opacity:.55}#bud-cat-row.fix .fsel i{display:none}
@@ -2028,7 +2028,7 @@ function openBudget(cat){const has=cat&&S.budget[cat],sel=clear($('bud-cat'));S.
   $('bud-title').textContent=has?'Budget':'New budget';$('bud-del').style.display=has?'':'none';$('bud-name').value=has&&has.name?has.name:'';
   /* an existing limit is shown as it was typed, in its own currency; a new one starts in the display currency */BUDC=has&&has.ccy?has.ccy:S.disp;budCcyPaint();$('bud-amt').value=has&&has.v?String(Math.round(has.v*100)/100):'';budHint();$('bud-cat-row').classList.remove('fix');
   /* a short tray: it opens already standing above where the keys will be and stays there for as long as it is open, so nothing moves when the keyboard comes or when a list is used. The cursor goes straight into the limit, within the tap itself, which is what lets the phone raise its keyboard, for a new budget and for one being changed alike */
-  const sh=$('sh-bud');sh.dataset.hold='1';sh.style.bottom=Math.round(kbGuess())+'px';openSheet('sh-bud');
+  const sh=$('sh-bud');if(sh.dataset.hold)holdEnd(sh);sh.dataset.hold='1';holdSet(sh,0);openSheet('sh-bud');
   try{const a=$('bud-amt');a.focus({preventScroll:true});const n=a.value.length;try{a.setSelectionRange(n,n)}catch(e){}}catch(e){}}
 /* the categories of the budget, as pills that slide sideways under the row, like the suggestions of a new transaction. A touch on one takes it out; none of them takes the cursor from the limit */
 function budPills(){const b=$('bud-pills'),show=BUDSEL.length>1;b.classList.toggle('on',show);if(!show){setTimeout(()=>{if(!b.classList.contains('on'))clear(b)},300);return}const have=new Map([...b.children].map(x=>[x.dataset.k,x])),next=BUDSEL.map(c=>{if(have.has(c))return have.get(c);const m=catMeta(c),bt=h('button',{type:'button',role:'listitem','aria-label':'Remove '+c+' from this budget'},mark(m.i,m.c,true),h('span',{class:'nm',text:String(c).split('►').pop().trim()}),h('i',{class:'ph ph-x','aria-hidden':'true'}));bt.dataset.k=c;bt.addEventListener('mousedown',e=>e.preventDefault());bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();BUDSEL=BUDSEL.filter(x=>x!==c);const p=$('cur-pop');if(p)p.remove();budHint()});if(bt.animate)bt.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.25,.8,.3,1)'});return bt});b.replaceChildren(...next)}
@@ -2717,7 +2717,7 @@ let openSheets=[];
 function openSheet(id){const s=$(id);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
 function closeSheet(){$('sug').classList.remove('on');{const p=$('cur-pop');if(p)p.remove()}const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);
   /* a tray that was standing above the keyboard leaves from there, all the way off the screen, and lets the keyboard go */
-  if(s.dataset.hold){const a=document.activeElement;if(a&&s.contains(a))try{a.blur()}catch(e){}s.style.transform='translateY(calc(105% + '+(s.style.bottom||'0px')+'))';setTimeout(()=>{if(!s.classList.contains('on')){s.style.transform='';s.style.bottom='';delete s.dataset.hold}},300)}s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
+  if(s.dataset.hold){const a=document.activeElement;if(a&&s.contains(a))try{a.blur()}catch(e){}s.style.transform='translateY(105%)';setTimeout(()=>{if(!s.classList.contains('on')){s.style.transform='';holdEnd(s)}},300)}s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',()=>{if(openSheets[openSheets.length-1]!=='sh-ok')closeSheet()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',closeSheet);
 function ask(title,msg,yes){return new Promise(res=>{$('ok-title').textContent=title;$('ok-msg').textContent=msg;$('ok-yes').textContent=yes||'OK';openSheet('sh-ok');
@@ -2852,7 +2852,7 @@ function sugPlace(){const b=$('sug'),vv=window.visualViewport,kb=vv?Math.max(0,w
   /* while the keyboard is up, the open tray sits on top of it and shrinks to the space that is left */
   for(const sh of document.querySelectorAll('.sheet')){const top=openSheets.length&&sh.id===openSheets[openSheets.length-1]&&kb>60;
     /* a held tray keeps the place it opened at, whichever of its fields is typed in and whichever keyboard that brings; it only ever moves up, when a keyboard turns out taller than the room it was given */
-    if(sh.dataset.hold&&openSheets.includes(sh.id)){if(top){const b0=parseFloat(sh.style.bottom)||0;if(kb>b0+2)sh.style.bottom=Math.round(kb)+'px'}continue}
+    if(sh.dataset.hold&&openSheets.includes(sh.id)){if(top)holdSet(sh,kb);continue}
     if(top){const f=document.activeElement,hero=f&&(f.id==='tx-amt'||f.id==='tr-tot')&&sh.contains(f)?sh.querySelector('.txhero'):null;
       /* typing the amount: the tray drops so the number sits just above the keys; any other field: the whole tray rides on top of the keyboard */
       if(hero){sh.style.maxHeight='';sh.style.paddingBottom='';const below=sh.scrollHeight-(hero.offsetTop+hero.offsetHeight);sh.scrollTop=0;sh.style.bottom=Math.min(kb,kb-below+10)+'px'}
@@ -2864,7 +2864,10 @@ let kbPend=0;
 /* how tall the phone's keyboard is taken to be: the height measured the last time it could be measured, or the usual one for this phone, with its row of suggested words */
 function kbGuess(){const vv=window.visualViewport,now=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;return now>60?now:(kbh()||291)+44}
 /* the room under the tray's contents is held for as long as a field in it is being typed in, whether or not the phone reports its keyboard; the contents make one smooth move, and only if the field would otherwise be behind the keys */
-function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;if(sh.dataset.hold){const b0=parseFloat(sh.style.bottom)||0;if(kb>b0+2)sh.style.bottom=Math.round(kb)+'px';return}
+/* a held tray reaches down to the foot of the screen, behind the keyboard, so there is never a gap under it. Its top keeps the height it opened at, for whichever field is typed in; only its buttons follow the keyboard, sitting just above the keys. It grows upward only when a keyboard turns out taller than the room it was given */
+function holdSet(sh,kb){const G=Math.max(+sh.dataset.holdg||0,kb>60?kb:0)||Math.round(kbGuess());sh.dataset.holdg=G;const k=kb>60?kb:G,a=sh.querySelector('.acts');if(a&&sh.dataset.holdm==null)sh.dataset.holdm=parseFloat(getComputedStyle(a).marginTop)||0;sh.style.bottom='0px';sh.style.paddingBottom=Math.round(k+14)+'px';if(a)a.style.marginTop=Math.round((+sh.dataset.holdm||0)+G-k)+'px'}
+function holdEnd(sh){sh.style.bottom='';sh.style.paddingBottom='';const a=sh.querySelector('.acts');if(a)a.style.marginTop='';delete sh.dataset.hold;delete sh.dataset.holdg;delete sh.dataset.holdm}
+function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;if(sh.dataset.hold){holdSet(sh,kb);return}
   /* a short tray, one that would sit wholly or nearly wholly behind the keys, cannot make room inside itself: it rides up on top of the keyboard instead, whole, with its buttons */
   if(!sh.classList.contains('full')&&!sh.dataset.kbl&&sh.offsetHeight-kb<170){sh.classList.add('kb');sh.style.paddingBottom='';const want=Math.round(kb)+'px';if(sh.style.bottom!==want)sh.style.bottom=want;return}
  /* the tray's height is pinned before room is made under its contents, so the room is found by sliding the contents, never by the tray growing */if(!sh.style.height&&!sh.classList.contains('full')){sh.style.height=sh.offsetHeight+'px';sh.dataset.kbl='1'}sh.classList.add('kb');const want=(kb+24)+'px';if(sh.style.paddingBottom!==want)sh.style.paddingBottom=want;const r=(f.closest('.frow')||f).getBoundingClientRect(),lim=window.innerHeight-kb-70,top=sh.getBoundingClientRect().top+34;let to=null;if(r.bottom>lim+2)to=sh.scrollTop+Math.ceil(r.bottom-lim);else if(r.top<top-2)to=Math.max(0,sh.scrollTop-Math.ceil(top-r.top));
@@ -3883,7 +3886,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='324';let updAt=0;
+const APP_V='325';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
