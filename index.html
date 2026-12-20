@@ -1906,7 +1906,9 @@ function _renderHome(){
 const RANGES={month:'By month','30':'Last 30 days','90':'Last 90 days',year:'This year',all:'All time'},TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
 /* the Activity filter can name several accounts and several categories. Its accounts are kept apart from the single account an account page shows, so choosing them never leaves the Activity tab */
 S.faccs=S.faccs||[];const faccOn=()=>!S.facc&&(S.faccs=S.faccs.filter(a=>accById(a))).length>0,faccLabel=()=>!faccOn()?'':S.faccs.length===1?accById(S.faccs[0]).name:S.faccs.length+' accounts',fcatList=()=>!S.fcat?[]:S.fcat.charCodeAt(0)===31?FSET().slice():[S.fcat];
-function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='month'?'all':S.frange;let lo='';
+/* when the display currency changes, the amount limits are carried over into it */
+function fAmtSync(){if(S.fmin==null&&S.fmax==null){S.fccy=S.disp;return}if(S.fccy&&S.fccy!==S.disp){const a=S.fmin!=null?conv(S.fmin,S.fccy,S.disp):null,b=S.fmax!=null?conv(S.fmax,S.fccy,S.disp):null;S.fmin=a==null?null:a;S.fmax=b==null?null:b}S.fccy=S.disp}
+function ledgerRows(){fAmtSync();const q=S.q.trim().toLowerCase(),range=q&&S.frange==='month'?'all':S.frange;let lo='';
   if(range==='30')lo=dayAgo(30);else if(range==='90')lo=dayAgo(90);else if(range==='year')lo=(+today().slice(0,4)-1)+'-12-31';
   const out=[],src=range==='month'?[[S.ym,S.months.get(S.ym)]]:[...S.months];
   for(const [ym,m] of src){if(!m||(lo&&ym<lo.slice(0,7)))continue;
@@ -1914,7 +1916,7 @@ function ledgerRows(){const q=S.q.trim().toLowerCase(),range=q&&S.frange==='mont
       const plain=!r.x&&!r.j;
       if(S.ftype==='exp'&&!(plain&&r.v<0))continue;if(S.ftype==='inc'&&!(plain&&r.v>0))continue;if(S.ftype==='xfer'&&!r.x)continue;
       if(S.fcat){if(!plain)continue;const rc=r.c||'Uncategorised';if(S.fcat.charCodeAt(0)===31){if(!FSET().some(c=>rc===c||rc.startsWith(c+' ►')))continue;if(FSETA.length&&!FSETA.includes(r.a))continue}else if(rc!==S.fcat)continue}
-      const av=Math.abs(r.v);if(S.fmin!=null&&av<S.fmin)continue;if(S.fmax!=null&&av>S.fmax)continue;
+      if(S.fmin!=null||S.fmax!=null){/* the amount limits are in the display currency, and every transaction is measured in it too, whatever its account is kept in */const ac=accById(r.a),cv=ac?conv(r.v,ac.ccy,S.disp):null,av=Math.abs(cv==null?r.v:cv);if(S.fmin!=null&&av<S.fmin)continue;if(S.fmax!=null&&av>S.fmax)continue}
       if(q&&!((r.p||'')+' '+(r.n||'')+' '+(r.c||'')+' '+(r.m||'')).toLowerCase().includes(q))continue;
       out.push(r)}}
   return out}
@@ -1956,7 +1958,7 @@ function renderLedger(){
   /* each day carries its balance on the right: what came in less what went out. Inside one account that is in the account's own money and counts everything that moved it; on the whole list it is in the display currency, and money moved between your own accounts or re-valued is left out, since it is neither earned nor spent */
   const dayNet=new Map();if(fa)for(const r of rows)dayNet.set(r.d,(dayNet.get(r.d)||0)+r.v);else for(const r of rows){if(r.x||r.j)continue;const a=accById(r.a),v=a?conv(r.v,a.ccy,S.disp):null;if(v!=null)dayNet.set(r.d,(dayNet.get(r.d)||0)+v)}
   /* Only the rows near the screen are built. The page opens with the first screenfuls, and the rest are added a batch at a time as the end of what is there comes within reach, so a long month costs no more to open than a short one. When the same list is drawn again, after an edit say, it is rebuilt as far as it had got, so the place on the page is kept. */
-  const key=[S.ym,S.facc,S.faccs.join(','),S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the page is easing in, only the first screen of rows is built; the rest are added once it has settled */first=flying?12:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
+  const key=[S.disp,S.ym,S.facc,S.faccs.join(','),S.fcat,S.ftype,S.frange,S.fmin,S.fmax,q].join('|'),flying=performance.now()<flyUntil,/* while the page is easing in, only the first screen of rows is built; the rest are added once it has settled */first=flying?12:Math.max(36,LED.key===key?LED.n:0);LED.key=key;LED.n=0;if(LED.io){LED.io.disconnect();LED.io=null}
   const foot=()=>{if(total>400)body.append(h('p',{class:'note',text:'Showing the newest 400 of '+total.toLocaleString('en-GB')+'. The totals above cover all of them. Narrow the filters to see older ones.'}))};
   const fill=upTo=>{upTo=Math.min(rows.length,upTo);for(let i=LED.n;i<upTo;i++){const r=rows[i];if(r.d!==cur){cur=r.d;
         const dk=r.d,shut=DFOLD.has(dk),dh=h('div',{class:'day'+(shut?' shut':''),role:'button','aria-expanded':shut?'false':'true',onclick:()=>{if(Date.now()-dragJust<500)return;foldDay(dk,dh)}},h('span',{class:'dname'},new Date(r.d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:wide?'numeric':undefined}),h('i',{class:'ph ph-caret-down dcar','aria-hidden':'true'})),dayNet.has(r.d)?(v=>h('span',{class:'num dnet '+(v>0?'pos':v<0?'neg':''),text:S.hide?'•••':fmt(v,fa?fa.ccy:S.disp,{plus:true,short:!fa&&Math.abs(v)>=1e7})}))(dayNet.get(r.d)):null);
@@ -1993,8 +1995,8 @@ $('scroll').addEventListener('scroll',()=>lfClose(),{passive:true});window.addEv
 $('lf-done').addEventListener('click',()=>{tick();lfClose()});$('flt-back').addEventListener('click',()=>{tick();lfStage(false)});
 /* the filters open and shut inside the panel itself, each under its own row, the way Theme does in Settings: several can be open at once, the rows under them slide to their new place, and what is chosen shows at once in the list behind */
 const LFO=new Set();let LFR=null;
-function lfVals(){const amt=S.fmin!=null||S.fmax!=null;return {period:[S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month'],type:[TYPES[S.ftype],S.ftype!=='all'],account:[faccLabel()||'All accounts',faccOn()],category:[fcatLabel()||'All categories',!!S.fcat],
-  amount:[amt?(S.fmin!=null&&S.fmax!=null?S.fmin.toLocaleString('en-GB')+' to '+S.fmax.toLocaleString('en-GB'):S.fmin!=null?'From '+S.fmin.toLocaleString('en-GB'):'Up to '+S.fmax.toLocaleString('en-GB')):'Any amount',amt]}}
+function lfVals(){fAmtSync();const amt=S.fmin!=null||S.fmax!=null;return {period:[S.frange==='month'?'By month, '+ymLabel(S.ym):RANGES[S.frange],S.frange!=='month'],type:[TYPES[S.ftype],S.ftype!=='all'],account:[faccLabel()||'All accounts',faccOn()],category:[fcatLabel()||'All categories',!!S.fcat],
+  amount:[amt?(S.fmin!=null&&S.fmax!=null?fmt(S.fmin,S.disp,{short:true})+' to '+fmt(S.fmax,S.disp,{short:true}):S.fmin!=null?'From '+fmt(S.fmin,S.disp,{short:true}):'Up to '+fmt(S.fmax,S.disp,{short:true})):'Any amount',amt]}}
 function lfLabels(){if(!LFR)return;const v=lfVals();for(const k in LFR){const r=LFR[k],x=v[k];r.t2.textContent=x[0];r.mk.style.setProperty('--c','var(--'+(x[1]?'ink':'mute')+')');clear(r.mk).append(ico(r.ic,x[1]))}
   const amt=S.fmin!=null||S.fmax!=null;$('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||faccOn()||amt||S.frange!=='month'?'':'hidden'}
 function lfFill(kind,i){clear(i);const card=h('div',{class:'card',style:'margin:0'}),done=()=>{tick();renderLedger();lfLabels();lfFill(kind,i)},
@@ -2005,12 +2007,12 @@ function lfFill(kind,i){clear(i);const card=h('div',{class:'card',style:'margin:
   else if(kind==='category'){const cur=fcatList(),put=l=>{S.fcatName='';S.fcat=l.length?'\x1f'+l.join('\x1f'):''};card.append(opt('All categories',!cur.length,()=>put([])));for(const c of allCats().concat(['Uncategorised'])){const m=catMeta(c),on=cur.includes(c);card.append(opt(c,on,()=>put(on?cur.filter(x=>x!==c):cur.concat([c])),mark(m.i,m.c,true)))}}
   else{/* the amount is set by sliding two handles along a line of round steps, over a small chart of how many transactions fall in each step; the far ends mean no lower or no upper limit */
     const base=S.disp==='IDR'?1000:1,ST=[0,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000].map(x=>x*base),N=ST.length,sf=v=>fmt(v,S.disp,{short:true});
-    let lo=0,hi=N;if(S.fmin!=null){for(let k=0;k<N;k++)if(ST[k]<=S.fmin)lo=k}if(S.fmax!=null){hi=N;for(let k=N-1;k>=0;k--)if(ST[k]>=S.fmax)hi=k;if(hi<=lo)hi=Math.min(N,lo+1)}
-    const cnt=new Array(N).fill(0);for(const [,m] of S.months)if(m)for(const r of m.rows){const av=Math.abs(r.v);let k=0;while(k<N-1&&av>=ST[k+1])k++;cnt[k]++}const mx=Math.max(1,...cnt);
+    const near=v=>{let b=0;for(let k=1;k<N;k++)if(Math.abs(ST[k]-v)<Math.abs(ST[b]-v))b=k;return b};let lo=0,hi=N;if(S.fmin!=null)lo=near(S.fmin);if(S.fmax!=null){hi=S.fmax>ST[N-1]*1.5?N:near(S.fmax);if(hi<=lo)hi=Math.min(N,lo+1)}
+    const cnt=new Array(N).fill(0);for(const [,m] of S.months)if(m)for(const r of m.rows){const ac=accById(r.a),cv=ac?conv(r.v,ac.ccy,S.disp):null,av=Math.abs(cv==null?r.v:cv);let k=0;while(k<N-1&&av>=ST[k+1])k++;cnt[k]++}const mx=Math.max(1,...cnt);
     const bars=h('div',{class:'rgb','aria-hidden':'true'},cnt.map(c=>h('i',{style:'height:'+Math.max(4,Math.round(Math.sqrt(c/mx)*100))+'%'}))),fillEl=h('div',{class:'rgf'}),t1=h('button',{class:'rgt',type:'button',role:'slider','aria-label':'At least'}),t2=h('button',{class:'rgt',type:'button',role:'slider','aria-label':'At most'}),lab=h('div',{class:'rgl'}),track=h('div',{class:'rgk'},fillEl,t1,t2),box=h('div',{class:'rng'},lab,bars,track);
     const paint=()=>{const p=k=>(k/N*100).toFixed(2)+'%';t1.style.left=p(lo);t2.style.left=p(hi);fillEl.style.left=p(lo);fillEl.style.width=((hi-lo)/N*100).toFixed(2)+'%';[...bars.children].forEach((x,k)=>x.classList.toggle('on',k>=lo&&k<hi));
       const a=lo>0?ST[lo]:null,b=hi<N?ST[hi]:null;lab.textContent=a==null&&b==null?'Any amount':a!=null&&b!=null?sf(a)+' to '+sf(b):a!=null?'From '+sf(a):'Up to '+sf(b);t1.setAttribute('aria-valuetext',a==null?'No minimum':sf(a));t2.setAttribute('aria-valuetext',b==null?'No maximum':sf(b))},
-      commit=()=>{S.fmin=lo>0?ST[lo]:null;S.fmax=hi<N?ST[hi]:null;renderLedger();lfLabels()};
+      commit=()=>{S.fmin=lo>0?ST[lo]:null;S.fmax=hi<N?ST[hi]:null;S.fccy=S.disp;renderLedger();lfLabels()};
     let drag=null;const at=x=>{const r=track.getBoundingClientRect();return Math.max(0,Math.min(N,Math.round((x-r.left)/r.width*N)))},
       move=x=>{const k=at(x);if(drag===1){const v=Math.min(k,hi-1);if(v!==lo){lo=v;tick();paint()}}else{const v=Math.max(k,lo+1);if(v!==hi){hi=v;tick();paint()}}};
     box.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
@@ -3937,7 +3939,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='337';let updAt=0;
+const APP_V='338';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
