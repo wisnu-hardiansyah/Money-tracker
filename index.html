@@ -684,7 +684,8 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 @property --acch{syntax:'<number>';inherits:false;initial-value:1}
 #cur-pop.on{transform:none;opacity:1}
 /* the filters drop from their own button as a panel on the page, not as a tray */
-#lf-pop{position:fixed;z-index:8;left:12px;right:12px;max-width:536px;margin:0 auto;padding:6px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 40px rgba(10,30,25,.28),inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.9) translateY(-6px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s linear .18s}
+#lf-pop{position:fixed;z-index:8;left:12px;right:12px;max-width:536px;margin:0 auto;padding:6px;border-radius:24px;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 80%,transparent);transform-origin:top right;transform:scale(.9) translateY(-6px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s linear .18s}
+#lf-sh{position:fixed;z-index:7;left:12px;right:12px;max-width:536px;margin:0 auto;border-radius:24px;box-shadow:0 16px 40px rgba(10,30,25,.28);transform-origin:top center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s,visibility 0s linear .18s;will-change:transform}#lf-sh.on{opacity:1;visibility:visible;transition:opacity .2s .06s,visibility 0s}
 #lf-pop.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .14s,visibility 0s}
 .hadd{display:grid;place-items:center;width:44px;height:28px;margin:12px auto 0;border-radius:14px;font-size:15px;color:var(--hero-ink,#fff);background:color-mix(in srgb,var(--hero-ink,#fff) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hero-ink,#fff) 14%,transparent)}.hadd:active{transform:scale(.94)}
 .brow{align-items:flex-start;text-align:left;width:100%}.brow .tx{display:block;min-width:0}.brow .bl1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.brow .bl1 .t1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brow .bl1 b{flex:none;font:600 14px var(--fb);color:var(--ink)}.brow .bl1 b.neg{color:var(--neg)}.brow .catbar{margin:8px 0 7px}.brow .bl2{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -696,7 +697,7 @@ nav{transition:opacity .4s}body.hedit nav{opacity:.35}
 .rgt{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px #000;transition:transform .12s}.rgt.act{transform:scale(1.18)}
 .rgt::after{content:'';position:absolute;inset:-10px}
 .rge{display:flex;justify-content:space-between;margin:2px 14px 12px;font:500 11.5px var(--fb);color:var(--mute)}
-#lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop .lfa{display:flex;gap:10px;padding:22px 6px 6px;position:sticky;bottom:-6px;z-index:2;margin:-14px -6px -6px;padding-left:12px;padding-right:12px;padding-bottom:12px;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 90%,transparent) 0,color-mix(in srgb,var(--bg) 84%,transparent) 62%,transparent);border-radius:0 0 24px 24px;pointer-events:none}#lf-pop .lfa .btn{pointer-events:auto}#lf-pop .lfa .btn{flex:1}
+#lf-pop .card{margin:0;background:none;box-shadow:none}#lf-pop .setx.on{border-top:0}#lf-pop .setx .row{padding-left:22px}#lf-pop{overflow:hidden;display:flex;flex-direction:column}#lf-pop .lfm{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}#lf-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#lf-body::-webkit-scrollbar{display:none}#lf-body.fade{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 34px);mask-image:linear-gradient(to top,transparent 0,#000 34px)}#lf-pop .lfa{display:flex;gap:10px;padding:8px 6px 6px;flex:none}#lf-pop .lfa .btn{flex:1}
 #lf-pop .lfhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}#lf-pop .lfhd b{font-size:16px}#lf-pop .lfo .acts,#lf-pop .lfo .two,#lf-pop .lfo .note{margin-left:8px!important;margin-right:8px!important}#lf-pop .lfo .acts{padding-bottom:6px}
 #lf-pop .lfm,#lf-pop .lfo{animation:lfin .16s ease both}@keyframes lfin{from{opacity:0}to{opacity:1}}
 #cur-pop button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;height:38px;padding:0 12px;border-radius:13px;font:600 14px var(--fb);color:var(--ink)}
@@ -1084,8 +1085,9 @@ html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:roo
   <div class="acts"><button class="btn ghost" data-close>Done</button><button class="btn" id="sv-more">More details</button></div>
 </div>
 <div id="pinbar"><div id="pinrow" style="display:contents"></div><div class="search"><i class="ph ph-magnifying-glass"></i><input class="field" id="pin-q" type="search" placeholder="Search" autocomplete="off" aria-label="Search transactions"></div></div>
+<div id="lf-sh" aria-hidden="true"></div>
 <div id="lf-pop" role="dialog" aria-label="Filters">
-  <div class="lfm"><div id="lf-body"></div><div class="lfa"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" id="lf-done">Apply</button></div></div>
+  <div class="lfm"><div id="lf-body"></div><div class="lfa" data-nf="1"><button class="btn ghost" id="lf-clear">Clear</button><button class="btn" id="lf-done">Apply</button></div></div>
   <div class="lfo" hidden><div class="lfhd"><button class="gear" id="flt-back" aria-label="Back to the filters"><i class="ph ph-caret-left"></i></button><b id="flt-title">Filter</b></div><div id="flt-body"></div></div>
 </div>
 <div class="sheet" id="sh-sum" role="dialog" aria-label="Summary">
@@ -1795,7 +1797,7 @@ async function foldSG(g,hdr,box){if(sgfolding)return;sgfolding=true;tick();const
 /* a day in Activity folds away when its line is tapped, and opens again the same way, with the movement the groups on Home use: the card closes down to nothing as it fades and draws in a little, and on opening its rows come down one after another. Which days are folded is kept while the app is open */
 const DFOLD=new Set();let dfolding=false;
 /* Folding without asking the phone to lay the page out again on every frame: the change is made in one go, and what sits below it is slid into its new place by movement alone, which the phone can do without redrawing. `flow(el)` is everything after el on the page; `slideFold` measures how far those things will travel, slides them, and only then (when closing) makes the change itself. If the page is scrolled so far down that closing would make it jump, it says no and the caller folds the old way */
-function flow(el){const out=[],stop=$('scroll');let n=el;while(n&&n!==stop&&n!==document.body){let x=n.nextElementSibling;while(x){if(x.offsetParent!==null){const p=getComputedStyle(x).position;if(p==='static'||p==='relative')out.push(x)}x=x.nextElementSibling}n=n.parentElement}return out}
+function flow(el){const out=[],stop=$('scroll');let n=el;while(n&&n!==stop&&n!==document.body){let x=n.nextElementSibling;while(x){if(x.offsetParent!==null&&!(x.dataset&&x.dataset.nf)){const p=getComputedStyle(x).position;if(p==='static'||p==='relative')out.push(x)}x=x.nextElementSibling}n=n.parentElement}return out}
 async function slideFold(el,apply,undo,opening,opt){opt=opt||{};const fs=flow(el),sc=$('scroll'),ease='cubic-bezier(.3,.7,.2,1)',D=opt.ms||(opening?260:220);if(fs.length>90||!el.animate)return false;
   const probe=fs[0]||null,box=opt.clip||null,st0=sc.scrollTop,y0=probe?probe.getBoundingClientRect().top:(box||el).getBoundingClientRect().bottom,bh0=box?box.offsetHeight:0,gh0=box&&opt.grow?parseFloat(getComputedStyle(box).height):0;apply();
   /* the box that holds it all is cut by as much as the box itself grows or shrinks, which is less than the rows travel when the box is already as tall as it may be and scrolls inside */
@@ -1803,8 +1805,8 @@ async function slideFold(el,apply,undo,opening,opt){opt=opt||{};const fs=flow(el
   if(!opening){if(Math.abs(sc.scrollTop-st0)>.5){undo();sc.scrollTop=st0;return false}undo()}
   if(Math.abs(d)<1){if(!opening)apply();return true}
   const R=box?getComputedStyle(box).borderRadius:'0px',cl=v=>'inset(0 0 '+Math.max(0,v).toFixed(1)+'px 0 round '+R+')',A=[];
-  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box&&Math.abs(bd)>=1)A.push(opt.grow?box.animate(gk,{duration:D,easing:ease}):box.animate([{clipPath:cl(bd)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
-  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box&&Math.abs(bd)>=1)A.push(opt.grow?box.animate(gk,{duration:D,easing:ease,fill:'forwards'}):box.animate([{clipPath:cl(0)},{clipPath:cl(-bd)}],{duration:D,easing:ease,fill:'forwards'}));
+  if(opening){for(const f of fs)A.push(f.animate([{transform:'translateY('+(-d)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}));if(box&&Math.abs(bd)>=1){A.push(box.animate([{clipPath:cl(bd)},{clipPath:cl(0)}],{duration:D,easing:ease}));if(opt.also)for(const a of opt.also(bd,bh0,D,ease,true))A.push(a)}if(opt.wait)await Promise.all(A.map(a=>a.finished.catch(()=>{})));return true}
+  for(const f of fs)A.push(f.animate([{transform:'translateY(0)'},{transform:'translateY('+d+'px)'}],{duration:D,easing:ease,fill:'forwards'}));if(box&&Math.abs(bd)>=1){A.push(box.animate([{clipPath:cl(0)},{clipPath:cl(-bd)}],{duration:D,easing:ease,fill:'forwards'}));if(opt.also)for(const a of opt.also(bd,bh0,D,ease,false))A.push(a)}
   /* what is closing is gone before the things below have slid far over it, so nothing is ever seen through anything else */
   if(opt.fade)A.push(opt.fade.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)',offset:.45},{opacity:0,transform:'scale(.97)'}],{duration:D,easing:'ease-out',fill:'forwards'}));
   await Promise.all(A.map(a=>a.finished.catch(()=>{})));apply();for(const a of A)try{a.cancel()}catch(e){}return true}
@@ -1814,9 +1816,9 @@ async function boxFold(box,open,rows){const ease='cubic-bezier(.3,.7,.2,1)';
   box.style.display='none';const ok=await slideFold(box,()=>{box.style.display=''},()=>{},true);if(!ok){box.style.display='';return false}
   box.animate([{opacity:0,transform:'scale(.97)'},{opacity:0,transform:'scale(.97)',offset:.4},{opacity:1,transform:'scale(1)'}],{duration:300,easing:'ease-out'});
   (rows||[]).slice(0,14).forEach((r,i)=>r.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:260,delay:120+i*30,easing:ease,fill:'backwards'}));return true}
-async function iexpSet(ex,o,card,grow){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,set=v=>{ex.classList.add('now');ex.classList.toggle('on',v)};let ok=false;
+async function iexpSet(ex,o,card,also){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,set=v=>{ex.classList.add('now');ex.classList.toggle('on',v)};let ok=false;
   const inner=ex.firstElementChild;let fa=null;if(!calm&&!o&&inner&&inner.animate)fa=inner.animate([{opacity:1},{opacity:0}],{duration:70,fill:'forwards'});
-  try{if(!calm)ok=await slideFold(ex,()=>set(o),()=>set(!o),o,{clip:card||null,grow:!!grow})}catch(e){}
+  try{if(!calm)ok=await slideFold(ex,()=>set(o),()=>set(!o),o,{clip:card||null,also:also||null})}catch(e){}
   if(fa)try{fa.cancel()}catch(e){}
   if(!ok){ex.classList.remove('now');if(o)void ex.offsetHeight;ex.classList.toggle('on',o)}else if(o&&inner&&inner.animate)inner.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:320,easing:'ease-out'})}
 async function foldDay(d,hdr){if(dfolding)return;const card=hdr.nextElementSibling;if(!card||!card.classList.contains('card'))return;dfolding=true;tick();const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ease='cubic-bezier(.3,.7,.2,1)',close=!DFOLD.has(d);
@@ -1997,13 +1999,23 @@ $('pin-q').addEventListener('input',e=>{const lq=$('l-q');lq.value=e.target.valu
 $('scroll').addEventListener('scroll',()=>pinSync(),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
 /* the panel hangs under the funnel; a tap anywhere else, a scroll of the page or a change of page puts it away */
 function lfStage(o){const P=$('lf-pop');P.querySelector('.lfm').hidden=o;P.querySelector('.lfo').hidden=!o;P.scrollTop=0}
-function lfOpen(keep){if(!keep)LFO.clear();const P=$('lf-pop'),r=$('l-filt').getBoundingClientRect(),top=Math.round(r.bottom+8);P.style.top=top+'px';P.style.maxHeight=Math.max(220,window.innerHeight-top-96)+'px';lfStage(false);drawLF(true);P.scrollTop=0;P.classList.add('on');$('l-filt').setAttribute('aria-expanded','true')}
-function lfClose(){const P=$('lf-pop');if(!P.classList.contains('on'))return;P.classList.remove('on');$('l-filt').setAttribute('aria-expanded','false');const a=document.activeElement;if(a&&P.contains(a))a.blur()}
+function lfOpen(keep){if(!keep)LFO.clear();const P=$('lf-pop'),r=$('l-filt').getBoundingClientRect(),top=Math.round(r.bottom+8);P.style.top=top+'px';P.style.maxHeight=Math.max(220,window.innerHeight-top-96)+'px';lfStage(false);drawLF(true);$('lf-body').scrollTop=0;P.classList.add('on');lfShSync();$('l-filt').setAttribute('aria-expanded','true')}
+function lfClose(){const P=$('lf-pop');if(!P.classList.contains('on'))return;P.classList.remove('on');lfShSync();$('l-filt').setAttribute('aria-expanded','false');const a=document.activeElement;if(a&&P.contains(a))a.blur()}
 let lfEat=0;document.addEventListener('pointerdown',e=>{if($('lf-pop').classList.contains('on')&&!e.target.closest('#lf-pop,#l-filt')){lfClose();lfEat=Date.now()}},true);
 /* the tap that puts the panel away does nothing else */
 document.addEventListener('click',e=>{if(Date.now()-lfEat<450){lfEat=0;e.stopPropagation();e.preventDefault()}},true);
 $('scroll').addEventListener('scroll',()=>lfClose(),{passive:true});window.addEventListener('hashchange',()=>lfClose());
 $('lf-done').addEventListener('click',()=>{tick();lfClose()});$('flt-back').addEventListener('click',()=>{tick();lfStage(false)});
+/* the panel's drop shadow sits on a twin element behind it, because cutting the panel while it unfolds would cut a shadow of its own. The twin is kept the panel's size, and during a fold it is scaled so its foot stays on the moving edge; the pinned buttons ride on that edge too. Scaling and cutting are both cheap for the phone, where easing the real height was not */
+/* the list fades out at its foot only while there is more of it below */
+function lfFadeSync(){const B=$('lf-body');B.classList.toggle('fade',B.scrollHeight-B.scrollTop-B.clientHeight>6)}
+$('lf-body').addEventListener('scroll',lfFadeSync,{passive:true});
+function lfShSync(){lfFadeSync();const P=$('lf-pop'),sh=$('lf-sh');if(!sh)return;const r=P.getBoundingClientRect();sh.style.top=P.style.top;sh.style.height=P.offsetHeight+'px';sh.classList.toggle('on',P.classList.contains('on'))}
+function lfAlso(bd,bh0,D,ease,opening){const P=$('lf-pop'),sh=$('lf-sh'),A=[],bar=P.querySelector('.lfa');
+  if(opening){const h1=bh0+bd;if(sh){sh.style.height=h1+'px';A.push(sh.animate([{transform:'scaleY('+(bh0/h1).toFixed(4)+')'},{transform:'scaleY(1)'}],{duration:D,easing:ease}))}if(bar)A.push(bar.animate([{transform:'translateY('+(-bd)+'px)'},{transform:'translateY(0)'}],{duration:D,easing:ease}))}
+  else{const h1=bh0+bd;if(sh)A.push(sh.animate([{transform:'scaleY(1)'},{transform:'scaleY('+(h1/bh0).toFixed(4)+')'}],{duration:D,easing:ease,fill:'forwards'}));if(bar)A.push(bar.animate([{transform:'translateY(0)'},{transform:'translateY('+bd+'px)'}],{duration:D,easing:ease,fill:'forwards'}));setTimeout(lfShSync,D+30)}
+  return A}
+try{new ResizeObserver(()=>lfShSync()).observe($('lf-pop'))}catch(e){}
 /* the filters open and shut inside the panel itself, each under its own row, the way Theme does in Settings: several can be open at once, the rows under them slide to their new place, and what is chosen shows at once in the list behind */
 const LFO=new Set();let LFR=null;
 function lfVals(){fAmtSync();const amt=S.fmin!=null||S.fmax!=null;return {period:[S.frange==='month'?'By month, '+ymLabel(S.ym):frLabel(),S.frange!=='month'],type:[TYPES[S.ftype],S.ftype!=='all'],account:[faccLabel()||'All accounts',faccOn()],category:[fcatLabel()||'All categories',!!S.fcat],
@@ -2034,12 +2046,12 @@ function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'m
     const end=()=>{if(!drag)return;drag=null;t1.classList.remove('act');t2.classList.remove('act');commit()};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
     const key=(t,w)=>t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();if(w===1)lo=Math.max(0,Math.min(hi-1,lo+d));else hi=Math.max(lo+1,Math.min(N,hi+d));paint();commit()});key(t1,1);key(t2,2);
     paint();i.append(box,h('div',{class:'rge'},h('span',{text:sf(0)}),h('span',{text:sf(ST[N-1])+' +'})));return}
-  /* a long list unfolds with its first rows only and takes the rest once it has opened, so the movement stays smooth */if(first&&card.children.length>12){const rest=[...card.children].slice(12);for(const x of rest)x.remove();setTimeout(()=>{if(card.isConnected)card.append(...rest)},330)}
+  /* a long list unfolds with its first rows only and takes the rest once it has opened, so the movement stays smooth */if(first&&card.children.length>12){const rest=[...card.children].slice(12);for(const x of rest)x.remove();setTimeout(()=>{if(card.isConnected){card.append(...rest);lfFadeSync()}},330)}
   i.append(card)}
 function drawLF(force){if(LFR&&!force&&$('lf-body').firstChild){lfLabels();return}const b=clear($('lf-body')),v=lfVals(),P=$('lf-pop');LFR={};
   const row=(ic,label,kind)=>{const on=LFO.has(kind),x=v[kind],ex=h('div',{class:'iexp setx'+(on?' on':'')},h('div',{class:'iexpi'})),mk=h('span',{class:'mk sm',style:'--c:var(--'+(x[1]?'ink':'mute')+')'},ico(ic,x[1])),t2=h('div',{class:'t2',text:x[0]}),
-      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,P,true);
-        /* a part opened low in the panel is brought into view inside it */if(o){const r=ex.getBoundingClientRect(),q=P.getBoundingClientRect();if(r.bottom>q.bottom-60){try{P.scrollTo({top:P.scrollTop+Math.min(r.bottom-q.bottom+70,bt.getBoundingClientRect().top-q.top-8),behavior:'smooth'})}catch(e){}}}bt._busy=false}},mk,h('span',{class:'tx'},h('div',{class:'t1',text:label}),t2),ico('caret-down'));
+      bt=h('button',{class:'row setf'+(on?' on':''),'aria-expanded':on?'true':'false',onclick:async()=>{if(bt._busy)return;bt._busy=true;tick();const o=!LFO.has(kind);if(o){LFO.add(kind);lfFill(kind,ex.firstChild,true)}else LFO.delete(kind);bt.classList.toggle('on',o);bt.setAttribute('aria-expanded',o?'true':'false');await iexpSet(ex,o,P,lfAlso);
+        /* a part opened low in the panel is brought into view inside it */if(o){const B=$('lf-body'),r=ex.getBoundingClientRect(),q=B.getBoundingClientRect();if(r.bottom>q.bottom-20){try{B.scrollTo({top:B.scrollTop+Math.min(r.bottom-q.bottom+30,bt.getBoundingClientRect().top-q.top-4),behavior:'smooth'})}catch(e){}}}lfFadeSync();bt._busy=false}},mk,h('span',{class:'tx'},h('div',{class:'t1',text:label}),t2),ico('caret-down'));
     LFR[kind]={t2,mk,ic,bt,ex};if(on)lfFill(kind,ex.firstChild);b.append(bt,ex)};
   row('calendar-blank','Period','period');row('arrows-left-right','Type','type');if(!document.body.classList.contains('accpg'))row('bank','Account','account');row('tag','Category','category');row('coins','Amount','amount');lfLabels()}
 /* a chip or a link that asks for one filter opens the panel with that part unfolded */
@@ -2474,7 +2486,7 @@ INSP.bud=function(b,yms,per){const names=Object.keys(S.budget||{}).filter(c=>bud
   const L=rows.reduce((t,r)=>t+r.lim,0),SP=rows.reduce((t,r)=>t+r.sp,0),left=L-SP,big=h('div',{class:'big'});const AK=budAllK(names),aS=v=>budK(v,AK,{short:true});setBig(big,budK(Math.abs(left),AK));big.style.fontSize='';const overN=rows.filter(r=>r.sp>r.lim+.5).length;
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},h('b',{class:left>=0?'pos':'neg',text:left>=0?'left this month':'over this month'}),' · '+aS(SP)+' of '+aS(L)),h('div',{class:'itiles'},insTile('Budgets',String(rows.length),'in all'),insTile('Over now',String(overN),overN===1?'budget':'budgets',overN?'neg':''),insTile('Months over',String(rows.reduce((t,r)=>t+r.over,0)),'in all, '+per,''))));
   /* one row for each budget: its name and what is left, the bar with a tick at today, what was spent of the limit, and six dots for the six months before this one, green when the month stayed inside today's limit and coral when it went over */
-  insSec(b,'This month');const c1=h('div',{class:'card'}),d0=new Date(today()+'T00:00'),frac=d0.getDate()/new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),past=[];for(let k=6;k>=1;k--)past.push(ymAdd(now,-k));
+  insSec(b,'This month');b.append(h('p',{class:'hintl',style:'margin:-2px 4px 10px',text:"The dots are the last six months, oldest first, each measured against today's limit."}));const c1=h('div',{class:'card'}),d0=new Date(today()+'T00:00'),frac=d0.getDate()/new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),past=[];for(let k=6;k>=1;k--)past.push(ymAdd(now,-k));
   for(const r of rows){const m=catMeta(budCat0(r.c)),bS=v=>budF(v,r.c,{short:true}),ov=r.sp>r.lim+.5,tone=ov?'ov':r.sp>r.lim*frac?'hot':'ok',
       dots=h('span',{class:'bdots',role:'img'},past.map(ym=>{const mo=S.months.get(ym),has=mo&&mo.rows.length,v=has?budSpent(r.c,agg(ym).cats):0;return h('i',{class:!has?'':v>r.lim+.5?'ov':'ok',title:ymLabel(ym,true)})})),nov=past.filter(ym=>{const mo=S.months.get(ym);return mo&&mo.rows.length&&budSpent(r.c,agg(ym).cats)>r.lim+.5}).length;
     dots.setAttribute('aria-label','Over in '+nov+' of the last 6 months');
@@ -2482,7 +2494,7 @@ INSP.bud=function(b,yms,per){const names=Object.keys(S.budget||{}).filter(c=>bud
       h('span',{class:'bl1'},h('span',{class:'t1',text:budName(r.c)}),h('b',{class:ov?'neg':'',text:ov?bS(r.sp-r.lim)+' over':bS(r.lim-r.sp)+' left'})),
       h('div',{class:'catbar pc '+tone},h('i',{style:'width:'+Math.max(1.5,Math.min(100,r.sp/r.lim*100)).toFixed(1)+'%'}),h('u',{style:'left:'+(frac*100).toFixed(1)+'%','aria-hidden':'true'})),
       h('span',{class:'bl2'},h('span',{class:'t2',text:bS(r.sp)+' of '+bS(r.lim)}),dots)));c1.append(el)}
-  b.append(c1,h('div',{style:'display:flex;justify-content:center;margin:12px 0 2px'},h('button',{class:'addc','aria-label':'New budget',onclick:()=>{tick();openBudget('')}},ico('plus'),h('span',{text:'New budget'}))),h('p',{class:'hintl',style:'margin:10px 4px 0',text:"The dots are the last six months, oldest first, each measured against today's limit."}))};
+  b.append(c1,h('div',{style:'display:flex;justify-content:center;margin:12px 0 2px'},h('button',{class:'addc','aria-label':'New budget',onclick:()=>{tick();openBudget('')}},ico('plus'),h('span',{text:'New budget'}))))};
 INSP.bal=function(b,yms,per){const accs=S.accounts.filter(a=>!(a.grp&&isArch(a.grp)));if(!accs.length)return;if(!accById(INS.acc))INS.acc=(accs.slice().sort((x,y)=>Math.abs(conv(balances().get(y.id),y.ccy,S.disp)||0)-Math.abs(conv(balances().get(x.id),x.ccy,S.disp)||0))[0]).id;if(INS.acc2&&(!accById(INS.acc2)||INS.acc2===INS.acc))INS.acc2='';
   const A=accById(INS.acc),B=INS.acc2?accById(INS.acc2):null,set=new Set(yms),sa=insAccSeries(A.id).filter(q=>set.has(q.ym)),sb=B?insAccSeries(B.id).filter(q=>set.has(q.ym)):null,redraw=()=>{const y=$('scroll').scrollTop;insDraw();$('scroll').scrollTop=y};
   const pick=(w,cur,none)=>{const bt=h('button',{class:'pill ipk '+w,onclick:e=>{e.stopPropagation();tick();popMenu(bt,(none?[{label:'No comparison',on:!cur,fn:()=>{INS.acc2='';redraw()}}]:[]).concat(accs.filter(a=>a.id!==(w==='a'?INS.acc2:INS.acc)).map(a=>({label:a.name,on:cur&&a.id===cur.id,fn:()=>{if(w==='a')INS.acc=a.id;else INS.acc2=a.id;redraw()}}))))}},h('i',{class:'idot2'}),h('span',{text:cur?cur.name:'Compare with…'}),ico('caret-down'));return bt};
@@ -3961,7 +3973,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='350';let updAt=0;
+const APP_V='352';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
