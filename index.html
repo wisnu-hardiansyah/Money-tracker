@@ -1000,6 +1000,11 @@ table.rec th:first-child,table.rec td:first-child{text-align:left;white-space:no
 table.rec th{color:var(--mute);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* one look for every coral and every green bar in the app, the one the budgets card on Home uses: a tinted fill inside an outline of the full colour */
+html:root:root:root:root:root:root:root #hero-alt .sbars .over,html:root:root:root:root:root:root:root .sbars .over,html:root:root:root:root:root:root:root #hero-alt .sbars button:not(.on) .over,html:root:root:root:root:root:root:root #hero-alt .legend .lg-ov,html:root:root:root:root:root:root:root .legend .lg-ov,html:root:root:root:root:root:root:root .budbar[style*="--neg"] i,html:root:root:root:root:root:root:root #hero-alt .budbar[style*="--neg"] i,html:root:root:root:root:root:root:root .icols i.dn,html:root:root:root:root:root:root:root .ishr.iover .ibar i,html:root:root:root:root:root:root:root .catbar.cor i,html:root:root:root:root:root:root:root .catbar.pc.hot i,html:root:root:root:root:root:root:root .catbar.pc.ov i{background:color-mix(in srgb,var(--neg) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--neg)!important;border:0!important;opacity:1!important}
+html:root:root:root:root:root:root:root #hero-alt .sbars .on .over,html:root:root:root:root:root:root:root .sbars .on .over{background:color-mix(in srgb,var(--neg) 72%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--neg)!important}
+html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:root:root:root .catbar.pc.ok i{background:color-mix(in srgb,var(--pos) 55%,transparent)!important;box-shadow:inset 0 0 0 1.2px var(--pos)!important}
 </style>
 <div id="scrim"></div>
 
@@ -3940,7 +3945,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='343';let updAt=0;
+const APP_V='344';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
