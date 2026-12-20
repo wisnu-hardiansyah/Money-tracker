@@ -2598,7 +2598,7 @@ theme(body){
     return h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.theme===t?600:500)+';color:'+(S.theme===t?'var(--ink)':'var(--mute)'),'aria-label':THEME_NAMES[t]+' theme',onclick:e=>setTheme(t,e)},
       h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+bg+';box-shadow:'+(S.theme===t?'0 0 0 3px var(--card),0 0 0 5px var(--ink)':'none')}),THEME_NAMES[t])};
   body.append(h('div',{class:'card in'},h('div',{style:'display:flex;gap:4px'},Object.keys(MODES).map(m=>h('button',{style:'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0;font-size:12px;font-weight:'+(S.mode===m?600:500)+';color:'+(S.mode===m?'var(--ink)':'var(--mute)'),'aria-pressed':S.mode===m?'true':'false',onclick:()=>setMode(m)},
-      h('span',{style:'width:40px;height:40px;border-radius:50%;background:'+MODE_SW[m]+';box-shadow:'+(S.mode===m?'0 0 0 3px var(--bg),0 0 0 5px var(--ink)':'inset 0 0 0 1px rgba(128,128,128,.35)')}),MODES[m]))),
+      h('span',{style:'width:56px;height:36px;border-radius:18px;display:grid;place-items:center;font-size:19px;'+(S.mode===m?'background:var(--hero2);color:#fff':'background:rgba(var(--hov),.09);color:var(--mute)')},h('i',{class:(S.mode===m?'ph-fill':'ph')+' ph-'+({'':'circle-half',light:'sun',dark:'moon'})[m],'aria-hidden':'true'})),MODES[m]))),
     h('p',{class:'note',style:'margin:12px 0 0',text:'Auto follows the phone: light by day and dark at night, if the phone is set to change by itself.'})));},
 text(body){body.append(h('div',{class:'card'},Object.keys(TXT).map(k=>h('button',{class:'row','aria-pressed':k===TXTK?'true':'false',onclick:()=>{TXTK=k;try{localStorage.setItem('mt-text',k)}catch(e){}tick();applyText();renderMore()}},h('span',{class:'mk sm',style:'--c:var(--'+(k===TXTK?'ink':'mute')+')'},h('b',{style:'font:700 '+({s:11,m:13,l:15,xl:17})[k]+'px var(--fd)',text:'Aa'})),h('span',{class:'tx'},h('div',{class:'t1',text:TXT[k][0]}),h('div',{class:'t2',text:k==='m'?'The size the app was drawn for':TXT[k][1]+' of standard'})),k===TXTK?h('i',{class:'ph ph-check'}):null))),
     h('p',{class:'note',style:'margin:12px 4px 0',text:'This changes the size of words and numbers through the phone itself. Labels inside charts keep their size.'}))},
@@ -3888,7 +3888,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='326';let updAt=0;
+const APP_V='327';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
