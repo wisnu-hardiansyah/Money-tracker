@@ -1381,7 +1381,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'living',mode:null,span:(v=>v==='30'||v==='90'||v==='365'?+v:v==='c'?'c':'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'living',mode:null,span:(v=>v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='c'?'c':'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -1914,14 +1914,16 @@ function _renderHome(){
     body.append(h('div',{class:'sec gh'},h('h2',{role:'button','aria-label':(rc?'Expand':'Collapse')+' recent transactions',style:'padding:13px 18px 13px 0;margin:-13px 0',onclick:e=>{e.stopPropagation();foldGroup('__recent',e.currentTarget.parentNode)}},'Recent',h('i',{class:'ph ph-caret-'+(rc?'right':'down'),style:'font-size:11px;opacity:.6'})),
       h('button',{class:'sub',style:'padding:12px 0 12px 18px;margin:-12px 0',text:'See all',onclick:()=>{S.facc='';S.fcat='';go('ledger')}})));
     if(!rc)body.append(h('div',{class:'card'},recent.slice(0,6).map(txRow)))}}
-const RANGES={month:'By month','30':'Last 30 days','90':'Last 90 days',year:'This year',all:'All time',custom:'Custom'},TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
+/* one list of periods for the whole app, shortest first, Custom last: the Activity filter, the Home header and its trays, and Insights all offer exactly these */
+const PER=[['m','This month'],[30,'30 days'],[90,'90 days'],[180,'6 months'],[365,'1 year']];
+const RANGES={month:'This month','30':'30 days','90':'90 days','180':'6 months','365':'1 year',custom:'Custom'},RORD=['month','30','90','180','365','custom'],TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
 /* the Activity filter can name several accounts and several categories. Its accounts are kept apart from the single account an account page shows, so choosing them never leaves the Activity tab */
 S.faccs=S.faccs||[];const faccOn=()=>!S.facc&&(S.faccs=S.faccs.filter(a=>accById(a))).length>0,faccLabel=()=>!faccOn()?'':S.faccs.length===1?accById(S.faccs[0]).name:S.faccs.length+' accounts',fcatList=()=>!S.fcat?[]:S.fcat.charCodeAt(0)===31?FSET().slice():[S.fcat];
 /* when the display currency changes, the amount limits are carried over into it */
-const frDays=()=>{let a=S.fd0||today().slice(0,8)+'01',b=S.fd1||today();if(a>b){const t=a;a=b;b=t}return [a,b]},frDay=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===today().slice(0,4)?undefined:'2-digit'}),frLabel=()=>S.frange==='custom'?frDay(frDays()[0])+' to '+frDay(frDays()[1]):RANGES[S.frange];
-function fAmtSync(){if(S.fmin==null&&S.fmax==null){S.fccy=S.disp;return}if(S.fccy&&S.fccy!==S.disp){const a=S.fmin!=null?conv(S.fmin,S.fccy,S.disp):null,b=S.fmax!=null?conv(S.fmax,S.fccy,S.disp):null;S.fmin=a==null?null:a;S.fmax=b==null?null:b}S.fccy=S.disp}
+const frDays=()=>{let a=S.fd0||today().slice(0,8)+'01',b=S.fd1||today();if(a>b){const t=a;a=b;b=t}return [a,b]},frDay=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===today().slice(0,4)?undefined:'2-digit'}),frLabel=()=>S.frange==='custom'?frDay(frDays()[0])+' to '+frDay(frDays()[1]):(RANGES[S.frange]||RANGES.month);
+function fAmtSync(){if(!RANGES[S.frange])S.frange='month';if(S.fmin==null&&S.fmax==null){S.fccy=S.disp;return}if(S.fccy&&S.fccy!==S.disp){const a=S.fmin!=null?conv(S.fmin,S.fccy,S.disp):null,b=S.fmax!=null?conv(S.fmax,S.fccy,S.disp):null;S.fmin=a==null?null:a;S.fmax=b==null?null:b}S.fccy=S.disp}
 function ledgerRows(){fAmtSync();const q=S.q.trim().toLowerCase(),range=q&&S.frange==='month'?'all':S.frange;let lo='';
-  if(range==='30')lo=dayAgo(30);else if(range==='90')lo=dayAgo(90);else if(range==='year')lo=(+today().slice(0,4)-1)+'-12-31';
+  if(range==='30'||range==='90'||range==='180'||range==='365')lo=dayAgo(+range);
   /* a custom period runs from one chosen day to another, both included */const cu=range==='custom',c0=cu?frDays()[0]:'',c1=cu?frDays()[1]:'';
   const out=[],src=range==='month'?[[S.ym,S.months.get(S.ym)]]:[...S.months];
   for(const [ym,m] of src){if(!m||(lo&&ym<lo.slice(0,7)))continue;
@@ -2024,7 +2026,7 @@ function lfLabels(){if(!LFR)return;const v=lfVals();for(const k in LFR){const r=
   const amt=S.fmin!=null||S.fmax!=null;$('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||faccOn()||amt||S.frange!=='month'?'':'hidden'}
 function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'margin:0'}),done=()=>{tick();renderLedger();lfLabels();lfFill(kind,i)},
     opt=(label,on,fn,mk,sub)=>h('button',{class:'row','aria-pressed':on?'true':'false',onclick:()=>{fn();done()}},mk||h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),sub?h('div',{class:'t2',text:sub}):null),mk&&on?ico('check'):null);
-  if(kind==='period'){for(const k in RANGES)card.append(opt(RANGES[k],S.frange===k,()=>{S.frange=k;if(k==='custom'){const d=frDays();S.fd0=d[0];S.fd1=d[1]}},null,k==='month'?'Step through months with the arrows':k==='custom'&&S.frange==='custom'?frLabel():null));
+  if(kind==='period'){if(!RANGES[S.frange])S.frange='month';for(const k of RORD)card.append(opt(RANGES[k],S.frange===k,()=>{S.frange=k;if(k==='custom'){const d=frDays();S.fd0=d[0];S.fd1=d[1]}},null,k==='month'?'Step through months with the arrows':k==='custom'&&S.frange==='custom'?frLabel():null));
     if(S.frange==='custom'){const d=frDays(),set=()=>{const a=$('flt-d0').value,b=$('flt-d1').value;if(!a||!b)return;S.fd0=a;S.fd1=b;renderLedger();lfLabels();const t=card.lastChild&&card.lastChild.querySelector('.t2');if(t)t.textContent=frLabel()},inp=(id,v)=>{const x=h('input',{class:'field',id,type:'date',value:v});x.addEventListener('change',set);return x};
       i.append(card,h('div',{class:'two',style:'margin:4px 10px 12px'},h('div',{},h('label',{for:'flt-d0',text:'From'}),inp('flt-d0',d[0])),h('div',{},h('label',{for:'flt-d1',text:'To'}),inp('flt-d1',d[1]))));return}}
   else if(kind==='type'){for(const k in TYPES)card.append(opt(TYPES[k],S.ftype===k,()=>{S.ftype=k}))}
@@ -2136,12 +2138,12 @@ function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.re
   const shut=e=>{if(pop.contains(e.target)||bt.contains(e.target))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 function nwHero(){/* the twin of the home header: the same card, built from the same parts, so size, type and line match exactly. Its period is its own, chosen from the small calendar */
-  const home=S.span;if(S.ispan==null){let v=null;try{v=localStorage.getItem('mt-ispan')}catch(e){}S.ispan=v==='30'||v==='90'||v==='365'?+v:v==='m'?'m':home}
+  const home=S.span;if(S.ispan==null){let v=null;try{v=localStorage.getItem('mt-ispan')}catch(e){}S.ispan=v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='m'?'m':home}
   S.span=S.ispan;try{
-  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),sh=v=>fmt(v,S.disp,{short:true}),names={m:'This month',30:'30 days',90:'90 days',365:'1 year'};
+  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),sh=v=>fmt(v,S.disp,{short:true}),names={m:'This month',30:'30 days',90:'90 days',180:'6 months',365:'1 year'};
   const dn=dailyNw('nw'),few=dn.length>120,pts=dn.filter((q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,
-    marks=[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}];
-  const cal=h('button',{class:'eye','aria-label':'Period: '+names[S.ispan]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(cal,[['m','This month'],[30,'30 days'],[90,'90 days'],[365,'1 year']].map(([n,l])=>({label:l,on:n===S.ispan,fn:()=>{S.ispan=n;try{localStorage.setItem('mt-ispan',String(n))}catch(e){}tick();S.insT0=performance.now();renderInsights()}})))}},h('i',{class:'ph ph-calendar-blank'}));
+    marks=[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}];
+  const cal=h('button',{class:'eye','aria-label':'Period: '+names[S.ispan]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(cal,PER.map(([n,l])=>({label:l,on:n===S.ispan,fn:()=>{S.ispan=n;try{localStorage.setItem('mt-ispan',String(n))}catch(e){}tick();S.insT0=performance.now();renderInsights()}})))}},h('i',{class:'ph ph-calendar-blank'}));
   const big=h('div',{class:'big'}),svg=SVG('svg',{'aria-hidden':'true'});setBig(big,S.hide?'•••••':fmt(nw,S.disp));
   const el=h('div',{class:'hero ihero'},h('div',{class:'top'},h('span',{class:'lbl',text:'Net worth · '+names[S.ispan].toLowerCase()}),cal),big,
     h('div',{class:'lbl',text:(dv>=0?'Up ':'Down ')+sh(Math.abs(dv))+(mo?' this month':' in '+spanLbl())}),
@@ -2298,10 +2300,10 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
   setTimeout(fall,3500)})();
 /* ---------- Insights: a grid of small cards, each opening a page of its own ---------- */
 /* Eight cards. Net worth, cash flow and spending have their pages; the other five are named and wait. Every page reads one stretch of months, chosen from the calendar pill at its top, and everything on it is worked out from the saved transactions each time it opens. */
-const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['6','12','ytd','all','c'].includes(v))INS.rng=v}catch(e){}
-const INSR=[['6','6 months','6M'],['12','12 months','12M'],['ytd','This year','YTD'],['all','All time','All']];
+const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['m','30','90','6','12','c'].includes(v))INS.rng=v}catch(e){}
+const INSR=[['m','This month','1M'],['30','30 days','30D'],['90','90 days','90D'],['6','6 months','6M'],['12','1 year','1Y']];
 const INSC=[['nw','Net worth','chart-line-up','pine',1],['cash','Cash flow','arrows-down-up','indigo',1],['spend','Spending','shopping-bag','vermilion',1],['income','Income','hand-coins','moss',1],['payee','Payees','storefront','marigold',1],['bud','Budgets','target','plum',1],['bal','Balances','scales','sky',1],['rec','Records','trophy','slate',1]];
-function insMonths(){const all=span(),r=INS.rng;/* the pages work in whole months, so the custom period counts every month it touches */if(r==='c'){const o=all.filter(k=>k>=CSP.s.slice(0,7)&&k<=CSP.e.slice(0,7));return o.length?o:all.slice(-1)}if(r==='all')return all;if(r==='ytd'){const y=today().slice(0,4),o=all.filter(k=>k.slice(0,4)===y);return o.length?o:all.slice(-1)}return all.slice(-(+r))}
+function insMonths(){const all=span(),r=INS.rng;/* the pages work in whole months, so the custom period counts every month it touches */if(r==='c'){const o=all.filter(k=>k>=CSP.s.slice(0,7)&&k<=CSP.e.slice(0,7));return o.length?o:all.slice(-1)}if(r==='m')return all.slice(-1);/* thirty and ninety days count every month they touch, like Custom */if(r==='30'||r==='90'){const f=dayAgo(+r-1).slice(0,7),o=all.filter(k=>k>=f);return o.length?o:all.slice(-1)}return all.slice(-(+r==6?6:12))}
 function insRows(yms,fn){for(const ym of yms){const m=S.months.get(ym);if(!m)continue;for(const r of m.rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const c=conv(r.v,a.ccy,S.disp);if(c==null)continue;fn(r,c,ym)}}}
 function insDays(yms){if(!yms.length)return 1;const a=new Date(yms[0]+'-01T00:00'),l=yms[yms.length-1],e0=new Date(+l.slice(0,4),+l.slice(5),0),t=new Date(today()+'T00:00'),e=e0<t?e0:t;return Math.max(1,Math.round((e-a)/864e5)+1)}
 const insSh=v=>fmt(v,S.disp,{short:true}),insMl=(ym,n)=>{const m=+ym.slice(5);/* January keeps its name and carries the year on a second line under it */return m===1&&n>6?ymLabel(ym,true)+"\n'"+ym.slice(2,4):ymLabel(ym,true)};
@@ -3476,7 +3478,7 @@ function summary(days){const end=spanEnd(),start=dayFrom(end,days),prev=dayFrom(
     if(c>=0){if(cur)o.inc+=c;else o.pinc+=c}
     else{const k=r.c||'Uncategorised';if(cur){o.out-=c;o.cat.set(k,(o.cat.get(k)||0)-c);if(!r.c)o.uncat-=c}else{o.pout-=c;o.pcat.set(k,(o.pcat.get(k)||0)-c)}}}}
   return o}
-const spanDays=()=>S.span==='c'?cspDays():S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>S.span==='c'?cspLbl():({m:'this month',30:'30 days',90:'90 days',365:'12 months'})[S.span];
+const spanDays=()=>S.span==='c'?cspDays():S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>S.span==='c'?cspLbl():({m:'this month',30:'30 days',90:'90 days',180:'6 months',365:'12 months'})[S.span];
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
 /* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
@@ -3488,7 +3490,7 @@ const hT0=new Map();
 /* `quick` is for a page or tray that is itself arriving: the line sets off at once, fast at first, and is about half drawn when the page has landed */
 let hlQuick=false;function heroLine(svg,sc,now,t0,sp,quick){const home=S.span;if(sp!=null)S.span=sp;hlQuick=!!quick;try{heroLine0(svg,sc,now,t0)}finally{S.span=home;hlQuick=false}}
 function heroLine0(svg,sc,now,t0){const dn=dailyNw(sc);if(S.span==='c')now=dn[dn.length-1].v;const base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,stp=Math.max(3,Math.ceil(dn.length/260)),pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%stp===0;
-  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,dur:hlQuick?TRAY_MS:0,out:hlQuick,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),142,{line:'var(--hline)',ring:'var(--hring)',t0,dur:hlQuick?TRAY_MS:0,out:hlQuick,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
@@ -3549,7 +3551,7 @@ document.addEventListener('click',e=>{if(!$('sum-pop').hidden&&!e.target.closest
 function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';$('sum-more').textContent='More details';
   const days=spanDays(),mo=S.span==='m',cu=S.span==='c',o=summary(days),nw=cu?(q=>q[q.length-1].v)(dailyNw(SC)):hcVal(SC),st=nw-o.nw,per=mo?days+(days===1?' day':' days'):cu?days+' days':spanLbl(),sh=v=>fmt(v,S.disp,{short:true});
   /* the period is named beside the title and chosen from a short list under the calendar button */
-  {const P=[['m','This month'],[30,'30 days'],[90,'90 days'],[365,'1 year']],pop=clear($('sum-pop'));$('sum-per').textContent=cu?spanLbl():(P.find(x=>x[0]===S.span)||P[0])[1];const setSpan=n=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}cache={};hT0.set(S.hcard||'nw',performance.now());S.sumT0=performance.now();drawSummary();renderHome()};
+  {const P=PER,pop=clear($('sum-pop'));$('sum-per').textContent=cu?spanLbl():(P.find(x=>x[0]===S.span)||P[0])[1];const setSpan=n=>{S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}cache={};hT0.set(S.hcard||'nw',performance.now());S.sumT0=performance.now();drawSummary();renderHome()};
     for(const [n,l] of P)pop.append(h('button',{role:'menuitemradio','aria-checked':n===S.span?'true':'false',class:n===S.span?'on':'',onclick:e=>{e.stopPropagation();sumPop(false);if(n===S.span)return;S.span=n;try{localStorage.setItem('mt-span',String(n))}catch(e2){}tick();cache={};hT0.set(S.hcard||'nw',performance.now());S.sumT0=performance.now();drawSummary();renderHome();const b=$('sum-body');b.style.animation='none';void b.offsetWidth;b.style.animation='rise .34s cubic-bezier(.2,.8,.2,1)'}},h('span',{text:l}),n===S.span?ico('check'):null));
     /* Custom is the last choice; chosen, it opens two dates under it and the list stays open while they are set */
     pop.append(h('button',{role:'menuitemradio','aria-checked':cu?'true':'false',class:cu?'on':'',onclick:e=>{e.stopPropagation();if(cu)return;tick();setSpan('c');sumPop(true)}},h('span',{text:'Custom'}),cu?ico('check'):null));if(cu)pop.append(cspBlock(()=>{setSpan('c');sumPop(true)}))}
@@ -3567,7 +3569,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg.parentNode);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,out:true,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span===365?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,out:true,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -3973,7 +3975,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='353';let updAt=0;
+const APP_V='354';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
