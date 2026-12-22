@@ -3996,7 +3996,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='357';let updAt=0;
+const APP_V='358';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4101,7 +4101,7 @@ function symMark(sym,tone){const m=h('span',{class:'mk tk',style:'--c:var(--'+(t
     paintSym(m,sym,f,site)}).catch(()=>{});
   return m}
 /* the stretch of time the line on an investment account's page covers */
-const PSPANS=[[7,'Week','1W'],[30,'Month','1M'],['ytd','Year to date','YTD'],[365,'1 year','1Y'],['all','All time','All']];let PSP=30;try{const v=localStorage.getItem('mt-pspan'),f=PSPANS.find(p=>String(p[0])===v);if(f)PSP=f[0];else if(v==='c')PSP='c'}catch(e){}
+/* the investment page offers the app's one list of periods too */const PSPANS=[['m','This month','1M'],[30,'30 days','30D'],[90,'90 days','90D'],[180,'6 months','6M'],[365,'1 year','1Y'],['all','All time','All']];let PSP=30;try{const v=localStorage.getItem('mt-pspan'),f=PSPANS.find(p=>String(p[0])===v);if(f)PSP=f[0];else if(v==='c')PSP='c'}catch(e){}
 let GPC=false;try{GPC=localStorage.getItem('mt-gpill')==='pct'}catch(e){}
 let PT=null,PS={k:'value',d:-1};try{const j=JSON.parse(localStorage.getItem('mt-psort')||'null');if(j&&['value','gain','name','lots'].includes(j.k)&&(j.d===1||j.d===-1))PS=j}catch(e){}
 const PSORT={value:['Value','Largest first','Smallest first',-1],gain:['Gain','Top gainers first','Top losers first',-1],name:['Name','A to Z','Z to A',1],lots:['Lots','Most first','Fewest first',-1]};
