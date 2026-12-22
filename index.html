@@ -1386,7 +1386,7 @@ const CATG=[[/coffee|kopi|cafe/i,'coffee','marigold'],[/grocer|belanja|supermark
 const ACCG=[[/cash|tunai|dompet|wallet/i,'wallet','moss'],[/bibit|stock|saham|stockbit|trading|invest|reksa|etf/i,'chart-line-up','pine'],[/gold|emas/i,'coins','marigold'],[/credit|kartu kredit/i,'credit-card','vermilion'],[/saving|tabungan|deposit/i,'piggy-bank','pine'],[/wise|paypal|gopay|ovo|dana|jenius|revolut|monzo|shopee/i,'device-mobile','sky']];
 const guess=(tbl,name,d)=>{for(const g of tbl)if(g[0].test(name))return {i:g[1],c:g[2]};return d};
 const SYM={IDR:'Rp ',GBP:'£',USD:'$',EUR:'€'};
-const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'living',mode:null,span:(v=>v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='c'?'c':'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
+const S={sym:{},hold:[],px:{},pxAt:'',feed:{},ftype:'all',frange:'month',fmin:null,fmax:null,dispList:null,theme:'living',mode:null,span:(v=>v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='c'?'c':v==='all'?'all':'m')((()=>{try{return localStorage.getItem('mt-span')}catch(e){return null}})()),db:null,ready:false,accounts:[],months:new Map(),cats:new Map(),groups:[],ghide:new Set(),gcol:new Set(),fx:{IDR:1},fxAt:'',disp:'IDR',hide:false,ym:'',facc:'',fcat:'',q:'',insYm:'',range:12,preview:null};
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+p2(m+1)};
@@ -1905,7 +1905,7 @@ function _renderHome(){
   const ser=nwSeries(),last12=ser.slice(-13),miss=missingFx();
   let sub=S.accounts.length+' accounts';
   const dn=dailyNw(HC),base=dn[dn.mi].v,dv=(S.span==='c'?dn[dn.length-1].v:nw)-base;
-  if(S.span==='c')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+', '+spanLbl();else if(S.span!=='m')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' in '+spanLbl();
+  if(S.span==='c')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+', '+spanLbl();else if(S.span!=='m')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+(S.span==='all'?' over ':' in ')+spanLbl();
   else if(HC!=='nw')sub=(dv>=0?'Up ':'Down ')+fmt(Math.abs(dv),S.disp,{short:true})+' this month';
   else if(last12.length>1){const d=nw-last12[last12.length-2].v;sub=(d>=0?'Up ':'Down ')+fmt(Math.abs(d),S.disp,{short:true})+' since end of '+ymLabel(last12[last12.length-2].ym,true)}
   $('hero-sub').textContent=sub;
@@ -1935,8 +1935,8 @@ function _renderHome(){
       h('button',{class:'sub',style:'padding:12px 0 12px 18px;margin:-12px 0',text:'See all',onclick:()=>{S.facc='';S.fcat='';go('ledger')}})));
     if(!rc)body.append(h('div',{class:'card'},recent.slice(0,6).map(txRow)))}}
 /* one list of periods for the whole app, shortest first, Custom last: the Activity filter, the Home header and its trays, and Insights all offer exactly these */
-const PER=[['m','This month'],[30,'30 days'],[90,'90 days'],[180,'6 months'],[365,'1 year']];
-const RANGES={month:'This month','30':'30 days','90':'90 days','180':'6 months','365':'1 year',custom:'Custom'},RORD=['month','30','90','180','365','custom'],TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
+const PER=[['m','This month'],[30,'30 days'],[90,'90 days'],[180,'6 months'],[365,'1 year'],['all','All time']];
+const RANGES={month:'This month','30':'30 days','90':'90 days','180':'6 months','365':'1 year',all:'All time',custom:'Custom'},RORD=['month','30','90','180','365','all','custom'],TYPES={all:'All types',exp:'Expenses',inc:'Income',xfer:'Transfers'};
 /* the Activity filter can name several accounts and several categories. Its accounts are kept apart from the single account an account page shows, so choosing them never leaves the Activity tab */
 S.faccs=S.faccs||[];const faccOn=()=>!S.facc&&(S.faccs=S.faccs.filter(a=>accById(a))).length>0,faccLabel=()=>!faccOn()?'':S.faccs.length===1?accById(S.faccs[0]).name:S.faccs.length+' accounts',fcatList=()=>!S.fcat?[]:S.fcat.charCodeAt(0)===31?FSET().slice():[S.fcat];
 /* when the display currency changes, the amount limits are carried over into it */
@@ -2158,9 +2158,9 @@ function popMenu(bt,items,opt){opt=opt||{};const old=$('cur-pop');if(old){old.re
   const shut=e=>{if(pop.contains(e.target)||bt.contains(e.target))return;pop.remove();document.removeEventListener('touchstart',shut,true);document.removeEventListener('mousedown',shut,true)};
   setTimeout(()=>{document.addEventListener('touchstart',shut,true);document.addEventListener('mousedown',shut,true)},0)}
 function nwHero(){/* the twin of the home header: the same card, built from the same parts, so size, type and line match exactly. Its period is its own, chosen from the small calendar */
-  const home=S.span;if(S.ispan==null){let v=null;try{v=localStorage.getItem('mt-ispan')}catch(e){}S.ispan=v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='m'?'m':home}
+  const home=S.span;if(S.ispan==null){let v=null;try{v=localStorage.getItem('mt-ispan')}catch(e){}S.ispan=v==='30'||v==='90'||v==='180'||v==='365'?+v:v==='m'?'m':v==='all'?'all':home}
   S.span=S.ispan;try{
-  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),sh=v=>fmt(v,S.disp,{short:true}),names={m:'This month',30:'30 days',90:'90 days',180:'6 months',365:'1 year'};
+  const days=spanDays(),mo=S.span==='m',o=summary(days),nw=netWorth(),sh=v=>fmt(v,S.disp,{short:true}),names={m:'This month',30:'30 days',90:'90 days',180:'6 months',365:'1 year',all:'All time'};
   const dn=dailyNw('nw'),few=dn.length>120,pts=dn.filter((q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,
     marks=[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%'}];
   const cal=h('button',{class:'eye','aria-label':'Period: '+names[S.ispan]+'. Tap to change',onclick:e=>{e.stopPropagation();tick();popMenu(cal,PER.map(([n,l])=>({label:l,on:n===S.ispan,fn:()=>{S.ispan=n;try{localStorage.setItem('mt-ispan',String(n))}catch(e){}tick();S.insT0=performance.now();renderInsights()}})))}},h('i',{class:'ph ph-calendar-blank'}));
@@ -2320,10 +2320,10 @@ function insOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('mt-insord')|
   setTimeout(fall,3500)})();
 /* ---------- Insights: a grid of small cards, each opening a page of its own ---------- */
 /* Eight cards. Net worth, cash flow and spending have their pages; the other five are named and wait. Every page reads one stretch of months, chosen from the calendar pill at its top, and everything on it is worked out from the saved transactions each time it opens. */
-const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['m','30','90','6','12','c'].includes(v))INS.rng=v}catch(e){}
-const INSR=[['m','This month','1M'],['30','30 days','30D'],['90','90 days','90D'],['6','6 months','6M'],['12','1 year','1Y']];
+const INS={pg:null,rng:'12',a:'',b:''};try{const v=localStorage.getItem('mt-insr');if(['m','30','90','6','12','all','c'].includes(v))INS.rng=v}catch(e){}
+const INSR=[['m','This month','1M'],['30','30 days','30D'],['90','90 days','90D'],['6','6 months','6M'],['12','1 year','1Y'],['all','All time','All']];
 const INSC=[['nw','Net worth','chart-line-up','pine',1],['cash','Cash flow','arrows-down-up','indigo',1],['spend','Spending','shopping-bag','vermilion',1],['income','Income','hand-coins','moss',1],['payee','Payees','storefront','marigold',1],['bud','Budgets','target','plum',1],['bal','Balances','scales','sky',1],['rec','Records','trophy','slate',1]];
-function insMonths(){const all=span(),r=INS.rng;/* the pages work in whole months, so the custom period counts every month it touches */if(r==='c'){const o=all.filter(k=>k>=CSP.s.slice(0,7)&&k<=CSP.e.slice(0,7));return o.length?o:all.slice(-1)}if(r==='m')return all.slice(-1);/* thirty and ninety days count every month they touch, like Custom */if(r==='30'||r==='90'){const f=dayAgo(+r-1).slice(0,7),o=all.filter(k=>k>=f);return o.length?o:all.slice(-1)}return all.slice(-(+r==6?6:12))}
+function insMonths(){const all=span(),r=INS.rng;/* the pages work in whole months, so the custom period counts every month it touches */if(r==='c'){const o=all.filter(k=>k>=CSP.s.slice(0,7)&&k<=CSP.e.slice(0,7));return o.length?o:all.slice(-1)}if(r==='all')return all;if(r==='m')return all.slice(-1);/* thirty and ninety days count every month they touch, like Custom */if(r==='30'||r==='90'){const f=dayAgo(+r-1).slice(0,7),o=all.filter(k=>k>=f);return o.length?o:all.slice(-1)}return all.slice(-(+r==6?6:12))}
 function insRows(yms,fn){for(const ym of yms){const m=S.months.get(ym);if(!m)continue;for(const r of m.rows){if(r.x||r.j)continue;const a=accById(r.a);if(!a)continue;const c=conv(r.v,a.ccy,S.disp);if(c==null)continue;fn(r,c,ym)}}}
 function insDays(yms){if(!yms.length)return 1;const a=new Date(yms[0]+'-01T00:00'),l=yms[yms.length-1],e0=new Date(+l.slice(0,4),+l.slice(5),0),t=new Date(today()+'T00:00'),e=e0<t?e0:t;return Math.max(1,Math.round((e-a)/864e5)+1)}
 const insSh=v=>fmt(v,S.disp,{short:true}),insMl=(ym,n)=>{const m=+ym.slice(5);/* January keeps its name and carries the year on a second line under it */return m===1&&n>6?ymLabel(ym,true)+"\n'"+ym.slice(2,4):ymLabel(ym,true)};
@@ -3499,7 +3499,7 @@ function summary(days){const end=spanEnd(),start=dayFrom(end,days),prev=dayFrom(
     if(c>=0){if(cur)o.inc+=c;else o.pinc+=c}
     else{const k=r.c||'Uncategorised';if(cur){o.out-=c;o.cat.set(k,(o.cat.get(k)||0)-c);if(!r.c)o.uncat-=c}else{o.pout-=c;o.pcat.set(k,(o.pcat.get(k)||0)-c)}}}}
   return o}
-const spanDays=()=>S.span==='c'?cspDays():S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>S.span==='c'?cspLbl():({m:'this month',30:'30 days',90:'90 days',180:'6 months',365:'12 months'})[S.span];
+/* all time runs from the day of the first transaction */const allDays=()=>{let f=today();for(const [ym,m] of S.months){if(!m||!m.rows.length||ym>f.slice(0,7))continue;for(const r of m.rows)if(r.d<f)f=r.d}return Math.max(1,Math.round((new Date(today()+'T00:00')-new Date(f+'T00:00'))/864e5)+1)},spanDays=()=>S.span==='c'?cspDays():S.span==='all'?allDays():S.span==='m'?new Date(today()+'T00:00').getDate():S.span,spanLbl=()=>S.span==='c'?cspLbl():({m:'this month',30:'30 days',90:'90 days',180:'6 months',365:'12 months',all:'all time'})[S.span];
 /* the investment summary is one card: what it is all worth, one line for what went in and what it gained, and one chart where the solid line is the value and the dotted line behind it is the money put in. The space between the two is the gain */
 /* the tray charts open the way the home header's line does: drawn in from the left, then the last point and the names arrive */
 /* bars grow from nothing to their size, one after another: across for the category bars, upward for the monthly columns */
@@ -3582,7 +3582,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   const box=clear($('sum-top'));box.style.animation='none';if(S.sumFresh)S.sumFresh=false;else{void box.offsetWidth;box.style.animation=''}
   const dnS=dailyNw(SC),chg=SC==='inv'?nw-dnS[dnS.mi].v:o.nw;
   const bigS=h('div',{class:'big'});setBig(bigS,fmt(chg,S.disp,{plus:true}));bigS.style.fontSize='';
-  box.append(bigS,h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':cu?spanLbl():'last '+per)}));
+  box.append(bigS,h('div',{class:'lbl',text:(SC==='inv'?'Investments, ':'Net worth, ')+(mo?'this month so far':cu?spanLbl():S.span==='all'?'all time':'last '+per)}));
   const vals=[];let run=st;for(let i=days-1;i>=0;i--){run+=o.daily.get(dayFrom(spanEnd(),i))||0;vals.push(run)}
   const sumSvg=SVG('svg',{'aria-hidden':'true'});box.append(gridWrap(sumSvg));
   const kept=o.inc-o.out,chip=(cls,ic,lab,v)=>h('span',{class:'hchip '+cls,'aria-label':lab+' '+v},h('i',{class:'ph ph-'+ic}),h('b',{text:v}));
@@ -3996,7 +3996,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='356';let updAt=0;
+const APP_V='357';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
