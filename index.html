@@ -1693,7 +1693,7 @@ function laPager(fa,bigEl){const rows=laRows(fa),sf=v=>fmt(v,fa.ccy,{short:true}
   pg.addEventListener('scroll',()=>{const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(i!==LAP){LAP=i;tick();mark(true)}},{passive:true});
   requestAnimationFrame(()=>{if(!pg.isConnected)return;if(LAP)pg.scrollLeft=LAP*pg.clientWidth;const t0=LAT0||performance.now();try{heroLine(svg,'acc:'+fa.id,hcVal('acc:'+fa.id),t0,LSP,performance.now()-t0>1500,214)}catch(e){}});return box}
 let LAT0=0;
-function goAccount(id){if(S.facc!==id){LAP=0;LAT0=0}S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';{const a0=accById(id);/* an ordinary account opens with its list on the span its cards were last left on */if(a0&&!a0.inv){if(LSP==='c'){S.frange='custom';S.fd0=CSP.s;S.fd1=CSP.e}else if(LSP==='m')S.ym=today().slice(0,7);else S.frange=String(LSP)}}S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
+function goAccount(id){if(S.facc!==id){LAP=0;LAT0=0}S.facc=id;S.fcat='';S.ftype='all';S.fmin=S.fmax=null;S.frange='month';/* an account always opens on this month, its cards and its list alike */LSP='m';S.ym=today().slice(0,7);S.q='';$('l-q').value='';if(location.hash==='#ledger')render();else go('ledger')}
 function gearBtn(a){return h('button',{class:'gear','aria-label':'Settings for '+a.name,onclick:e=>{e.stopPropagation();tick();openAcc(a)}},ico('gear-six'))}
 function txRow(r){const a=accById(r.a),ccy=a?a.ccy:'';
   const title=r.n||r.p||(r.x?(r.v<0?'Transfer out':'Transfer in'):(r.c||'Transaction'));
@@ -4008,7 +4008,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='365';let updAt=0;
+const APP_V='366';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
