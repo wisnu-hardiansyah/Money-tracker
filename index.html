@@ -2520,7 +2520,7 @@ INSP.bud=function(b,yms,per){const names=Object.keys(S.budget||{}).filter(c=>bud
   const L=rows.reduce((t,r)=>t+r.lim,0),SP=rows.reduce((t,r)=>t+r.sp,0),left=L-SP,big=h('div',{class:'big'});const AK=budAllK(names),aS=v=>budK(v,AK,{short:true});setBig(big,budK(Math.abs(left),AK));big.style.fontSize='';const overN=rows.filter(r=>r.sp>r.lim+.5).length;
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},h('b',{class:left>=0?'pos':'neg',text:left>=0?'left this month':'over this month'}),' · '+aS(SP)+' of '+aS(L)),h('div',{class:'itiles'},insTile('Budgets',String(rows.length),'in all'),insTile('Over now',String(overN),overN===1?'budget':'budgets',overN?'neg':''),insTile('Months over',String(rows.reduce((t,r)=>t+r.over,0)),'in all, '+per,''))));
   /* one row for each budget: its name and what is left, the bar with a tick at today, what was spent of the limit, and six dots for the six months before this one, green when the month stayed inside today's limit and coral when it went over */
-  insSec(b,'This month');b.append(h('p',{class:'hintl',style:'margin:-2px 4px 10px',text:"The dots are the last six months, oldest first, each measured against today's limit."}));const c1=h('div',{class:'card'}),d0=new Date(today()+'T00:00'),frac=d0.getDate()/new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),past=[];for(let k=6;k>=1;k--)past.push(ymAdd(now,-k));
+  insSec(b,'This month');b.append(h('p',{class:'hintl',style:'margin:-2px 4px 10px',text:'Dots: past 6 months, against the current limit.'}));const c1=h('div',{class:'card'}),d0=new Date(today()+'T00:00'),frac=d0.getDate()/new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),past=[];for(let k=6;k>=1;k--)past.push(ymAdd(now,-k));
   for(const r of rows){const m=catMeta(budCat0(r.c)),bS=v=>budF(v,r.c,{short:true}),ov=r.sp>r.lim+.5,tone=ov?'ov':r.sp>r.lim*frac?'hot':'ok',
       dots=h('span',{class:'bdots',role:'img'},past.map(ym=>{const mo=S.months.get(ym),has=mo&&mo.rows.length,v=has?budSpent(r.c,agg(ym).cats):0;return h('i',{class:!has?'':v>r.lim+.5?'ov':'ok',title:ymLabel(ym,true)})})),nov=past.filter(ym=>{const mo=S.months.get(ym);return mo&&mo.rows.length&&budSpent(r.c,agg(ym).cats)>r.lim+.5}).length;
     dots.setAttribute('aria-label','Over in '+nov+' of the last 6 months');
@@ -4008,7 +4008,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='364';let updAt=0;
+const APP_V='365';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
