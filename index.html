@@ -2554,7 +2554,7 @@ nw(b,yms,per){const all=nwSeries(),set=new Set(yms),ser=all.filter(q=>set.has(q.
       const car=ico('caret-down');car.classList.add('icar');row.querySelector('.isl').append(car);row.classList.add('itap');row.setAttribute('role','button');row.setAttribute('aria-expanded','false');row.addEventListener('click',()=>{if(Date.now()-dragJust<600)return;tick();const open=!box.classList.contains('on');row.classList.toggle('open',open);row.setAttribute('aria-expanded',open);iexpSet(box,open,c2)});c2.append(row,box)}b.append(c2)}},
 cash(b,yms,per){const ms=yms.map(ym=>{const g=agg(ym);return {ym,inc:g.inc,out:g.out,kept:g.inc-g.out}}),inc=ms.reduce((t,m)=>t+m.inc,0),out=ms.reduce((t,m)=>t+m.out,0),kept=inc-out,days=insDays(yms),n=Math.max(1,ms.length),big=h('div',{class:'big'});setBig(big,fmt(kept,S.disp,{plus:true}));big.style.fontSize='';
   b.append(h('div',{class:'ihero2'},big,h('div',{class:'lbl'},'Kept over '+per+(inc>0?' · ':''),inc>0?h('b',{class:kept>=0?'pos':'neg',text:Math.round(kept/inc*100)+'% of income'}):null),h('div',{class:'hchips'},h('span',{class:'hchip in','aria-label':'Income '+insSh(inc)},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:insSh(inc)})),h('span',{class:'hchip out','aria-label':'Spending '+insSh(out)},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:insSh(out)})))));
-  insSec(b,'Income vs spending',h('span',{class:'ileg'},...[h('i',{class:'a'}),'Income',h('i',{class:'b'}),'Expense',...(ms.some(m=>m.inc>0&&m.kept>0)?[h('i',{class:'k'}),'Saving']:[])]));
+  insSec(b,'Income vs spending',h('span',{class:'ileg'},...[h('i',{class:'a'}),'Income',h('i',{class:'b'}),'Spent',...(ms.some(m=>m.inc>0&&m.kept>0)?[h('i',{class:'k'}),'Saved']:[])]));
   b.append(h('div',{class:'card icc'},insCols(ms.map(m=>({label:insMl(m.ym,ms.length),bars:[{v:m.inc,cls:'inc',kp:m.inc>0&&m.kept>0?m.kept/m.inc:0},{v:m.out,cls:'out'}],say:ymLabel(m.ym)})),{say:'Income and spending each month',pair:1,fade:1})));
   insSec(b,'Saved');b.append(h('div',{class:'card icc'},insCols(ms.map(m=>({label:insMl(m.ym,ms.length),bars:[{v:m.kept,cls:m.kept>=0?'up':'dn'}],say:ymLabel(m.ym)+' '+fmt(m.kept,S.disp,{short:true,plus:true})})),{say:'Kept each month',typ:1,tight:1,fade:1})));
   insSec(b,'Averages');const cell=v=>h('b',{class:'num',text:insSh(v)}),tr=(l,v,cls,ic,tone)=>h('div',{class:'iavr '+(cls||'')},h('span',{class:'iavl'},ic?h('i',{class:'ph ph-'+ic+' '+(tone||''),'aria-hidden':'true'}):null,l),cell(v/days),cell(v/n),cell(v/n*12));
@@ -3034,7 +3034,7 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated based on latest market price.';return}
   note.textContent=edit&&TX.row.x?'This is one side of a transfer. The other side is a separate entry in the other account.':'This is a balance adjustment carried over from MoneyWiz.'}
 /* the legend of the saving bars names exactly what is drawn: the outline is income, the green at its top is what was kept, the fill is what was spent, and the coral is the part of the spending that went past the income. Kept and Over income are listed only when some month shows them */
-function savLegend(ag){const it=(c,t)=>h('span',{},h('i',{class:c}),t);return h('div',{class:'legend'},...[it('lg-in','Income'),it('lg-out','Expense'),ag.some(a=>a.inc>0&&a.inc>a.out)?it('lg-kp','Saving'):null,ag.some(a=>a.out>a.inc)?it('lg-ov','Deficit'):null].filter(Boolean))}
+function savLegend(ag){const it=(c,t)=>h('span',{},h('i',{class:c}),t);return h('div',{class:'legend'},...[it('lg-in','Income'),it('lg-out','Spent'),ag.some(a=>a.inc>0&&a.inc>a.out)?it('lg-kp','Saved'):null,ag.some(a=>a.out>a.inc)?it('lg-ov','Overspent'):null].filter(Boolean))}
 /* ---------- suggestions from earlier transactions, shown just above the keyboard ---------- */
 /* what has been written before is kept apart by kind: spending, income and transfers each have their own descriptions, payees and categories, so a field only ever offers what belongs to the kind of transaction being written */
 function sugIndex(){if(cache.sug)return cache.sug;const D=new Map(),P=new Map(),C=[new Map(),new Map()],X=new Map();
@@ -4104,7 +4104,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='385';let updAt=0;
+const APP_V='386';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
