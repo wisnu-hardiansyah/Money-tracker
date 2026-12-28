@@ -3096,19 +3096,19 @@ $('att-file').addEventListener('change',async e=>{const fs=[...(e.target.files||
     try{const id=await attAdd(f);if(id){TX.files.push(id);if(attScan&&!scanned&&S.files[id]&&S.files[id].t==='img'){scanned=id}}}catch(err){toast(errMsg(err))}}
   attDraw();if(scanned)ocrFill(scanned)});
 function fillAccSel(el,val){clear(el);for(const a of S.accounts)el.append(h('option',{value:a.id,text:a.name+' ('+a.ccy+')'}));if(val)el.value=val}
-function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
+function txLayout(){const edit0=!!TX.row,x=TX.type==='xfer',whole=edit0&&!!TX.row.x&&!!TX.pair,edit=edit0;
   for(const b of $('tx-types').children)b.classList.toggle('on',b.dataset.t===TX.type);
   $('tx-types').style.display=edit&&(TX.row.x||TX.row.j)?'none':'';
   for(const b of $('tx-types').children)if(b.dataset.t==='xfer')b.style.display=edit?'none':'';
-  $('tx-to-w').style.display=x&&!edit?'':'none';$('tx-cat-w').style.display=x||(edit&&TX.row.j)?'none':'';
-  $('tx-acc-l').textContent=x&&!edit?'From':'Account';
-  const a=accById($('tx-acc').value),b=accById($('tx-to').value),cross=x&&!edit&&a&&b&&a.ccy!==b.ccy;
+  $('tx-to-w').style.display=x&&(!edit||whole)?'':'none';$('tx-cat-w').style.display=x||(edit&&TX.row.j)?'none':'';
+  $('tx-acc-l').textContent=x&&(!edit||whole)?'From':'Account';
+  const a=accById($('tx-acc').value),b=accById($('tx-to').value),cross=x&&(!edit||whole)&&a&&b&&a.ccy!==b.ccy;
   const mk=(id,m)=>{const o=$(id);clear(o);o.style.display='contents';o.append(m)};if(a)mk('tx-acc-mk',accMark(a,'sm'));if(b)mk('tx-to-mk',accMark(b,'sm'));txCatMk();
   $('tx-ccy').textContent=a?(SYM[a.ccy]||a.ccy+' ').trim():'';
-  $('tx-sub').textContent=a?(edit&&TX.row.x?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
+  $('tx-sub').textContent=a?(edit&&TX.row.x&&!whole?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
-  const note=$('tx-note');note.style.display=edit&&(TX.row.x||TX.row.j)?'':'none';
+  const note=$('tx-note');note.style.display=edit&&(TX.row.x&&!whole||TX.row.j)?'':'none';
   const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
   if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated based on latest market price.';return}
@@ -3325,13 +3325,19 @@ function kbKey(k,bt){tick();if(bt){bt.classList.add('hit');setTimeout(()=>bt.cla
   host.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})})();
 $('tx-rest').addEventListener('click',e=>{if($('sh-tx').classList.contains('calc')&&e.target.closest('.acts'))calcShow(false)},true);
 $('tx-amtw').addEventListener('click',()=>{if($('tx-amt').disabled)return;tick();calcShow(!$('sh-tx').classList.contains('calc'))});
+/* the other side of a transfer: the entry in the other account that was made with it. Transfers made here share a key; older ones are matched by day, the two accounts and opposite direction, then by the same time and the nearest amount */
+function txPair(r){if(!r||!r.x)return null;let best=null,bs=-1;for(const m of S.months.values())for(const q of m.rows){if(q.id===r.id||!q.x)continue;
+    if(r.k){if(q.k===r.k)return q;continue}if(q.k||q.d!==r.d||q.a!==r.x||q.x!==r.a||(q.v<0)===(r.v<0))continue;
+    const sc=(q.t===r.t?4:0)+(Math.abs(Math.abs(q.v)-Math.abs(r.v))<.005?2:0)+1;if(sc>bs){bs=sc;best=q}}return best}
 function openTx(r){if(!S.accounts.length){toast('Add an account first');return}
   TX.row=r||null;TX.type=r?(r.x?'xfer':r.v<0?'exp':'inc'):'exp';
-  fillAccSel($('tx-acc'),r?r.a:(S.facc||S.accounts[0].id));fillAccSel($('tx-to'),(S.accounts.find(a=>a.id!==$('tx-acc').value)||S.accounts[0]).id);
-  $('tx-amt').value=r?String(Math.abs(r.v)):'';$('tx-toamt').value='';$('tx-date').value=r?r.d:today();
+  /* tapping either side of a transfer opens the whole transfer: both accounts, the amount sent and, across currencies, the amount received */
+  TX.pair=r&&r.x?txPair(r):null;const tout=TX.pair?(r.v<0?r:TX.pair):null,tin=TX.pair?(r.v<0?TX.pair:r):null;TX.out=tout;TX.inn=tin;
+  fillAccSel($('tx-acc'),tout?tout.a:r?r.a:(S.facc||S.accounts[0].id));fillAccSel($('tx-to'),tin?tin.a:(S.accounts.find(a=>a.id!==$('tx-acc').value)||S.accounts[0]).id);
+  $('tx-amt').value=tout?String(Math.abs(tout.v)):r?String(Math.abs(r.v)):'';$('tx-toamt').value=tin?String(Math.abs(tin.v)):'';TX.to0=$('tx-toamt').value;TX.amt0=tout?Math.abs(tout.v):0;$('tx-date').value=r?r.d:today();
   $('tx-cat').value=r&&r.c||'';$('tx-desc').value=r&&r.n||'';$('tx-payee').value=r&&r.p||'';$('tx-memo').value=r&&r.m||'';
   TX.files=(r&&Array.isArray(r.f)?r.f:[]).filter(id=>S.files[id]);TX.gone=[];attDraw();
-  CALC.s=r?String(Math.abs(r.v)):'';txLayout();calcShow(!r);openSheet('sh-tx')}
+  CALC.s=tout?String(Math.abs(tout.v)):r?String(Math.abs(r.v)):'';txLayout();calcShow(!r);openSheet('sh-tx')}
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
 $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
   if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',txLayout);
@@ -3357,7 +3363,17 @@ $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
   if(!(amt>0)){toast('Enter an amount');return}if(!/^\d{4}-\d\d-\d\d$/.test(d)){toast('Choose a date');return}
   const text=$('tx-payee').value.trim(),desc=$('tx-desc').value.trim(),memo=$('tx-memo').value.trim(),cat=$('tx-cat').value.trim(),ym=d.slice(0,7),now=new Date(),tm=p2(now.getHours())+':'+p2(now.getMinutes());
   const put=(o,k,v)=>{if(v)o[k]=v;else delete o[k]};
-  if(TX.row){const old=TX.row,nr=Object.assign({},old);nr.d=d;nr.a=accId;
+  if(TX.row&&TX.row.x&&TX.pair){/* both sides of the transfer are written together */const out=TX.out,inn=TX.inn,toId=$('tx-to').value,a=accById(accId),b=accById(toId);
+    if(toId===accId){toast('Choose two different accounts');return}
+    let got=amt;if(a.ccy!==b.ccy){const raw=$('tx-toamt').value;got=Math.abs(parseAmt(raw));
+      /* the amount sent was changed and the amount received was left alone: it follows at the rate the transfer was made at */
+      if(raw===TX.to0&&TX.amt0>0&&Math.abs(amt-TX.amt0)>.004&&accById(out.a)&&accById(inn.a)&&accById(out.a).ccy===a.ccy&&accById(inn.a).ccy===b.ccy)got=round2(amt*Math.abs(inn.v)/TX.amt0);
+      if(!(got>0)||raw===TX.to0&&(accById(out.a).ccy!==a.ccy||accById(inn.a).ccy!==b.ccy)){const c=conv(amt,a.ccy,b.ccy);if(c==null){if(!(got>0)){toast('Enter the amount received');return}}else got=round2(c)}}
+    const k=out.k||inn.k||uid(),no=Object.assign({},out,{d,a:accId,v:-amt,x:toId,k}),ni=Object.assign({},inn,{d,a:toId,v:got,x:accId,k});
+    for(const o of [no,ni]){put(o,'p',text);put(o,'n',desc);put(o,'m',memo)}put(TX.row===out?no:ni,'f',TX.files.length?TX.files.slice():null);
+    const yms=new Set([ym,out.d.slice(0,7),inn.d.slice(0,7)]);
+    for(const y of yms)await mutateMonth(y,rows=>{if(y!==ym)return rows.filter(r=>r.id!==out.id&&r.id!==inn.id);const seen=new Set(),r2=rows.map(r=>r.id===out.id?(seen.add(no.id),no):r.id===inn.id?(seen.add(ni.id),ni):r);for(const o of [no,ni])if(!seen.has(o.id))r2.push(o);return r2})}
+  else if(TX.row){const old=TX.row,nr=Object.assign({},old);nr.d=d;nr.a=accId;
     nr.v=old.x||old.j?(old.v<0?-amt:amt):(TX.type==='exp'?-amt:amt);put(nr,'p',text);put(nr,'n',desc);put(nr,'m',memo);if(!old.x&&!old.j)put(nr,'c',cat);put(nr,'f',TX.files.length?TX.files.slice():null);
     const oym=old.d.slice(0,7);
     if(oym===ym)await mutateMonth(ym,rows=>rows.map(r=>r.id===old.id?nr:r));
@@ -3380,8 +3396,8 @@ async function delTx(old){const ids=new Set([old.id]),yms=new Set([old.d.slice(0
   for(const ym of yms)await mutateMonth(ym,rows=>rows.filter(r=>!ids.has(r.id)));
   if(invId){await saveHold();await syncInv(invId)}}
 $('tx-del').addEventListener('click',async()=>{const old=TX.row;if(!old)return;
-  if(!await ask('Delete this transaction?',old.k?'Both sides of this transfer will be removed.':'This cannot be undone.','Delete'))return;
-  busy($('tx-del'),async()=>{await delTx(old);closeSheet();toast('Deleted');render();if(location.hash==='#port')drawPort()})});
+  const pr=TX.pair&&!old.k?TX.pair:null;if(!await ask('Delete this transaction?',old.k||pr?'Both sides of this transfer will be removed.':'This cannot be undone.','Delete'))return;
+  busy($('tx-del'),async()=>{await delTx(old);if(pr)await delTx(pr);closeSheet();toast('Deleted');render();if(location.hash==='#port')drawPort()})});
 
 let AC={acc:null,icon:'bank',col:'indigo',img:''};
 function accPrev(){clear($('acc-prev')).append(accMark({icon:AC.icon,col:AC.col,site:$('acc-site').value,img:AC.img},'big'))}
@@ -4185,7 +4201,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='392';let updAt=0;
+const APP_V='393';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
