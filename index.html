@@ -1369,7 +1369,9 @@ function h(tag,props,...kids){const e=document.createElement(tag);
   return e}
 const PAL={pine:'#1F7A64',marigold:'#D98E12',vermilion:'#CF4A31',indigo:'#4254C5',plum:'#8E4496',sky:'#2587BF',moss:'#6A8B1F',slate:'#5F6C75'};
 const ICONS=['bank','wallet','credit-card','piggy-bank','coins','money','hand-coins','chart-line-up','chart-pie-slice','briefcase','receipt','tag','house','lightning','drop','fire','wifi-high','device-mobile','phone','television','wrench','bed','fork-knife','coffee','shopping-cart','shopping-bag','storefront','t-shirt','car','gas-pump','bus','train','airplane','bicycle','taxi','globe','first-aid-kit','pill','heart','barbell','graduation-cap','book-open','laptop','film-slate','game-controller','music-notes','gift','hand-heart','users','user','baby','paw-print','plant','tree','umbrella','percent','calendar','star','scissors','arrows-left-right'];
-const okIcon=s=>typeof s==='string'&&/^[a-z0-9-]{1,30}$/.test(s);
+/* the icon fonts carry only the icons the app uses. A name kept from an older version that is no longer among them falls back to the plain tag, so nothing is ever drawn as an empty box */
+let ICHAVE=null;function icHave(){if(ICHAVE)return ICHAVE;const set=new Set();try{for(const sh of document.styleSheets){if(!sh.href||sh.href.indexOf('fonts.css')<0)continue;for(const r of sh.cssRules){const m=r.selectorText&&/^\.ph\.ph-([a-z0-9-]+)::?before$/.exec(r.selectorText);if(m)set.add(m[1])}}}catch(e){}if(set.size>20)ICHAVE=set;return set}
+const okIcon=s=>{if(typeof s!=='string'||!/^[a-z0-9-]{1,30}$/.test(s))return false;const k=icHave();return k.size<=20||k.has(s)};
 const ico=(n,fill)=>h('i',{class:(fill?'ph-fill':'ph')+' ph-'+(okIcon(n)?n:'tag')});
 const mark=(icon,col,sm)=>h('span',{class:'mk'+(sm?' sm':''),style:'--c:'+(PAL[col]||PAL.slate)},ico(icon,true));
 const SITES={wise:'wise.com',bca:'bca.co.id',mandiri:'bankmandiri.co.id',bni:'bni.co.id',bri:'bri.co.id',bsi:'bankbsi.co.id',cimb:'cimbniaga.co.id',permata:'permatabank.com',jago:'jago.com',jenius:'jenius.com',seabank:'seabank.co.id',gopay:'gopay.co.id',ovo:'ovo.id',dana:'dana.id',shopee:'shopee.co.id',bibit:'bibit.id',stockbit:'stockbit.com','trading 212':'trading212.com',trading212:'trading212.com',paypal:'paypal.com',revolut:'revolut.com',monzo:'monzo.com',starling:'starlingbank.com',hsbc:'hsbc.co.uk',barclays:'barclays.co.uk',lloyds:'lloydsbank.com',natwest:'natwest.com',santander:'santander.co.uk',nationwide:'nationwide.co.uk',pluang:'pluang.com',ibkr:'interactivebrokers.com','interactive brokers':'interactivebrokers.com',ajaib:'ajaib.co.id',flip:'flip.id',linkaja:'linkaja.id'};
@@ -4217,7 +4219,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='397';let updAt=0;
+const APP_V='398';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
