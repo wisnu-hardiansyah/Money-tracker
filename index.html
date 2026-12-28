@@ -49,6 +49,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* while a line is being read its own labels step back, and a held finger never selects or calls up a menu */
 svg.scrubbing text,svg.scrubbing rect[rx]{opacity:.28;transition:opacity .12s}
 .hsp,.hsp svg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* one strength for every line of words under a headline figure, on every header card, account page, tray and Insights page, in light and dark: the caption is as clear as the figure's own label. The same goes for a chart's legend and for the summary row of the budgets card */
+html:root .hero .lbl,html:root #hero-alt .lbl,html:root .ihero .lbl,html:root .ihero2 .lbl,html:root .sumhero .lbl,html:root .lacc .lbl,html:root .pacc .lbl{opacity:1}
+html:root:root:root:root #hero-alt .legend,html:root:root:root:root .ihero .legend{color:var(--hero-ink);opacity:1}
+html:root .hrow.btot .top2{opacity:1}
 </style>
 </head>
 <body ontouchstart="">
@@ -4158,7 +4163,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='388';let updAt=0;
+const APP_V='389';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
