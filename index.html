@@ -37,7 +37,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* the held finger's reading of a line: an upright of dots that fades out at both ends, the point in the chart's own ring style, and a note in the app's glass */
 #scrub{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .14s ease,visibility 0s .14s}
 #scrub.on{visibility:visible;opacity:1;transition:opacity .12s ease}
-#scrub i,#scrub .sr{position:absolute;left:0;top:0;will-change:transform}
+#scrub i,#scrub .sr{position:absolute;left:0;top:0}#scrub.on i,#scrub.on .sr{will-change:transform}
 #scrub .sl{width:2px;margin-left:-1px;background:radial-gradient(circle,var(--sl) 0 .9px,transparent 1.3px) 0 0/2px 6px repeat-y;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 68%,transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 68%,transparent);opacity:.9}
 #scrub .sd{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--sg);box-shadow:inset 0 0 0 1.5px var(--sl)}
 #scrub .sd::after{content:'';position:absolute;left:4.5px;top:4.5px;width:4px;height:4px;border-radius:50%;background:var(--sl)}
@@ -2135,10 +2135,11 @@ function accPlace(){if(!ACCB)return;const bar=$('accbar'),real=document.querySel
 /* the top of an account page while it scrolls. On an iPhone the page moves before the script hears of it, so a size tied to every pixel always trails behind the finger. The pieces are therefore moved by the browser itself: the script only says "small" once the page has left the top and "large" once it is back, and the change in between is a short eased glide that costs nothing per scroll step */
 const ACCR=72;
 /* an account page's glow does not ride away with the page: once the page has settled, the very same glow is held still behind everything, so the background never changes hands while the page is scrolled and there is nothing to flash. The page's own copy is only shown while the page itself is moving in or out */
-function accTop(on,st){const T=$('acctop');for(const id of ['l-glow','p-glow']){const g=$(id);if(g)g.style.visibility=on&&id===ACCX.glow?'hidden':''}
-  if(!on){T.classList.remove('on');return}const G=$(ACCX.glow),key=ACCX.view+(ACCB?ACCB.id:'');if(!G)return;
-  if(T.dataset.a!==key||!T.firstChild){clear(T);const c=G.cloneNode(true),r=G.getBoundingClientRect();c.removeAttribute('id');c.style.visibility='';c.classList.add('on');c.style.top=Math.round(r.top+(st||0))+'px';T.append(c);T.dataset.a=key}
-  T.classList.add('on')}
+function accTop(on,st){const T=$('acctop'),G=$(ACCX.glow),key=ACCX.view+(ACCB?ACCB.id:'');
+  /* the held copy is made from the page's own glow while that one is still laid out; after that the page's own is taken out of the drawing altogether, so the phone keeps one glow in memory, not two */
+  if(on&&G&&(T.dataset.a!==key||!T.firstChild)){G.style.display='';clear(T);const c=G.cloneNode(true),r=G.getBoundingClientRect();c.removeAttribute('id');c.style.visibility='';c.style.display='';c.classList.add('on');c.style.top=Math.round(r.top+(st||0))+'px';T.append(c);T.dataset.a=key}
+  for(const id of ['l-glow','p-glow']){const g=$(id);if(g){g.style.visibility='';g.style.display=on&&G&&id===ACCX.glow?'none':''}}
+  if(!on||!G){T.classList.remove('on');return}T.classList.add('on')}
 function accPose(bar,t){const E=bar._e;if(!E)return;/* two moves and one fade, nothing more: the icon and name shrink as one block, the balance travels to its place under them, the currency line fades */E.idg.style.transform='scale('+(1-.34*t).toFixed(4)+')';if(E.sa)E.sa.style.opacity=Math.max(0,1-1.7*t).toFixed(3);if(E.c)E.c.style.transform='translate3d('+(t*bar._bx).toFixed(2)+'px,'+(t*bar._by).toFixed(2)+'px,0) scale('+(1-t*bar._bk).toFixed(4)+')'}
 function accShow(v){for(const q of [ACCX.head+' .la-rest',ACCX.head+' .big']){const e=document.querySelector(q);if(e)e.style.visibility=v?'':'hidden'}}
 function accSync(){const bar=$('accbar'),V=$(ACCX.view);if(!ACCB||!V.classList.contains('on')||V.style.transform){if(bar.classList.contains('on')){bar.classList.remove('on','mv','sm');accTop(false);bar._on=null;document.body.style.setProperty('--pb','0px');accShow(true)}return}
@@ -4212,7 +4213,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='395';let updAt=0;
+const APP_V='396';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
