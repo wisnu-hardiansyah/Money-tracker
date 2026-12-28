@@ -1975,7 +1975,11 @@ function greetLine(d){const hr=d.getHours(),day=d.getDay(),slot=hr<4?'night':hr<
 function greetDraw(){const hi=greetLine(new Date());let n='';try{n=(localStorage.getItem('mt-name')||'').trim()}catch(e){}
   {const mb=clear($('me-btn'));if(n)mb.textContent=n[0].toUpperCase();else mb.append(h('i',{class:'ph ph-user'}));const neg=negAccs().length,due=bakDue()||neg>0;mb.classList.toggle('due',due);mb.setAttribute('aria-label',(bakDue()?'A backup is due. ':'')+(neg?(neg===1?'An account is below zero. ':neg+' accounts are below zero. '):'')+'Theme. Hold for currencies')}
   $('greet-hi').textContent=hi;const b=clear($('greet-name'));if(n)b.textContent=n;else b.append(h('span',{class:'add',text:'Add your name'}))}
-$('greet').addEventListener('click',()=>{tick();let n='';try{n=localStorage.getItem('mt-name')||''}catch(e){}$('name-in').value=n;openSheet('sh-name');setTimeout(()=>{try{$('name-in').focus()}catch(e){}},350)});
+$('greet').addEventListener('click',()=>{tick();let n='';try{n=localStorage.getItem('mt-name')||''}catch(e){}$('name-in').value=n;
+  /* a short tray like the others: it rises from the foot of the screen in one move to where it will stand on the keyboard, with the cursor already in the name. The cursor is placed within the tap itself, which is what lets the phone raise its keyboard */
+  const sh=$('sh-name'),kb=Math.round(kbGuess());sh.dataset.rise='1';sh.style.transition='none';sh.style.bottom=kb+'px';sh.style.transform='translateY(calc(105% + '+kb+'px))';void sh.offsetHeight;sh.style.transition='';
+  openSheet('sh-name');sh.classList.add('kb');void sh.offsetHeight;sh.style.transform='';
+  try{const a=$('name-in');a.focus({preventScroll:true});const l=a.value.length;try{a.setSelectionRange(l,l)}catch(e){}}catch(e){}});
 $('name-save').addEventListener('click',()=>{const n=$('name-in').value.replace(/\s+/g,' ').trim().slice(0,24);try{if(n)localStorage.setItem('mt-name',n);else localStorage.removeItem('mt-name')}catch(e){}
   if(S.db)S.db.doc('meta/me').set({name:n}).catch(()=>{});closeSheet();greetDraw()});
 $('name-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('name-save').click()}});
@@ -3003,6 +3007,8 @@ let openSheets=[];
 function openSheet(id){const s=$(id);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
 function closeSheet(){$('sug').classList.remove('on');{const p=$('cur-pop');if(p)p.remove()}const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);
   /* a tray that was standing above the keyboard leaves from there, all the way off the screen, and lets the keyboard go */
+  /* a short tray that rose onto the keyboard goes back down the same way, to the foot of the screen, and lets the keyboard go */
+  if(s.dataset.rise){const a=document.activeElement;if(a&&s.contains(a))try{a.blur()}catch(e){}const b=parseFloat(s.style.bottom)||0;s.style.transition='transform .26s cubic-bezier(.4,0,.6,1)';s.style.transform='translateY(calc(105% + '+b+'px))';setTimeout(()=>{if(!s.classList.contains('on')){s.style.transition='none';s.style.bottom='';s.style.transform='';s.classList.remove('kb');void s.offsetHeight;s.style.transition='';delete s.dataset.rise}},300)}
   if(s.dataset.hold){const a=document.activeElement;if(a&&s.contains(a))try{a.blur()}catch(e){}s.style.transform='translateY(105%)';setTimeout(()=>{if(!s.classList.contains('on')){s.style.transform='';holdEnd(s)}},300)}s._ft=setTimeout(()=>{if(!s.classList.contains('on')){s.classList.remove('full');s.style.height='';delete s.dataset.kbl}},520)}if(!openSheets.length)$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',()=>{if(openSheets[openSheets.length-1]!=='sh-ok')closeSheet()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',closeSheet);
@@ -4206,7 +4212,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='394';let updAt=0;
+const APP_V='395';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
