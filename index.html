@@ -2156,10 +2156,14 @@ function accSync(){const bar=$('accbar'),V=$(ACCX.view);if(!ACCB||!V.classList.c
   const t=Math.min(1,Math.max(0,st/ACCR));if(bar._tt!==t){bar._tt=t;accPose(bar,t)}
   const on=bar._on?st>4:st>12;if(bar._on===on)return;bar._on=on;/* the veil and the clear strip under the pinned top belong to the small state only: at rest the account's own glow runs up to the edge untouched */bar.classList.toggle('sm',on);document.body.style.setProperty('--pb',on?(+bar.dataset.bot+6)+'px':'0px')}
 /* it listens last, so whatever else reads the page on a scroll has read it before these few pieces are moved, and nothing has to be worked out twice in one step */setTimeout(()=>$('scroll').addEventListener('scroll',accSync,{passive:true}),0);addEventListener('hashchange',()=>setTimeout(accSync,0));
-function pinSync(){const V=$('v-ledger');if(!V.classList.contains('on')){pinSet(false);return}const st=parseFloat(getComputedStyle($('l-month')).top)||10;pinSet($('l-sent').getBoundingClientRect().top<st-.5)}
+/* whether the month row has reached its pinned place. Where the row rests in the page and where it pins are measured once and kept for a third of a second, so a scroll, which asks this on every step, is answered from two remembered numbers without measuring the page again; anything other than a scroll measures afresh */
+let PINC=null;
+function pinSync(sc){const V=$('v-ledger');if(!V.classList.contains('on')){PINC=null;pinSet(false);return}const S0=$('scroll'),now=performance.now();
+  if(!sc||!PINC||now-PINC.t>320)PINC={t:now,st:parseFloat(getComputedStyle($('l-month')).top)||10,y:$('l-sent').getBoundingClientRect().top+S0.scrollTop};
+  pinSet(PINC.y-S0.scrollTop<PINC.st-.5)}
 $('pinbar').addEventListener('click',e=>{const b=e.target.closest('[data-for]');if(!b)return;const o=$(b.dataset.for);if(!o)return;const was=$('pinbar').classList.contains('find');o.click();if(b.dataset.for==='l-find'){const pb=$('pin-q').parentNode,opening=!was;if(opening){pinDraw();$('pinbar').classList.add('find');try{$('pin-q').focus({preventScroll:true})}catch(x){}if(pb.animate)pb.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,.7,.2,1)'})}else{$('scroll').style.setProperty('--pinx','0px');$('pinbar').classList.remove('find')}return}setTimeout(()=>{if($('pinbar').classList.contains('on'))pinDraw()},0)});
 $('pin-q').addEventListener('input',e=>{const lq=$('l-q');lq.value=e.target.value;lq.dispatchEvent(new Event('input',{bubbles:true}))});
-$('scroll').addEventListener('scroll',()=>pinSync(),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
+$('scroll').addEventListener('scroll',()=>pinSync(1),{passive:true});addEventListener('hashchange',()=>setTimeout(pinSync,0));
 /* the panel hangs under the funnel; a tap anywhere else, a scroll of the page or a change of page puts it away */
 function lfStage(o){const P=$('lf-pop');P.querySelector('.lfm').hidden=o;P.querySelector('.lfo').hidden=!o;P.scrollTop=0}
 let LFGL=0;
@@ -4213,7 +4217,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='396';let updAt=0;
+const APP_V='397';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
