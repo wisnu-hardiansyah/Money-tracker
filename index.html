@@ -2057,7 +2057,7 @@ function lfVals(){fAmtSync();const amt=S.fmin!=null||S.fmax!=null;return {period
   amount:[amt?(S.fmin!=null&&S.fmax!=null?fmt(S.fmin,S.disp,{short:true})+' to '+fmt(S.fmax,S.disp,{short:true}):S.fmin!=null?'From '+fmt(S.fmin,S.disp,{short:true}):'Up to '+fmt(S.fmax,S.disp,{short:true})):'Any amount',amt]}}
 function lfLabels(){if(!LFR)return;const v=lfVals();for(const k in LFR){const r=LFR[k],x=v[k];r.t2.textContent=x[0];r.mk.style.setProperty('--c','var(--'+(x[1]?'ink':'mute')+')');clear(r.mk).append(ico(r.ic,x[1]))}
   const amt=S.fmin!=null||S.fmax!=null;$('lf-clear').style.visibility=S.ftype!=='all'||S.fcat||faccOn()||amt||S.frange!=='month'?'':'hidden'}
-function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'margin:0'}),done=()=>{tick();if(kind==='period')laFollow();renderLedger();lfLabels();lfFill(kind,i)},
+function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'margin:0'}),done=()=>{tick();if(kind==='period')laFollow();renderLedger();lfLabels();lfFill(kind,i);/* the category list follows a change of period, type or account */if(kind!=='category'&&LFO.has('category')&&LFR&&LFR.category)lfFill('category',LFR.category.ex.firstChild)},
     opt=(label,on,fn,mk,sub)=>h('button',{class:'row','aria-pressed':on?'true':'false',onclick:()=>{fn();done()}},mk||h('span',{class:'mk sm',style:'--c:'+(on?'var(--pos)':'var(--mute)')},ico(on?'check-circle':'circle',on)),h('span',{class:'tx'},h('div',{class:'t1',text:label}),sub?h('div',{class:'t2',text:sub}):null),mk&&on?ico('check'):null);
   if(kind==='period'){if(!RANGES[S.frange])S.frange='month';for(const k of RORD)card.append(opt(RANGES[k],S.frange===k,()=>{S.frange=k;if(k==='custom'){const d=frDays();S.fd0=d[0];S.fd1=d[1]}},null,k==='month'?'Step through months with the arrows':k==='custom'&&S.frange==='custom'?frLabel():null));
     if(S.frange==='custom'){const d=frDays(),set=()=>{const a=$('flt-d0').value,b=$('flt-d1').value;if(!a||!b)return;S.fd0=a;S.fd1=b;laFollow();renderLedger();lfLabels();const t=card.lastChild&&card.lastChild.querySelector('.t2');if(t)t.textContent=frLabel()},inp=(id,v,lab)=>{const x=h('input',{class:'cspin',id,type:'date',value:v,max:today(),'aria-label':lab+' date'});x.addEventListener('change',set);return h('label',{class:'csprow'},h('span',{text:lab}),x)};
@@ -2065,7 +2065,10 @@ function lfFill(kind,i,first){clear(i);const card=h('div',{class:'card',style:'m
       i.append(card,h('div',{class:'cspbox lfcsp'},inp('flt-d0',d[0],'Start'),inp('flt-d1',d[1],'End')));return}}
   else if(kind==='type'){for(const k in TYPES)card.append(opt(TYPES[k],S.ftype===k,()=>{S.ftype=k}))}
   else if(kind==='account'){faccOn();card.append(opt('All accounts',!S.faccs.length,()=>{S.faccs=[]}));for(const a of S.accounts){const on=S.faccs.includes(a.id);card.append(opt(a.name,on,()=>{S.faccs=on?S.faccs.filter(x=>x!==a.id):S.faccs.concat([a.id])},accMark(a,'sm'),a.ccy))}}
-  else if(kind==='category'){const cur=fcatList(),put=l=>{S.fcatName='';S.fcat=l.length?'\x1f'+l.join('\x1f'):''};card.append(opt('All categories',!cur.length,()=>put([])));for(const c of allCats().concat(['Uncategorised'])){const m=catMeta(c),on=cur.includes(c);card.append(opt(c,on,()=>put(on?cur.filter(x=>x!==c):cur.concat([c])),mark(m.i,m.c,true)))}}
+  else if(kind==='category'){const cur=fcatList(),put=l=>{S.fcatName='';S.fcat=l.length?'\x1f'+l.join('\x1f'):''};card.append(opt('All categories',!cur.length,()=>put([])));
+    /* only the categories that the transactions in view really carry are offered: those of this account, or of Activity, within the period and the other filters set, whatever category is ticked. A ticked one stays listed so it can be unticked */
+    const have=new Set();{const keep=S.fcat;S.fcat='';try{for(const x of ledgerRows()){const r=x&&x.r?x.r:x;if(!r||r.x||r.a==null)continue;const c=r.c||'Uncategorised';have.add(c);if(c.includes('►'))have.add(c.split('►')[0].trim())}}finally{S.fcat=keep}}
+    for(const c of allCats().concat(['Uncategorised']).filter(c=>have.has(c)||cur.includes(c))){const m=catMeta(c),on=cur.includes(c);card.append(opt(c,on,()=>put(on?cur.filter(x=>x!==c):cur.concat([c])),mark(m.i,m.c,true)))}}
   else{/* the amount is set by sliding two handles along a line of round steps, over a small chart of how many transactions fall in each step; the far ends mean no lower or no upper limit */
     const base=S.disp==='IDR'?1000:1,ST=[0,5,10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000].map(x=>x*base),N=ST.length,sf=v=>fmt(v,S.disp,{short:true});
     const near=v=>{let b=0;for(let k=1;k<N;k++)if(Math.abs(ST[k]-v)<Math.abs(ST[b]-v))b=k;return b};let lo=0,hi=N;if(S.fmin!=null)lo=near(S.fmin);if(S.fmax!=null){hi=S.fmax>ST[N-1]*1.5?N:near(S.fmax);if(hi<=lo)hi=Math.min(N,lo+1)}
@@ -4010,7 +4013,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='367';let updAt=0;
+const APP_V='368';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
