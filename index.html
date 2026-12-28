@@ -3005,7 +3005,7 @@ async function ocrFill(id){const bt=$('tx-scan'),sub=$('tx-sub'),keep=sub.textCo
     if(!openSheets.includes('sh-tx')||!TX.files.includes(id))return;
     if(got.amount&&!$('tx-amt').value){CALC.s=String(got.amount);calcDraw();did.push('amount')}
     if(got.date&&$('tx-date').value===today()&&got.date!==today()&&!$('tx-date').disabled){$('tx-date').value=got.date;did.push('date')}
-    if(got.shop&&!$('tx-payee').value.trim()){const hit=sugFor('payee',got.shop).find(o=>o.p&&o.p.toLowerCase()===got.shop.toLowerCase());$('tx-payee').value=hit?hit.p:got.shop;did.push('payee');
+    if(got.shop&&!$('tx-payee').value.trim()){const hit=sugFor('payee',got.shop,TX.type).find(o=>o.p&&o.p.toLowerCase()===got.shop.toLowerCase());$('tx-payee').value=hit?hit.p:got.shop;did.push('payee');
       if(hit&&hit.c&&!$('tx-cat').value.trim()&&TX.type!=='xfer'){$('tx-cat').value=hit.c;txCatMk();did.push('category')}}
     tick();toast(did.length?'Filled in from the receipt: '+did.join(', ')+'. Please check'+(got.guess&&did.includes('amount')?' the amount, it had no clear total':''):'Nothing readable was found on that photo. It is attached all the same')}
   catch(e){toast('The receipt could not be read. It is attached all the same')}
@@ -3033,17 +3033,20 @@ function txLayout(){const edit=!!TX.row,x=TX.type==='xfer';
   if(edit&&TX.row.j&&TX.row.n==='Market change'){note.textContent='Automatically updated based on latest market price.';return}
   note.textContent=edit&&TX.row.x?'This is one side of a transfer. The other side is a separate entry in the other account.':'This is a balance adjustment carried over from MoneyWiz.'}
 /* ---------- suggestions from earlier transactions, shown just above the keyboard ---------- */
-function sugIndex(){if(cache.sug)return cache.sug;const D=new Map(),P=new Map(),C=new Map();
-  for(const m of S.months.values())for(const r of m.rows){if(r.x||r.j||r.s)continue;const st=r.d+(r.t||'');if(r.c)C.set(r.c,(C.get(r.c)||0)+1);
-    if(r.n){const k=r.n.toLowerCase();let o=D.get(k);if(!o)D.set(k,o={n:r.n,cnt:0,last:''});o.cnt++;if(st>=o.last){o.last=st;o.n=r.n;o.p=r.p||o.p||'';o.c=r.c||o.c||'';o.inc=r.v>0;o.v=Math.abs(r.v);o.a=r.a}}
-    if(r.p){const k=r.p.toLowerCase();let o=P.get(k);if(!o)P.set(k,o={p:r.p,cnt:0,last:''});o.cnt++;if(st>=o.last){o.last=st;o.p=r.p;o.c=r.c||o.c||'';o.inc=r.v>0}}}
-  return cache.sug={D:[...D.values()],P:[...P.values()],C}}
-/* every category, most used first; typing narrows it to the ones that contain the words, in the name or in its parent */
-function catFor(q){const C=sugIndex().C,words=q.trim().toLowerCase().split(/\s+/).filter(Boolean),out=[];
-  for(const c of allCats()){const t=c.toLowerCase();if(!words.every(w=>t.includes(w)))continue;const leaf=t.split('►').pop().trim();out.push([words.length&&leaf.startsWith(words[0])?1:0,C.get(c)||0,c])}
-  out.sort((x,y)=>y[0]-x[0]||y[1]-x[1]||x[2].localeCompare(y[2]));return out.map(x=>({cat:x[2]}))}
-function sugFor(kind,q){q=q.trim().toLowerCase();const list=sugIndex()[kind==='desc'?'D':'P'],key=kind==='desc'?'n':'p',recent=dayAgo(120),out=[];
-  for(const o of list){const t=o[key].toLowerCase();if(q&&t===q&&kind!=='desc')continue;const i=q?t.indexOf(q):0;if(i<0)continue;
+/* what has been written before is kept apart by kind: spending, income and transfers each have their own descriptions, payees and categories, so a field only ever offers what belongs to the kind of transaction being written */
+function sugIndex(){if(cache.sug)return cache.sug;const D=new Map(),P=new Map(),C=[new Map(),new Map()],X=new Map();
+  for(const m of S.months.values())for(const r of m.rows){if(r.j||r.s)continue;const st=r.d+(r.t||'');
+    if(r.x){if(r.n){const k=r.n.toLowerCase();let o=X.get(k);if(!o)X.set(k,o={n:r.n,cnt:0,last:'',x:1});o.cnt++;if(st>=o.last){o.last=st;o.n=r.n}}continue}
+    const inc=r.v>0?1:0;if(r.c)C[inc].set(r.c,(C[inc].get(r.c)||0)+1);
+    if(r.n){const k=inc+r.n.toLowerCase();let o=D.get(k);if(!o)D.set(k,o={n:r.n,cnt:0,last:'',inc:!!inc});o.cnt++;if(st>=o.last){o.last=st;o.n=r.n;o.p=r.p||o.p||'';o.c=r.c||o.c||'';o.v=Math.abs(r.v);o.a=r.a}}
+    if(r.p){const k=inc+r.p.toLowerCase();let o=P.get(k);if(!o)P.set(k,o={p:r.p,cnt:0,last:'',inc:!!inc});o.cnt++;if(st>=o.last){o.last=st;o.p=r.p;o.c=r.c||o.c||''}}}
+  return cache.sug={D:[...D.values()],P:[...P.values()],X:[...X.values()],C}}
+/* the categories of the kind being written, most used first: the ones that kind has used, and any that nothing has used yet. Typing narrows it to the ones that contain the words, in the name or in its parent; only when typing finds nothing among them is the other kind's list searched as well */
+function catFor(q,inc){const I=sugIndex().C,C=I[inc?1:0],O=I[inc?0:1],words=q.trim().toLowerCase().split(/\s+/).filter(Boolean),out=[],rest=[];
+  for(const c of allCats()){const t=c.toLowerCase();if(!words.every(w=>t.includes(w)))continue;const leaf=t.split('►').pop().trim(),e=[words.length&&leaf.startsWith(words[0])?1:0,C.get(c)||0,c];(C.has(c)||!O.has(c)?out:rest).push(e)}
+  const pick=out.length||!words.length?out:rest;pick.sort((x,y)=>y[0]-x[0]||y[1]-x[1]||x[2].localeCompare(y[2]));return pick.map(x=>({cat:x[2]}))}
+function sugFor(kind,q,type){q=q.trim().toLowerCase();const I=sugIndex(),xf=type==='xfer',inc=type==='inc',list=xf?(kind==='desc'?I.X:[]):I[kind==='desc'?'D':'P'],key=kind==='desc'?'n':'p',recent=dayAgo(120),out=[];
+  for(const o of list){if(!xf&&o.inc!==inc)continue;const t=o[key].toLowerCase();if(q&&t===q&&kind!=='desc')continue;const i=q?t.indexOf(q):0;if(i<0)continue;
     const word=i===0||/[^a-z0-9]/.test(t[i-1]);out.push([(i===0?4:word?2:0)+(o.last.slice(0,10)>recent?1:0),o])}
   out.sort((x,y)=>y[0]-x[0]||(q?y[1].cnt-x[1].cnt:0)||y[1].last.localeCompare(x[1].last));return out.slice(0,8).map(x=>x[1])}
 let sugKind=null,sugHideT=0;
@@ -3076,17 +3079,17 @@ function kbRoom(sh,f,kb){if(!sh||!f||!sh.contains(f))return;if(sh.dataset.hold){
   if(to!=null&&Math.abs(to-(kbRoom.to==null?-1:kbRoom.to))>2){kbRoom.to=to;try{sh.scrollTo({top:to,behavior:'smooth'})}catch(e){sh.scrollTop=to}setTimeout(()=>{kbRoom.to=null},500)}}
 /* the phone likes to push the whole page up when a keyboard opens; the page is put straight back, so nothing behind the tray, and not the tray itself, moves */
 function kbStill(){try{if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}}catch(e){}}
-function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX.row.s)||TX.type==='xfer'){b.classList.remove('on');return}
+function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.j||TX.row.s)||TX.type==='xfer'&&sugKind!=='desc'){b.classList.remove('on');return}
   const isCat=sugKind==='cat',el=$(isCat?'tx-cat':sugKind==='desc'?'tx-desc':'tx-payee');
   /* the row opens as soon as the field is tapped, with the most recent or most used entries, and narrows as letters are typed. Once open it keeps its place until the field is left, even when nothing matches, so the fields below never jump while typing */
-  const items=(isCat?catFor(el.value):sugFor(sugKind,el.value)).slice(0,isCat&&!el.value.trim()?14:99),wasOn=b.classList.contains('on')&&b.dataset.kind===sugKind;
+  const items=(isCat?catFor(el.value,TX.type==='inc'):sugFor(sugKind,el.value,TX.type)).slice(0,isCat&&!el.value.trim()?14:99),wasOn=b.classList.contains('on')&&b.dataset.kind===sugKind;
   /* the same list is never rebuilt, so a row that is being slid sideways stays where the finger left it */
-  const key=sugKind+'|'+el.value+'|'+items.length;if(b.dataset.key===key&&b.classList.contains('on')&&b.childElementCount){sugPlace();return}b.dataset.key=key;
+  const key=sugKind+'|'+TX.type+'|'+el.value+'|'+items.length;if(b.dataset.key===key&&b.classList.contains('on')&&b.childElementCount){sugPlace();return}b.dataset.key=key;
   if(!items.length&&!wasOn){b.classList.remove('on');return}
   /* pills that are still offered are kept and slide to their new place; only new ones arrive, each fading in as it rises a few pixels, one after another from the left */
   const old=new Map();if(wasOn)for(const c of b.children)old.set(c.dataset.k,[c,c.offsetLeft-b.scrollLeft]);b.dataset.kind=sugKind;
   const next=[];let fresh=0;
-  for(const o of items){const k0=isCat?o.cat:sugKind==='desc'?o.n:o.p;if(old.has(k0)){next.push(old.get(k0)[0]);continue}const parts=isCat?o.cat.split('►').map(x=>x.trim()):null,m=catMeta(isCat?o.cat:(o.c||'')),sub=isCat?(parts.length>1?parts.slice(0,-1).join(' › '):''):sugKind==='desc'?[o.p,o.c].filter(Boolean).join(' · '):o.c;
+  for(const o of items){const k0=TX.type+'|'+(isCat?o.cat:sugKind==='desc'?o.n:o.p);if(old.has(k0)){next.push(old.get(k0)[0]);continue}const parts=isCat?o.cat.split('►').map(x=>x.trim()):null,m=catMeta(isCat?o.cat:(o.c||'')),sub=isCat?(parts.length>1?parts.slice(0,-1).join(' › '):''):sugKind==='desc'?[o.p,o.c].filter(Boolean).join(' · '):o.c;
     const bt=h('button',{role:'option'},mark(m.i,m.c,true),h('span',{},h('b',{text:isCat?parts[parts.length-1]:sugKind==='desc'?o.n:o.p}),sub?h('small',{text:sub}):null));
     /* a tap chooses; a sideways drag only scrolls the row */
     let sx=0,sy=0,moved=false;bt.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false},{passive:true});
@@ -3097,11 +3100,11 @@ function sugDraw(){const b=$('sug');if(!sugKind||TX.row&&(TX.row.x||TX.row.j||TX
   /* the row sits in the tray itself, directly under the field being typed in, so it is in view whatever the keyboard is doing */
   {const row=el.closest('.frow');if(row&&b.previousElementSibling!==row)row.after(b)}
   sugPlace();b.classList.add('on')}
-function sugPick(o){tick();
+/* a pick fills the field it was offered for, and after that only fields that are still empty: whatever has already been written elsewhere in the tray is left exactly as it is, and the kind of transaction is never changed */
+function sugPick(o){tick();const empty=id=>!$(id).value.trim();
   if(sugKind==='cat'){$('tx-cat').value=o.cat;txCatMk();$('sug').classList.remove('on');try{$('tx-cat').blur()}catch(e){}return}
-  if(sugKind==='desc'){$('tx-desc').value=o.n;if(o.p)$('tx-payee').value=o.p;if(o.c)$('tx-cat').value=o.c}
-  else{$('tx-payee').value=o.p;if(o.c&&!$('tx-cat').value.trim())$('tx-cat').value=o.c}
-  if(!TX.row&&TX.type!=='xfer'){const t=o.inc?'inc':'exp';if(TX.type!==t)TX.type=t}
+  if(sugKind==='desc'){$('tx-desc').value=o.n;if(TX.type!=='xfer'){if(o.p&&empty('tx-payee'))$('tx-payee').value=o.p;if(o.c&&empty('tx-cat'))$('tx-cat').value=o.c}}
+  else{$('tx-payee').value=o.p;if(o.c&&empty('tx-cat'))$('tx-cat').value=o.c}
   txLayout();$('sug').classList.remove('on');
   try{document.activeElement.blur()}catch(e){}if(!$('tx-amt').value.trim())calcShow(true)}
 for(const [id,kind] of [['tx-desc','desc'],['tx-payee','payee'],['tx-cat','cat']]){const el=$(id);
@@ -4098,7 +4101,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='382';let updAt=0;
+const APP_V='383';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
