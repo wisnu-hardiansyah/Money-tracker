@@ -1487,6 +1487,10 @@ async function refreshRates(quiet){
   await S.db.doc('meta/fx').set({r:all,at:today(),src:'frankfurter.dev'});S.fx=Object.assign({IDR:1},all);S.fxAt=today();cache={};if(!quiet)toast('Rates updated');render();return true}
 /* a backup is due once the last one is a week old, or when there has never been one: the round button on Home then carries a dot, and its pop leads with a one-tap reminder */
 function bakAge(){let b='';try{b=localStorage.getItem('mt-backup')||''}catch(e){}return b?Math.round((new Date(today()+'T00:00')-new Date(b+'T00:00'))/864e5):null}
+/* accounts whose balance has gone below zero. An account kept in a group that is put away is left out */
+function negAccs(){if(!S.accounts||!S.accounts.length)return [];let b;try{b=balances()}catch(e){return []}return S.accounts.filter(a=>{const v=b.get(a.id);return typeof v==='number'&&v<-.005&&!(a.grp&&typeof isArch==='function'&&isArch(a.grp))})}
+/* the moment an entry takes an account below zero, a line says so; the note then stays in the panel under the initial until the balance is back above zero */
+let NEG0=null;function negCheck(){const cur=negAccs(),ids=new Set(cur.map(a=>a.id));if(NEG0){const fresh=cur.filter(a=>!NEG0.has(a.id));if(fresh.length)setTimeout(()=>toast(fresh.length===1?fresh[0].name+' is now below zero':fresh.map(a=>a.name).join(', ')+' are now below zero'),700)}NEG0=ids}
 function bakDue(){if(!S.accounts||!S.accounts.length)return false;const d=bakAge();return d==null||d>=7}
 async function exportBackup(){
   const docs=await localDb.dump(),name='halo-'+today()+'.json';
@@ -1969,7 +1973,7 @@ function greetLine(d){const hr=d.getHours(),day=d.getDay(),slot=hr<4?'night':hr<
   if(day===5&&hr>=6)l.push('Happy Friday');if((day===6||day===0)&&hr>=6&&hr<21)l.push('Happy weekend','Easy weekend');if(day===1&&hr>=6&&hr<12)l.push('New week');
   return l[Math.floor(greetSeed*l.length)%l.length]}
 function greetDraw(){const hi=greetLine(new Date());let n='';try{n=(localStorage.getItem('mt-name')||'').trim()}catch(e){}
-  {const mb=clear($('me-btn'));if(n)mb.textContent=n[0].toUpperCase();else mb.append(h('i',{class:'ph ph-user'}));const due=bakDue();mb.classList.toggle('due',due);mb.setAttribute('aria-label',(due?'A backup is due. ':'')+'Theme. Hold for currencies')}
+  {const mb=clear($('me-btn'));if(n)mb.textContent=n[0].toUpperCase();else mb.append(h('i',{class:'ph ph-user'}));const neg=negAccs().length,due=bakDue()||neg>0;mb.classList.toggle('due',due);mb.setAttribute('aria-label',(bakDue()?'A backup is due. ':'')+(neg?(neg===1?'An account is below zero. ':neg+' accounts are below zero. '):'')+'Theme. Hold for currencies')}
   $('greet-hi').textContent=hi;const b=clear($('greet-name'));if(n)b.textContent=n;else b.append(h('span',{class:'add',text:'Add your name'}))}
 $('greet').addEventListener('click',()=>{tick();let n='';try{n=localStorage.getItem('mt-name')||''}catch(e){}$('name-in').value=n;openSheet('sh-name');setTimeout(()=>{try{$('name-in').focus()}catch(e){}},350)});
 $('name-save').addEventListener('click',()=>{const n=$('name-in').value.replace(/\s+/g,' ').trim().slice(0,24);try{if(n)localStorage.setItem('mt-name',n);else localStorage.removeItem('mt-name')}catch(e){}
@@ -2985,7 +2989,7 @@ $('cat-del').addEventListener('click',async()=>{const n=CT.old;if(!n)return;cons
 function dockX(name){const a=document.querySelector('nav a[data-v="'+(name==='port'?'home':name)+'"]');return a?a.offsetLeft:0}
 function pillTo(x,tr){const p=$('pill');p.style.transition=tr||'';p.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'}
 function markDock(name,keepPill){for(const a of document.querySelectorAll('nav a')){const on=a.dataset.v===(name==='port'?'home':name);a.classList.toggle('on',on);a.firstChild.className=a.firstChild.className.replace(/^ph(-fill)?/,on?'ph-fill':'ph')}if(!keepPill)pillTo(dockX(name))}
-function render(){applyTheme();if(BACKS.length)setTimeout(backSettle,0);const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',(name==='ledger'&&!!(S.facc&&accById(S.facc)))||name==='port');accHaze();
+function render(){applyTheme();try{negCheck()}catch(e){}if(BACKS.length)setTimeout(backSettle,0);const v=(location.hash||'#home').slice(1);const name=['home','ledger','insights','more'].includes(v)?v:v==='port'&&accById(PT)&&accById(PT).inv?'port':'home';document.body.classList.toggle('accpg',(name==='ledger'&&!!(S.facc&&accById(S.facc)))||name==='port');accHaze();
   for(const s of document.querySelectorAll('.view')){const on=s.id==='v-'+name,was=s.classList.contains('on');s.classList.toggle('on',on);
     if(on&&!was&&!s.style.transform&&accEase){s.classList.remove('rise');accEaseIn(s,accEase);accEase=0}
     else if(on&&!was&&!s.style.transform){if(s.classList.contains('rise')){s.classList.remove('rise');void s.offsetWidth}s.classList.add('rise');setTimeout(()=>s.classList.remove('rise'),320)}else if(!on)s.classList.remove('rise')}
@@ -3560,6 +3564,7 @@ function meMenu(){const bt=$('me-btn'),old=$('me-pop');if(old){old.remove();retu
   pop.classList.add('slim');
   {const notes=[];if(bakDue()){const d=bakAge();notes.push({ic:'cloud-arrow-up',t:d==null?'Back up now · never backed up':'Back up now · last backup '+d+' days ago',fn:()=>exportBackup().catch(e=>toast(errMsg(e)))})}
     try{const g=agg(today().slice(0,7)),ov=Object.keys(S.budget||{}).filter(k=>{const l=budLimit(k);return l!=null&&l>0&&budSpent(k,g.cats)>l+.5});if(ov.length)notes.push({ic:'warning-circle',t:ov.length===1?budName(ov[0])+' is over budget this month':ov.map(budName).join(', ')+' are over budget this month',fn:()=>{linkFrom();INS.pg='bud';go('insights')}})}catch(e){}
+    try{for(const a of negAccs())notes.push({ic:'warning-circle',t:a.name+' is below zero · '+fmt(balances().get(a.id),a.ccy),fn:()=>goAccount(a.id)})}catch(e){}
     if(!notes.length)pop.append(h('div',{class:'mnote none'},h('i',{class:'ph ph-bell','aria-hidden':'true'}),h('span',{class:'mnt'},h('span',{text:'No notifications'}))));
     for(const n of notes)pop.append(h('button',{class:'mnote',role:'menuitem','aria-label':n.t,onclick:()=>{shut();tick();n.fn()}},h('i',{class:'ph-fill ph-'+n.ic,'aria-hidden':'true'}),h('span',{class:'mnt'},h('span',{text:n.t})),h('i',{class:'ph ph-caret-right','aria-hidden':'true'})))}
   const MIC={'':'circle-half',light:'sun',dark:'moon'},qrow=(label,ctl)=>h('div',{class:'qrow'},h('span',{class:'ql',text:label}),ctl);
@@ -4201,7 +4206,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='393';let updAt=0;
+const APP_V='394';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
