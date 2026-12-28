@@ -33,6 +33,22 @@ button{border:0;background:none;padding:0;cursor:pointer}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the held finger's reading of a line: an upright of dots that fades out at both ends, the point in the chart's own ring style, and a note in the app's glass */
+#scrub{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .14s ease,visibility 0s .14s}
+#scrub.on{visibility:visible;opacity:1;transition:opacity .12s ease}
+#scrub i,#scrub .sr{position:absolute;left:0;top:0;will-change:transform}
+#scrub .sl{width:2px;margin-left:-1px;background:radial-gradient(circle,var(--sl) 0 .9px,transparent 1.3px) 0 0/2px 6px repeat-y;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 68%,transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 68%,transparent);opacity:.9}
+#scrub .sd{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--sg);box-shadow:inset 0 0 0 1.5px var(--sl)}
+#scrub .sd::after{content:'';position:absolute;left:4.5px;top:4.5px;width:4px;height:4px;border-radius:50%;background:var(--sl)}
+#scrub .sr{display:flex;flex-direction:column;gap:1px;padding:7px 10px 7px;border-radius:12px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),0 8px 22px rgba(10,14,30,.22)}
+#scrub .sr b{font:700 15px/1.2 var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#scrub .sr span{font:600 11.5px/1.3 var(--fb);font-variant-numeric:tabular-nums;color:var(--muted,color-mix(in srgb,var(--ink) 60%,transparent))}
+#scrub .sr span.pos{color:var(--pos)}#scrub .sr span.neg{color:var(--neg)}
+#scrub .sr small{font:500 10.5px/1.3 var(--fb);color:color-mix(in srgb,var(--ink) 58%,transparent)}
+/* while a line is being read its own labels step back, and a held finger never selects or calls up a menu */
+svg.scrubbing text,svg.scrubbing rect[rx]{opacity:.28;transition:opacity .12s}
+.hsp,.hsp svg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body ontouchstart="">
@@ -1771,7 +1787,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)ambWake();
 let CHAMT=false;try{CHAMT=localStorage.getItem('mt-chlab')==='amt'}catch(e){}
 const chLab=(dv,pc)=>CHAMT?(dv>=0?'+':'−')+fmt(Math.abs(dv),S.disp,{short:true}):(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
 function chLabFlip(){CHAMT=!CHAMT;try{localStorage.setItem('mt-chlab',CHAMT?'amt':'pct')}catch(e){}tick();S.headOnly=true;try{renderHome()}finally{S.headOnly=false}if(openSheets.includes('sh-sum'))drawSummary();if(location.hash==='#port')drawPort()}
-function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
+function chart(svg,vals,H,o){clear(svg);svg._sc=null;if(vals.length<2)return;
   const W=Math.max(200,Math.round(svg.clientWidth||(svg.parentNode&&svg.parentNode.clientWidth)||320));svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){hi+=1;lo-=1}
   /* inset: an inner border for the header chart. The last point with its glow, the markers and every label stay inside it, in line with the gear and the label above */
@@ -1785,6 +1801,8 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
   for(let i=0;i<=cols;i++){const x=(pl+i*(W-pl-pr)/cols).toFixed(1);grid.append(st(SVG('line',{x1:x,x2:x,y1:0,y2:H,'stroke-width':1}),'stroke:'+o.grid))}
   for(let j=0;j<=rows;j++){const y=(1+j*(H-2)/rows).toFixed(1);grid.append(st(SVG('line',{x1:0,x2:W,y1:y,y2:y,'stroke-width':1}),'stroke:'+o.grid))}
   if(o.grid)svg.append(grid);
+  /* what a held finger needs to read the line: where each point stands, its value and day, and which point the period starts at */
+  svg._sc={pts,vals,W,H,base:Math.max(0,Math.min(vals.length-1,o.base!=null?o.base:(o.marks&&o.marks[0]?o.marks[0].i:0))),days:o.days||null,ccy:o.ccy||null,to:o.to||null};
   const d=smoothD(pts),last=pts[pts.length-1],body=SVG('g',{});
   const halo=st(SVG('circle',{cx:last[0],cy:last[1],r:7.5}),'fill:'+o.line+';opacity:.22'),dot=st(SVG('circle',{cx:last[0],cy:last[1],r:3.4}),'fill:'+o.line);
   body.append(SVG('path',{d:d+(o.npad||IN?' L'+W+' '+last[1].toFixed(1)+' L'+W+' '+H:' L'+last[0].toFixed(1)+' '+H)+' L'+pts[0][0].toFixed(1)+' '+H+' Z',fill:'url(#'+id+'a)'}),
@@ -1824,6 +1842,34 @@ function chart(svg,vals,H,o){clear(svg);if(vals.length<2)return;
       const x=pts[0][0]+(last[0]-pts[0][0])*e,p=at(x);rc.setAttribute('width',(p.x+.5).toFixed(1));
       for(const c of [halo,dot]){c.setAttribute('cx',p.x.toFixed(1));c.setAttribute('cy',p.y.toFixed(1))}
       if(k<1)requestAnimationFrame(step);else{extra.style.opacity=1;body.removeAttribute('clip-path');for(const c of [halo,dot]){c.setAttribute('cx',last[0]);c.setAttribute('cy',last[1])}}})()}}
+/* ---------- reading a line with a held finger ----------
+   A finger resting on any line chart for a fifth of a second brings up a point on the line, a dotted upright through it that fades out at both ends like the chart's own grid, and a small note with the value there and how it stands against the start of the period. From then on the finger only moves that point: cards do not swipe and the page does not scroll until it is lifted. A swipe never gets this far, because the finger is already moving before the fifth of a second is over. */
+(function(){let P=null,A=null;const box=h('div',{id:'scrub','aria-hidden':'true'},h('i',{class:'sl'}),h('i',{class:'sd'}),h('div',{class:'sr'},h('b',{}),h('span',{}),h('small',{})));document.body.append(box);
+  const find=t=>{if(!t||!t.closest)return null;if(t.closest('[role=button],a,input'))return null;let s=t.closest('svg');if(!s||!s._sc){const w=t.closest('.hsp');s=w?w.querySelector('svg'):null}return s&&s._sc&&s.isConnected?s:null};
+  const dayTxt=d=>!d?'':d.length===7?ymLabel(d):new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  function draw(cx,cy){const a=A;if(cy!=null)a.fy=cy;const sc=a.sc,r=a.r,kx=r.width/sc.W,ky=r.height/sc.H,x=(cx-r.left)/kx;let i=0,best=1e9;for(let k=0;k<sc.pts.length;k++){const d=Math.abs(sc.pts[k][0]-x);if(d<best){best=d;i=k}}
+    if(i===a.i)return;if(a.i>=0)tick();a.i=i;const px=r.left+sc.pts[i][0]*kx,py=r.top+sc.pts[i][1]*ky,ccy=sc.to||sc.ccy||S.disp,cv=v=>{if(!sc.to)return v;const c=conv(v,S.disp,sc.to);return c==null?v:c};
+    const v=cv(sc.vals[i]),b0=cv(sc.vals[sc.base]),dv=v-b0,pc=Math.abs(b0)>1?dv/Math.abs(b0)*100:0,[sl,sd,sr]=box.children,[bv,ch,dt]=sr.children;
+    sl.style.transform='translate3d('+px.toFixed(1)+'px,0,0)';sd.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0)';
+    bv.textContent=S.hide?'•••••':fmt(v,ccy);const pct=(dv>=0?'+':'−')+Math.abs(pc).toFixed(Math.abs(pc)<10?1:0)+'%';
+    ch.textContent=i===sc.base?'Start of period':(S.hide?pct:fmt(dv,ccy,{short:true,plus:true})+' · '+pct);ch.className=i===sc.base?'':dv>=0?'pos':'neg';dt.textContent=sc.days?dayTxt(sc.days[i]):'';dt.style.display=dt.textContent?'':'none';
+    /* the note stands above the point, kept on the screen */
+    const w=sr.offsetWidth,hh=sr.offsetHeight,vw=document.documentElement.clientWidth,lx=Math.max(8,Math.min(vw-w-8,px-w/2));/* and well clear of the fingertip, which would otherwise cover it */const ty=Math.max(8,Math.min(py-hh-16,(a.fy!=null?a.fy:py)-hh-46));
+    sr.style.transform='translate3d('+lx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0)'}
+  function start(){const p=P;P=null;if(!p||!p.svg.isConnected||!p.svg._sc)return;
+    /* whatever else began with this touch (a card swipe, a press and hold, a tap) is told that the touch is over, so nothing else acts on it */
+    try{const ev=new Event('touchcancel',{bubbles:true,cancelable:true});ev._scrub=1;const tl=[{clientX:p.x,clientY:p.y,pageX:p.x,pageY:p.y,identifier:0,target:p.t}];Object.defineProperty(ev,'changedTouches',{value:tl});Object.defineProperty(ev,'touches',{value:[]});p.t.dispatchEvent(ev)}catch(e){}
+    const r=p.svg.getBoundingClientRect(),cs=getComputedStyle(p.svg),ln=(cs.getPropertyValue('--hline')||'').trim(),rg=(cs.getPropertyValue('--hring')||'').trim();
+    box.style.setProperty('--sl',ln||'var(--ink)');box.style.setProperty('--sg',rg||'var(--bg)');const sl=box.firstChild;sl.style.top=(r.top-6)+'px';sl.style.height=(r.height+6)+'px';
+    A={svg:p.svg,sc:p.svg._sc,r,i:-1};p.svg.classList.add('scrubbing');box.classList.add('on');tick();draw(p.lx!=null?p.lx:p.x,p.y)}
+  function stop(){if(!A)return;A.svg.classList.remove('scrubbing');A=null;box.classList.remove('on')}
+  addEventListener('touchstart',e=>{if(A)stop();if(P){clearTimeout(P.tm);P=null}if(e.touches.length!==1||openSheets.some(id=>id!=='sh-sum'))return;const svg=find(e.target);if(!svg)return;
+    P={svg,t:e.target,x:e.touches[0].clientX,y:e.touches[0].clientY,tm:setTimeout(start,200)}},{capture:true,passive:true});
+  addEventListener('touchmove',e=>{if(A){if(e.cancelable)e.preventDefault();e.stopPropagation();if(e.touches[0])draw(e.touches[0].clientX,e.touches[0].clientY);return}
+    if(P){const t=e.touches[0];if(!t||Math.abs(t.clientX-P.x)>8||Math.abs(t.clientY-P.y)>8){clearTimeout(P.tm);P=null}else P.lx=t.clientX}},{capture:true,passive:false});
+  const fin=e=>{if(e._scrub)return;if(P){clearTimeout(P.tm);P=null}if(A){if(e.cancelable)e.preventDefault();e.stopPropagation();stop()}};
+  addEventListener('touchend',fin,{capture:true,passive:false});addEventListener('touchcancel',fin,{capture:true,passive:false});
+  addEventListener('hashchange',stop);addEventListener('blur',stop)})();
 let heroShown=null;
 function countTo(el,to,ccy){const from=heroShown==null||S.hide?to:heroShown,ref=fmt(to,ccy);heroShown=to;
   if(from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){setBig(el,ref);return}
@@ -2272,7 +2318,7 @@ function nwHero(){/* the twin of the home header: the same card, built from the 
     h('div',{class:'lbl',text:(dv>=0?'Up ':'Down ')+sh(Math.abs(dv))+(mo?' this month':' in '+spanLbl())}),
     h('div',{class:'hchips'},h('span',{class:'hchip in','aria-label':'Money in'},h('i',{class:'ph ph-arrow-down-left'}),h('b',{text:sh(o.inc)})),h('span',{class:'hchip out','aria-label':'Money out'},h('i',{class:'ph ph-arrow-up-right'}),h('b',{text:sh(o.out)}))),
     h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
-  requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts.map(q=>q.v),202,{line:'var(--hline)',ring:'var(--hring)',t0:S.insT0,fade:1,inset:18,marks})});
+  requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts.map(q=>q.v),202,{days:pts.map(q=>q.d),line:'var(--hline)',ring:'var(--hring)',t0:S.insT0,fade:1,inset:18,marks})});
   return el}finally{S.span=home}}
 /* what the investments are worth against what went in: the same cards on Insights and in the Investments tray */
 function invParts(inSheet){
@@ -2508,10 +2554,10 @@ function insLine(hero,all,yms,now,endLabel,say){const i0=all.findIndex(q=>q.ym>=
   /* with nothing recorded before the period, the line is led in by a short level stretch at its first value, so the start still has its marker and date, standing inside the chart */
   let lead=Math.min(i0,Math.max(1,Math.round(inR.length*.22)));const pre=lead?all.slice(i0-lead,i0).map(q=>q.v):new Array(lead=Math.max(1,Math.round(inR.length*.14))).fill(inR[0].v),pts=pre.concat(inR.map(q=>q.v));pts[pts.length-1]=now;
   const svg=SVG('svg',{role:'img','aria-label':say});hero.append(h('div',{class:'hsp'},h('div',{class:'hgrid','aria-hidden':'true'}),svg));
-  const marks=[{i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true},{i:pts.length-1,label:endLabel}];
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',t0:performance.now()+60,fade:1,inset:16,marks})}));
+  const marks=[{i:lead,label:ymLabel(inR[0].ym,true)+" '"+inR[0].ym.slice(2,4),dim:true},{i:pts.length-1,label:endLabel}],idays=new Array(lead).fill('').concat(inR.map(q=>q.ym));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(svg.isConnected)chart(svg,pts,150,{days:idays,line:'var(--hline)',ring:'var(--hring)',t0:performance.now()+60,fade:1,inset:16,marks})}));
   /* pin(ym,label) stands one more marker on the line at that month, or takes it off again with no month; the line is redrawn still, without its opening animation */
-  return (ym,label)=>{if(!svg.isConnected)return;const k=ym?inR.findIndex(q=>q.ym===ym):-1,i=k<0?-1:lead+k,near=m=>Math.abs(m.i-i)/(pts.length-1)<.2,ms=k<0?marks:marks.filter(m=>m.i!==i).map(m=>near(m)?{i:m.i,label:'',dim:m.dim}:m).concat([{i,label}]);chart(svg,pts,150,{line:'var(--hline)',ring:'var(--hring)',fade:1,inset:16,marks:ms})}}
+  return (ym,label)=>{if(!svg.isConnected)return;const k=ym?inR.findIndex(q=>q.ym===ym):-1,i=k<0?-1:lead+k,near=m=>Math.abs(m.i-i)/(pts.length-1)<.2,ms=k<0?marks:marks.filter(m=>m.i!==i).map(m=>near(m)?{i:m.i,label:'',dim:m.dim}:m).concat([{i,label}]);chart(svg,pts,150,{days:idays,base:lead,line:'var(--hline)',ring:'var(--hring)',fade:1,inset:16,marks:ms})}}
 /* tiles that point at their month on the line above: a tap brings the chart into view and marks the place, a second tap takes the mark off */
 function insPins(pin,tiles){if(!pin)return;let on=null;for(const [el,ym] of tiles){el.classList.add('itap');el.setAttribute('role','button');el.addEventListener('click',()=>{if(Date.now()-dragJust<600)return;tick();const off=on===el;for(const [e2] of tiles)e2.classList.remove('on');on=off?null:el;if(!off)el.classList.add('on');{const dk=document.querySelector('.ideck');if(!off&&dk&&dk._show&&dk.querySelector('.idline'))dk._show(0,true)}pin(off?null:ym,off?'':ymLabel(ym,true)+" '"+ym.slice(2,4));if(!off){const sc=$('scroll');try{sc.scrollTo({top:0,behavior:'smooth'})}catch(e){sc.scrollTop=0}}})}}
 const insSec=(b,t,right)=>b.append(h('div',{class:'sumh isech'},h('span',{text:t}),right||null));
@@ -3619,7 +3665,8 @@ const hT0=new Map();
 /* `quick` is for a page or tray that is itself arriving: the line sets off at once, fast at first, and is about half drawn when the page has landed */
 let hlQuick=false;let hlH=142;function heroLine(svg,sc,now,t0,sp,quick,hh){const home=S.span;if(sp!=null)S.span=sp;hlQuick=!!quick;hlH=hh||142;try{heroLine0(svg,sc,now,t0)}finally{S.span=home;hlQuick=false;hlH=142}}
 function heroLine0(svg,sc,now,t0){const dn=dailyNw(sc);if(S.span==='c')now=dn[dn.length-1].v;const base=dn[dn.mi].v,dv=now-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0,few=dn.length>120,stp=Math.max(3,Math.ceil(dn.length/260)),pick=(q,i)=>i===dn.mi||i===dn.length-1||(dn.length-1-i)%stp===0;
-  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),hlH,{line:'var(--hline)',ring:'var(--hring)',t0,dur:hlQuick?TRAY_MS:0,out:hlQuick,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+  const acc0=typeof sc==='string'&&sc.startsWith('acc:')?accById(sc.slice(4)):null;
+  chart(svg,few?dn.filter(pick).map(q=>q.v):dn.map(q=>q.v),hlH,{days:(few?dn.filter(pick):dn).map(q=>q.d),to:acc0&&acc0.ccy!==S.disp?acc0.ccy:null,line:'var(--hline)',ring:'var(--hring)',t0,dur:hlQuick?TRAY_MS:0,out:hlQuick,fade:1,inset:16,npad:S.span==='all'?[12,34,2,24]:null,marks:[{i:few?dn.filter((q,i)=>i<dn.mi&&(i===dn.length-1||(dn.length-1-i)%stp===0)).length:dn.mi,label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180||S.span==='all'?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:(few?dn.filter(pick).length:dn.length)-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
 function hFirst(c){if(hT0.has(c)||!S.ready||!$('v-home').classList.contains('on'))return false;hT0.set(c,performance.now());return true}
 addEventListener('hashchange',()=>{if((location.hash||'#home')!=='#home')hT0.clear()});
 /* the second kind of point, as on the net worth line: a small dot inside a ring, for the end of a comparison line. The travelling point with its halo stays the mark of the main line */
@@ -3698,7 +3745,7 @@ function drawSummary(){const SC=S.sumScope==='inv'&&invAccs().length?'inv':'nw';
   else box.insertBefore(h('div',{class:'hchips'},chip('in','arrow-down-left','Money in',sh(o.inc)),chip('out','arrow-up-right','Money out',sh(o.out)),chip('kept','piggy-bank','Kept',(kept<0?'−':'')+sh(Math.abs(kept)))),sumSvg.parentNode);
   /* the very same series the header draws, so the two lines agree */
   {const dn=dnS,few=dn.length>120,keepI=(q,i)=>!few||i===dn.mi||i===dn.length-1||(dn.length-1-i)%3===0,pts=dn.filter(keepI),base=dn[dn.mi].v,dv=nw-base,pc=Math.abs(base)>1?dv/Math.abs(base)*100:0;
-    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,out:true,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
+    sumSvg.style.height='140px';chart(sumSvg,pts.map(q=>q.v),140,{days:pts.map(q=>q.d),line:'var(--hline)',ring:'var(--hring)',t0:S.sumT0,dur:TRAY_MS,out:true,fade:1,inset:14,npad:[12,46,2,22],marks:[{i:pts.indexOf(dn[dn.mi]),label:new Date(dn.mark+'T00:00').toLocaleDateString('en-GB',S.span>=180?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),dim:true},{i:pts.length-1,label:chLab(dv,pc),tap:chLabFlip,say:'Change shown as '+(CHAMT?'money':'a percentage')+'. Tap to switch'}]})}
   if(SC==='inv'){body.append(h('div',{class:'sumh',text:'Against what you put in'}),...invParts(true));return}
   const good=[],watch=[],hasPrev=o.pout>0||o.pinc>0;
   if(o.nw>0)good.push(['chart-line-up','pine','Net worth is up '+sh(o.nw)+'.']);else if(o.nw<0)watch.push(['chart-line-up','vermilion','Net worth is down '+sh(-o.nw)+'.']);
@@ -4104,7 +4151,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='386';let updAt=0;
+const APP_V='387';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4243,7 +4290,7 @@ function portCards(a,list,svg){PCS=null;const line=h('div',{class:'hsp'},h('div'
   {const dots=split.querySelectorAll('.pleg i');top.forEach(([n],i)=>{if(n==='Others'||!list.some(x=>x.s===n))return;symCol(n).then(col=>{if(!col||!segs[i]||!segs[i].isConnected)return;segs[i].style.stroke=col;segs[i].setAttribute('stroke-opacity','1');if(dots[i])dots[i].style.background=col}).catch(()=>{})})}
   /* the movers: furthest up and furthest down against what was paid */
   const gp=x=>x.c>0&&x.u>0?(hVal(x)-x.u*x.c)/(x.u*x.c)*100:0,srt=list.slice().sort((x,y)=>gp(y)-gp(x)),pick=srt.length<=4?srt:[srt[0],srt[1],srt[srt.length-2],srt[srt.length-1]],mx=Math.max(1,...pick.map(x=>Math.abs(gp(x))));
-  const mov=h('div',{class:'pcard pmov'},h('div',{class:'hgrid','aria-hidden':'true'}),h('div',{class:'pmh',text:'Movers · against what you paid'}),pick.map((x,i)=>{const p=gp(x),amt=hVal(x)-x.u*x.c;return h('div',{class:'pmr '+(p>=0?'up':'dn'),'aria-label':x.s+' '+(p>=0?'up ':'down ')+Math.abs(p).toFixed(1)+' percent'},h('b',{text:x.s}),h('span',{class:'pmb'},h('i',{style:'width:'+Math.max(3,Math.abs(p)/mx*100).toFixed(1)+'%;transition-delay:'+(i*BAR_GAP)+'ms'})),h('span',{class:'num pmp',text:(p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%'}),h('span',{class:'num pma',text:S.hide?'••':(amt>=0?'+':'−')+fmt(Math.abs(amt),a.ccy,{short:true})}))}));
+  const mov=h('div',{class:'pcard pmov'},h('div',{class:'hgrid','aria-hidden':'true'}),h('div',{class:'pmh',text:'Top movers'}),pick.map((x,i)=>{const p=gp(x),amt=hVal(x)-x.u*x.c;return h('div',{class:'pmr '+(p>=0?'up':'dn'),'aria-label':x.s+' '+(p>=0?'up ':'down ')+Math.abs(p).toFixed(1)+' percent'},h('b',{text:x.s}),h('span',{class:'pmb'},h('i',{style:'width:'+Math.max(3,Math.abs(p)/mx*100).toFixed(1)+'%;transition-delay:'+(i*BAR_GAP)+'ms'})),h('span',{class:'num pmp',text:(p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%'}),h('span',{class:'num pma',text:S.hide?'••':(amt>=0?'+':'−')+fmt(Math.abs(amt),a.ccy,{short:true})}))}));
   const panes=[h('div',{class:'pcard'},line),split,mov],pg=h('div',{class:'ppg'},panes),dots=h('div',{class:'pdots','aria-hidden':'true'},panes.map((p,i)=>h('i',{class:i===PCARD?'on':''})));
   const seen=i=>{if(panes[i]&&!panes[i].classList.contains('in')){panes[i].classList.add('in');if(i>0)ambHold(i===1?900:BAR_MS+200)}};
   panes[PCARD].classList.add('cur');PCS={pg,panes,mark:()=>{[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===PCARD));seen(PCARD)}};
