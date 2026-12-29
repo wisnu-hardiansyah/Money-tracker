@@ -848,7 +848,7 @@ textarea.field{height:auto;padding:10px 12px}
 /* the tray for a transaction is one fixed height, whatever it is showing: Expense, Income or Transfer, pad up or keyboard up. Its top edge never moves; a longer form scrolls inside it */
 /* the transaction tray is as tall as what it holds and no taller, so Delete, Cancel and Save sit at the foot of the screen; it is the same for a new entry and an old one, and the number pad comes up over its lower part without changing its height */#sh-tx{height:var(--txh,640px);max-height:89%;box-sizing:border-box}
 /* the row above the amount is lower: the three types sit in a slimmer bar, and the camera is a circle of the same height */
-#sh-tx .txtop{align-items:center}#sh-tx .txhero .types{padding:2px;border-radius:17px}#sh-tx .txhero .types button{height:30px;border-radius:15px;font-size:13.5px}
+#sh-tx .txtop{align-items:center}#sh-tx .txhero .types{padding:2px;border-radius:17px}#sh-tx .txhero .types button{height:30px;border-radius:15px;font-size:13.5px;min-width:0;padding:0 2px}
 #sh-tx .scanb{width:38px;height:38px;border-radius:50%;font-size:19px;margin-left:auto;align-self:center;flex:none}#sh-tx .txamt b{min-width:0}
 /* the amount at the top of the tray stands a little lower than it did */
 #sh-tx .txhero{padding:10px 14px 12px}#sh-tx .txamt{margin-top:10px}#sh-tx .txamt b,#sh-tx .txamt input{font-size:36px;line-height:42px;height:42px}#sh-tx .txamt b.wrap{white-space:normal;height:auto;line-height:1.3;overflow:visible;overflow-wrap:anywhere;padding:4px 0}
@@ -1069,7 +1069,7 @@ html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:roo
   <div class="grab"></div>
   <div id="tx-scroll">
   <div class="txhero">
-    <div class="txtop"><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button></div></div>
+    <div class="txtop"><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button><button data-t="ref">Refund</button></div></div>
     <div class="txamt" id="tx-amtw" role="button" aria-label="Amount, opens the calculator"><span id="tx-ccy">Rp</span><input id="tx-amt" type="hidden"><b id="tx-disp" class="zero">0</b><button type="button" id="tx-scan" class="scanb" aria-label="Take a photo of a receipt, or choose a photo or file"><i class="ph ph-camera"></i></button></div>
     <div class="txsub" id="tx-sub"></div>
   </div>
@@ -3118,7 +3118,8 @@ $('att-file').addEventListener('change',async e=>{const fs=[...(e.target.files||
   attDraw();if(scanned)ocrFill(scanned)});
 function fillAccSel(el,val){clear(el);for(const a of S.accounts)el.append(h('option',{value:a.id,text:a.name+' ('+a.ccy+')'}));if(val)el.value=val}
 function txLayout(){const edit0=!!TX.row,x=TX.type==='xfer',whole=edit0&&!!TX.row.x&&!!TX.pair,edit=edit0;
-  for(const b of $('tx-types').children)b.classList.toggle('on',b.dataset.t===TX.type);
+  /* Refund is the fourth kind beside Expense, Income and Transfer: money in that comes off spending. Inside, it is income with a mark on it */
+  {const rf=TX.type==='inc'&&$('tx-ref').checked;for(const b of $('tx-types').children)b.classList.toggle('on',b.dataset.t===(rf?'ref':TX.type))}
   $('tx-types').style.display=edit&&(TX.row.x||TX.row.j)?'none':'';
   for(const b of $('tx-types').children)if(b.dataset.t==='xfer')b.style.display=edit?'none':'';
   $('tx-to-w').style.display=x&&(!edit||whole)?'':'none';$('tx-cat-w').style.display=x||(edit&&TX.row.j)?'none':'';
@@ -3129,7 +3130,7 @@ function txLayout(){const edit0=!!TX.row,x=TX.type==='xfer',whole=edit0&&!!TX.ro
   $('tx-sub').textContent=a?(edit&&TX.row.x&&!whole?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
-  {const rw=$('tx-ref-w'),can=TX.type==='inc'&&!(edit&&(TX.row.x||TX.row.j));rw.style.display=can?'':'none';if(can&&$('tx-ref').checked)$('tx-sub').textContent='Taken off spending in its category, not counted as income'}
+  {const can=TX.type==='inc'&&!(edit&&(TX.row.x||TX.row.j));$('tx-ref-w').style.display='none';if(can&&$('tx-ref').checked)$('tx-sub').textContent='Comes off spending in its category, not income'}
   const note=$('tx-note');note.style.display=edit&&(TX.row.x&&!whole||TX.row.j)?'':'none';
   const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
@@ -3363,7 +3364,7 @@ function openTx(r,pre){if(!S.accounts.length){toast('Add an account first');retu
   if(!r&&pre&&pre.ref&&pre.of){const o=pre.of;$('tx-acc').value=o.a;$('tx-amt').value=String(Math.abs(o.v));$('tx-cat').value=o.c||'';$('tx-payee').value=o.p||'';$('tx-desc').value=o.n||'';txCatMk()}
   CALC.s=tout?String(Math.abs(tout.v)):r?String(Math.abs(r.v)):(pre&&pre.of?String(Math.abs(pre.of.v)):'');txLayout();calcShow(!r&&!(pre&&pre.of));openSheet('sh-tx')}
 $('tx-ref').addEventListener('change',()=>{tick();txLayout()});
-for(const b of $('tx-types').children)b.addEventListener('click',()=>{TX.type=b.dataset.t;tick();txLayout()});
+for(const b of $('tx-types').children)b.addEventListener('click',()=>{const t=b.dataset.t;$('tx-ref').checked=t==='ref';TX.type=t==='ref'?'inc':t;tick();txLayout()});
 $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
   if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',txLayout);
 /* money into or out of an investment account is a transfer, never spending or income: the tray opens on Transfer with this account already on the right side */
@@ -4229,7 +4230,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='401';let updAt=0;
+const APP_V='402';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
