@@ -70,6 +70,10 @@ html:root .hrow.btot .top2{opacity:1}
 
 /* the Refund switch in the tray is the app's own switch at its own size, at the right-hand end of its row */
 .frm .frow input.acsw{flex:none!important;width:48px!important;min-width:48px;height:29px!important;min-height:0;margin-left:auto;padding:0}
+
+/* a refund's amount is written in the app's green, the same green money in has in the lists */
+#sh-tx #tx-amtw.ref #tx-disp,#sh-tx #tx-amtw.ref #tx-ccy{color:var(--pos)!important;transition:color .2s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sh-tx #tx-amtw.ref #tx-disp,:root:not([data-theme="light"]) #sh-tx #tx-amtw.ref #tx-ccy{color:#5FE8A2!important}}:root[data-theme="dark"] #sh-tx #tx-amtw.ref #tx-disp,:root[data-theme="dark"] #sh-tx #tx-amtw.ref #tx-ccy{color:#5FE8A2!important}
 </style>
 </head>
 <body ontouchstart="">
@@ -3130,7 +3134,7 @@ function txLayout(){const edit0=!!TX.row,x=TX.type==='xfer',whole=edit0&&!!TX.ro
   $('tx-sub').textContent=a?(edit&&TX.row.x&&!whole?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
-  {const can=TX.type==='inc'&&!(edit&&(TX.row.x||TX.row.j));$('tx-ref-w').style.display='none';if(can&&$('tx-ref').checked)$('tx-sub').textContent='Comes off spending in its category, not income'}
+  {const can=TX.type==='inc'&&!(edit&&(TX.row.x||TX.row.j));$('tx-ref-w').style.display='none';const rf=can&&$('tx-ref').checked;$('tx-amtw').classList.toggle('ref',rf);if(rf)$('tx-sub').textContent='Comes off spending in its category, not income'}
   const note=$('tx-note');note.style.display=edit&&(TX.row.x&&!whole||TX.row.j)?'':'none';
   const trade=edit&&TX.row.s&&TX.row.u;$('tx-amt').disabled=$('tx-date').disabled=$('tx-acc').disabled=!!trade;$('tx-amtw').classList.toggle('off',!!trade);calcSync();calcFit();if(trade)calcShow(false);
   if(trade){note.textContent='This is a stock trade. To change the lots or the amount, delete it and enter it again. Deleting it puts the shares back as they were.';return}
@@ -4230,7 +4234,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='402';let updAt=0;
+const APP_V='403';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
