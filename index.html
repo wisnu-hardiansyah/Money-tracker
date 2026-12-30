@@ -79,6 +79,10 @@ html:root .hrow.btot .top2{opacity:1}
 .rtag{display:inline-block;font:600 10.5px/1.5 var(--fb);padding:0 6px;border-radius:7px;color:var(--pos);background:color-mix(in srgb,var(--pos) 15%,transparent);vertical-align:1px;white-space:nowrap}
 .txlink{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:0 4px 10px;padding:10px 12px;border-radius:14px;font:600 13px/1.3 var(--fb);color:var(--ink);background:color-mix(in srgb,var(--pos) 12%,color-mix(in srgb,var(--card) 70%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pos) 26%,transparent);text-align:left}
 .txlink span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txlink i:first-child{color:var(--pos);font-size:16px}.txlink i:last-child{opacity:.5;font-size:13px}
+
+/* the Update value tray carries the same panel as a new transaction: the one pill names it, the amount is typed large beside its currency */
+.types.one{pointer-events:none;flex:0 0 auto}.types.one button{flex:0 0 auto;padding-left:18px;padding-right:18px}
+.valhero .txamt{cursor:text}.valhero .txamt input::placeholder{color:inherit;opacity:.38}
 </style>
 </head>
 <body ontouchstart="">
@@ -1218,9 +1222,13 @@ html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:roo
 </div>
 
 <div class="sheet" id="sh-val" role="dialog" aria-label="Update value">
-  <div class="grab"></div><h3>Update value</h3>
-  <label for="val-amt">What the account is worth now</label><input class="field" id="val-amt" inputmode="decimal" autocomplete="off">
-  <p class="hintl" id="val-hint"></p>
+  <div class="grab"></div>
+  <div class="txhero valhero">
+    <div class="txtop"><div class="types one"><button class="on" type="button" tabindex="-1">Update value</button></div></div>
+    <div class="txamt" onclick="document.getElementById('val-amt').focus()"><span id="val-ccy">Rp</span><input id="val-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="What the account is worth now"></div>
+    <div class="txsub" id="val-sub"></div>
+  </div>
+  <p class="hintl" id="val-hint" style="margin:0 6px 12px"></p>
   <div class="acts"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="val-save">Save</button></div>
 </div>
 
@@ -3049,7 +3057,17 @@ function render(){applyTheme();try{negCheck()}catch(e){}if(BACKS.length)setTimeo
 
 /* ---------- sheets ---------- */
 let openSheets=[];
-function openSheet(id){const s=$(id);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
+/* every box that takes a number shows its thousands apart as it is typed, the way amounts are written everywhere else in the app: 1,000,000. The decimal key of the phone, comma or point, gives the decimal point */
+function numGroup(v){v=String(v==null?'':v).replace(/[^\d.]/g,'');const i=v.indexOf('.');let a=i<0?v:v.slice(0,i),b=i<0?null:v.slice(i+1).replace(/\./g,'');a=a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return a+(b==null?'':'.'+b)}
+const isNum=e=>e&&e.tagName==='INPUT'&&e.getAttribute('inputmode')==='decimal';
+function numFix(el,dec){let v=el.value,c=el.selectionStart==null?v.length:el.selectionStart;
+  /* the key just pressed was the decimal key: whichever sign the keyboard gave, it becomes the one point */
+  if(dec&&c>0){const head=v.slice(0,c-1).replace(/[.]/g,''),tail=v.slice(c).replace(/[.]/g,'');v=head+'\u0001'+tail;v=v.replace(/[.]/g,'').replace('\u0001','.');c=head.length+1}
+  const keep=v.slice(0,c).replace(/[^\d.]/g,'').length,out=numGroup(v);if(out===el.value)return;el.value=out;
+  let p=0,n=0;while(p<out.length&&n<keep){if(/[\d.]/.test(out[p]))n++;p++}try{el.setSelectionRange(p,p)}catch(e){}}
+document.addEventListener('input',e=>{const el=e.target;if(!isNum(el))return;numFix(el,e.data===','||e.data==='.')},true);
+document.addEventListener('focusin',e=>{const el=e.target;if(isNum(el)&&el.value)el.value=numGroup(el.value)});
+function openSheet(id){const s=$(id);setTimeout(()=>{for(const el of s.querySelectorAll('input[inputmode="decimal"]'))if(el.value)el.value=numGroup(el.value)},0);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
 function closeSheet(){$('sug').classList.remove('on');{const p=$('cur-pop');if(p)p.remove()}const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);
   /* a tray that was standing above the keyboard leaves from there, all the way off the screen, and lets the keyboard go */
   /* a short tray that rose onto the keyboard goes back down the same way, to the foot of the screen, and lets the keyboard go */
@@ -4269,7 +4287,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='404';let updAt=0;
+const APP_V='405';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4443,7 +4461,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0 0 12px;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase. If you already own things here, bring them in once:'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add one'),h('button',{class:'pill',onclick:()=>{$('ps-text').value='';$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste a list'))));return}
   if(!list.length){
     /* an account kept as one value: money goes in, money comes out, and now and then the value is brought up to date. Three buttons for the three, and the latest of them listed underneath */
-    const upd=()=>{$('val-amt').value='';$('val-hint').textContent='Now '+fmt(bal,a.ccy,{show:true})+'. The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)};
+    const upd=()=>{$('val-amt').value='';$('val-ccy').textContent=(SYM[a.ccy]||a.ccy).trim();$('val-sub').textContent='Now '+fmt(bal,a.ccy,{show:true});$('val-hint').textContent='The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)};
     const move=dir=>fundMove(a,dir);
     const B=(ic,label,fn,solid)=>h('button',{class:'fbtn'+(solid?' solid':''),onclick:()=>{tick();fn()}},ico(ic),h('span',{text:label}));
     const hist=[];for(const [ym,m] of S.months)for(const r of m.rows)if(r.a===a.id)hist.push(r);hist.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);
