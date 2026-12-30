@@ -83,6 +83,12 @@ html:root .hrow.btot .top2{opacity:1}
 /* the Update value tray carries the same panel as a new transaction: the one pill names it, the amount is typed large beside its currency */
 .types.one{pointer-events:none;flex:0 0 auto}.types.one button{flex:0 0 auto;padding-left:18px;padding-right:18px}
 .valhero .txamt{cursor:text}.valhero .txamt input::placeholder{color:inherit;opacity:.38}
+
+/* Update value opens the same tray and number pad as Top up and Withdraw: one pill names it, and only the amount is asked */
+#tx-types button[data-t="val"]{display:none}
+#sh-tx.valm #tx-types{display:flex!important;pointer-events:none}#sh-tx.valm #tx-types button{display:none!important}#sh-tx.valm #tx-types button[data-t="val"]{display:flex!important;flex:0 0 auto;padding:0 18px;align-items:center;justify-content:center;line-height:1;background:rgba(var(--hov),.22);opacity:1}
+#sh-tx.valm .card.frm,#sh-tx.valm #tx-note,#sh-tx.valm #tx-link,#sh-tx.valm #tx-scan,#sh-tx.valm #tx-del{display:none!important}
+#sh-tx.valm #tx-rest::before{content:'The difference is saved as growth, not as money you added.';display:block;margin:0 6px 14px;font-size:12.5px;color:var(--mute)}
 </style>
 </head>
 <body ontouchstart="">
@@ -1082,7 +1088,7 @@ html:root:root:root:root:root:root:root .icols i.up,html:root:root:root:root:roo
   <div class="grab"></div>
   <div id="tx-scroll">
   <div class="txhero">
-    <div class="txtop"><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button><button data-t="ref">Refund</button></div></div>
+    <div class="txtop"><div class="types" id="tx-types"><button data-t="exp">Expense</button><button data-t="inc">Income</button><button data-t="xfer">Transfer</button><button data-t="ref">Refund</button><button data-t="val" type="button" tabindex="-1">Update value</button></div></div>
     <div class="txamt" id="tx-amtw" role="button" aria-label="Amount, opens the calculator"><span id="tx-ccy">Rp</span><input id="tx-amt" type="hidden"><b id="tx-disp" class="zero">0</b><button type="button" id="tx-scan" class="scanb" aria-label="Take a photo of a receipt, or choose a photo or file"><i class="ph ph-camera"></i></button></div>
     <div class="txsub" id="tx-sub"></div>
   </div>
@@ -3179,7 +3185,7 @@ function txLayout(){const edit0=!!TX.row,x=TX.type==='xfer',whole=edit0&&!!TX.ro
   const a=accById($('tx-acc').value),b=accById($('tx-to').value),cross=x&&(!edit||whole)&&a&&b&&a.ccy!==b.ccy;
   const mk=(id,m)=>{const o=$(id);clear(o);o.style.display='contents';o.append(m)};if(a)mk('tx-acc-mk',accMark(a,'sm'));if(b)mk('tx-to-mk',accMark(b,'sm'));txCatMk();
   $('tx-ccy').textContent=a?(SYM[a.ccy]||a.ccy+' ').trim():'';
-  $('tx-sub').textContent=a?(edit&&TX.row.x&&!whole?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
+  $('tx-sub').textContent=TX.val&&a?'Now '+fmt(balances().get(a.id),a.ccy,{show:true}):a?(edit&&TX.row.x&&!whole?(TX.row.v<0?'Transfer out of ':'Transfer into ')+a.name:x?'Moves between your accounts, not spending':'Balance '+fmt(balances().get(a.id),a.ccy)):'';
   $('tx-toamt-w').style.display=cross?'':'none';if(cross)$('tx-toamt-l').textContent='Amount received in '+b.ccy;
   $('tx-del').style.display=edit?'':'none';
   {const can=TX.type==='inc'&&!(edit&&(TX.row.x||TX.row.j));$('tx-ref-w').style.display='none';const rf=can&&$('tx-ref').checked;$('tx-amtw').classList.toggle('ref',rf);if(rf)$('tx-sub').textContent='Comes off spending in its category, not income'}
@@ -3410,7 +3416,7 @@ function txPair(r){if(!r||!r.x)return null;let best=null,bs=-1;for(const m of S.
     if(r.k){if(q.k===r.k)return q;continue}if(q.k||q.d!==r.d||q.a!==r.x||q.x!==r.a||(q.v<0)===(r.v<0))continue;
     const sc=(q.t===r.t?4:0)+(Math.abs(Math.abs(q.v)-Math.abs(r.v))<.005?2:0)+1;if(sc>bs){bs=sc;best=q}}return best}
 function openTx(r,pre){if(!S.accounts.length){toast('Add an account first');return}
-  TX.row=r||null;TX.refOf=!r&&pre&&pre.ref&&pre.of?pre.of.id:null;TX.type=r?(r.x?'xfer':r.v<0?'exp':'inc'):pre&&pre.ref?'inc':'exp';$('tx-ref').checked=!!(r?r.rf:pre&&pre.ref);
+  TX.row=r||null;TX.val=null;$('sh-tx').classList.remove('valm');TX.refOf=!r&&pre&&pre.ref&&pre.of?pre.of.id:null;TX.type=r?(r.x?'xfer':r.v<0?'exp':'inc'):pre&&pre.ref?'inc':'exp';$('tx-ref').checked=!!(r?r.rf:pre&&pre.ref);
   /* tapping either side of a transfer opens the whole transfer: both accounts, the amount sent and, across currencies, the amount received */
   TX.pair=r&&r.x?txPair(r):null;const tout=TX.pair?(r.v<0?r:TX.pair):null,tin=TX.pair?(r.v<0?TX.pair:r):null;TX.out=tout;TX.inn=tin;
   fillAccSel($('tx-acc'),tout?tout.a:r?r.a:(S.facc||S.accounts[0].id));fillAccSel($('tx-to'),tin?tin.a:(S.accounts.find(a=>a.id!==$('tx-acc').value)||S.accounts[0]).id);
@@ -3442,6 +3448,9 @@ $('add').addEventListener('click',()=>{tick();const pa=location.hash==='#port'?a
   if(pa&&location.hash==='#port'){const keep=S.facc;S.facc=pa.id;openTx(null);S.facc=keep;return}openTx(null)});
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}btn.disabled=false}
 $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
+  /* opened from Update value: the amount is what the account is worth now, and the difference is saved as growth */
+  if(TX.val){const a=accById(TX.val);if(!a)return;if(/\d[-+*\/]/.test(CALC.s)){const q=calcEval(CALC.s);if(!isNaN(q)&&q>=0)$('tx-amt').value=String(q)}const v=parseAmt($('tx-amt').value);if(isNaN(v)||v<0){toast('Enter the value now');return}
+    await setInvValue(a.id,v);cache={};tick();closeSheet();toast('Value updated');render();if(location.hash==='#port')drawPort();return}
   const amt=Math.abs(parseAmt($('tx-amt').value)),d=$('tx-date').value,accId=$('tx-acc').value;
   if(!(amt>0)){toast('Enter an amount');return}if(!/^\d{4}-\d\d-\d\d$/.test(d)){toast('Choose a date');return}
   const text=$('tx-payee').value.trim(),desc=$('tx-desc').value.trim(),memo=$('tx-memo').value.trim(),cat=$('tx-cat').value.trim(),ym=d.slice(0,7),now=new Date(),tm=p2(now.getHours())+':'+p2(now.getMinutes());
@@ -4287,7 +4296,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='405';let updAt=0;
+const APP_V='406';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4448,11 +4457,19 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
     const canPc=gp!=null&&!S.hide,gtx=()=>GPC&&canPc?(g>=0?'+':'−')+Math.abs(gp).toFixed(1)+'%':(g>=0?'+':'−')+sh(Math.abs(g)),gb=h('b',{text:gtx()}),gsay=()=>(g>=0?'Gain ':'Loss ')+gtx()+(canPc?'. Tap to show it as '+(GPC?'money':'a percentage'):''),
       gpill=h('button',{class:'hchip '+(g>=0?'in':'out'),'aria-label':gsay(),onclick:e=>{e.stopPropagation();if(!canPc||Date.now()-PSW<400)return;tick();GPC=!GPC;try{localStorage.setItem('mt-gpill',GPC?'pct':'amt')}catch(e){}gb.textContent=gtx();gpill.setAttribute('aria-label',gsay())}},h('i',{class:'ph ph-trend-'+(g>=0?'up':'down')}),gb);
     /* a small calendar pill after the others picks how far back the line goes. Only the line is drawn again, nothing else on the page */
-    const pn=()=>PSP==='c'?['c','Custom','Custom']:(PSPANS.find(p=>p[0]===PSP)||PSPANS[1]),cb=h('b',{text:pn()[2]}),calb=h('button',{class:'hchip cal','aria-label':'Chart period: '+pn()[1]+'. Tap to change',onclick:e=>{e.stopPropagation();if(Date.now()-PSW<400)return;tick();popMenu(calb,PSPANS.map(p=>({label:p[1],on:p[0]===PSP,fn:()=>{PSP=p[0];try{localStorage.setItem('mt-pspan',String(PSP))}catch(e){}tick();cb.textContent=p[2];calb.setAttribute('aria-label','Chart period: '+p[1]+'. Tap to change');if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),performance.now(),PSP)}})),{custom:{on:PSP==='c',fn:()=>{PSP='c';try{localStorage.setItem('mt-pspan','c')}catch(e){}cb.textContent='Custom';calb.setAttribute('aria-label','Chart period: custom. Tap to change');if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),performance.now(),PSP)}}})}},h('i',{class:'ph ph-calendar-blank'}),cb);
+    const pn=()=>PSP==='c'?['c','Custom','Custom']:(PSPANS.find(p=>p[0]===PSP)||PSPANS[1]),cb=h('b',{text:pn()[2]}),calb=h('button',{class:'hchip cal','aria-label':'Chart period: '+pn()[1]+'. Tap to change',onclick:e=>{e.stopPropagation();if(Date.now()-PSW<400)return;tick();popMenu(calb,PSPANS.map(p=>({label:p[1],on:p[0]===PSP,fn:()=>{PSP=p[0];try{localStorage.setItem('mt-pspan',String(PSP))}catch(e){}tick();cb.textContent=p[2];calb.setAttribute('aria-label','Chart period: '+p[1]+'. Tap to change');if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),performance.now(),PSP);flowSet()}})),{custom:{on:PSP==='c',fn:()=>{PSP='c';try{localStorage.setItem('mt-pspan','c')}catch(e){}cb.textContent='Custom';calb.setAttribute('aria-label','Chart period: custom. Tap to change');if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),performance.now(),PSP);flowSet()}}})}},h('i',{class:'ph ph-calendar-blank'}),cb);
+    /* an account kept as one value shows two other pills, both for the period of the line: what was added (top ups less withdrawals) and growth (the change in value that was not the owner's own money), green or coral, with its percentage of what the account was worth at the start plus what was added */
+    const one=!list.length&&!hs,addI=h('i',{class:'ph ph-arrow-line-down'}),addB=h('b'),addP=h('span',{class:'hchip inv'},addI,addB),grI=h('i',{class:'ph ph-trend-up'}),grB=h('b'),grP=h('span',{class:'hchip in'},grI,grB);
+    const flowSet=()=>{if(!one)return;const home=S.span;let d0='',d1=today();S.span=PSP;try{const dn=dailyNw('acc:'+a.id);d0=dn[dn.mi].d;d1=dn[dn.length-1].d}finally{S.span=home}
+      const all=PSP==='all';let put=all?(+a.open||0):0,grow=0;for(const m of S.months.values())for(const r of m.rows){if(r.a!==a.id||r.d>d1||(!all&&r.d<d0))continue;if(r.j)grow+=r.v;else put+=r.v}
+      let after=0;for(const m of S.months.values())for(const r of m.rows)if(r.a===a.id&&r.d>d1)after+=r.v;
+      const end=bal-after,start=end-put-grow,basis=start+Math.max(0,put),pc=basis>1?grow/basis*100:null,z=a.ccy==='IDR'?.5:.005,up=grow>=-z;
+      addB.textContent=(put<-z?'−':'')+sh(Math.abs(put));addI.className='ph ph-arrow-line-'+(put<-z?'up':'down');addP.setAttribute('aria-label',(put<-z?'Taken out ':'Added ')+sh(Math.abs(put)));
+      grB.textContent=(up?'+':'−')+sh(Math.abs(grow))+(pc!=null&&!S.hide?' · '+Math.abs(pc).toFixed(1)+'%':'');grI.className='ph ph-trend-'+(up?'up':'down');grP.className='hchip '+(up?'in':'out');grP.setAttribute('aria-label',(up?'Growth ':'Loss ')+grB.textContent)};flowSet();
     /* gathered first and the empty places dropped, since a bare append would write the word null onto the page */
     accBar(a,true);hd.append(...[accHead(a,false,true),big,
       !list.length&&!hs?h('div',{class:'lbl',text:(d=>d?'Last updated '+new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:d.slice(0,4)===yr?undefined:'numeric'}):'Not updated yet')(fundStat(a.id).last)}):null,
-      h('div',{class:'hchips la-flow'},h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),gpill,calb),
+      h('div',{class:'hchips la-flow'},...(one?[addP,grP]:[h('span',{class:'hchip inv','aria-label':'Invested '+sh(cost)},h('i',{class:'ph ph-arrow-line-down'}),h('b',{text:sh(cost)})),gpill]),calb),
       ...portCards(a,list,svg)].filter(Boolean));
     requestAnimationFrame(()=>{if(svg.isConnected)heroLine(svg,'acc:'+a.id,hcVal('acc:'+a.id),S.portT0,PSP,true);/* when the four pills do not fit on one line, the calendar keeps its icon and drops its letters */const fl=calb.parentNode;if(fl){fl.classList.remove('tight');if(fl.scrollWidth>fl.clientWidth+1)fl.classList.add('tight')}})}
   add(list.length&&st.noPx===st.n?h('p',{class:'hintl',style:'margin:10px 0 0',text:'No prices yet. Each stock is shown at what you paid until a price arrives.'}):null,
@@ -4461,7 +4478,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   if(!list.length&&hs){body.append(h('div',{class:'card in'},h('p',{style:'margin:0 0 12px;color:var(--mute)',text:'Nothing listed yet. Use Buy for a new purchase. If you already own things here, bring them in once:'}),h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'pill',onclick:()=>openHold(a.id,null)},ico('pencil-simple'),'Add one'),h('button',{class:'pill',onclick:()=>{$('ps-text').value='';$('ps-hint').textContent='';openSheet('sh-paste')}},ico('clipboard-text'),'Paste a list'))));return}
   if(!list.length){
     /* an account kept as one value: money goes in, money comes out, and now and then the value is brought up to date. Three buttons for the three, and the latest of them listed underneath */
-    const upd=()=>{$('val-amt').value='';$('val-ccy').textContent=(SYM[a.ccy]||a.ccy).trim();$('val-sub').textContent='Now '+fmt(bal,a.ccy,{show:true});$('val-hint').textContent='The difference is saved as growth, not as money you added.';openSheet('sh-val');setTimeout(()=>{try{$('val-amt').focus()}catch(e){}},350)};
+    const upd=()=>{openTx(null);TX.val=a.id;$('sh-tx').classList.add('valm');$('tx-acc').value=a.id;txLayout();calcShow(true)};
     const move=dir=>fundMove(a,dir);
     const B=(ic,label,fn,solid)=>h('button',{class:'fbtn'+(solid?' solid':''),onclick:()=>{tick();fn()}},ico(ic),h('span',{text:label}));
     const hist=[];for(const [ym,m] of S.months)for(const r of m.rows)if(r.a===a.id)hist.push(r);hist.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);
