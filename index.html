@@ -1470,14 +1470,16 @@ const ymAdd=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12)
 /* month names are asked for hundreds of times a page; each is worked out once and remembered */
 const YML=new Map(),ymLabel=(ym,short)=>{const k=ym+(short?'s':'');let v=YML.get(k);if(v===undefined){v=new Date(+ym.slice(0,4),+ym.slice(5)-1,1).toLocaleDateString('en-GB',short?{month:'short'}:{month:'long',year:'numeric'});YML.set(k,v)}return v};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* numbers are written the way the currency's own country writes them: rupiah with a dot between thousands and a comma before decimals (1.000.000,50), pounds, dollars and the rest with a comma between thousands and a point before decimals (1,000,000.50) */
+const DOTS=new Set(['IDR']),dotty=ccy=>DOTS.has(ccy),numSwap=t=>String(t).replace(/[.,]/g,m=>m==='.'?',':'.'),numLoc=(t,ccy)=>dotty(ccy)?numSwap(t):String(t);
 function fmt(v,ccy,opt){
   if(S.hide&&!(opt&&opt.show))return '•••••';
   if(v==null||isNaN(v))return '–';
   const dp=ccy==='IDR'?0:2,a=Math.abs(v);
   let s;
-  if(opt&&opt.short&&a>=1e6){s=a>=1e9?(a/1e9).toFixed(2)+'B':(a/1e6).toFixed(a>=1e8?0:1)+'M'}
+  if(opt&&opt.short&&a>=1e6){s=numLoc(a>=1e9?(a/1e9).toFixed(2)+'B':(a/1e6).toFixed(a>=1e8?0:1)+'M',ccy)}
   else if(opt&&opt.short&&ccy==='IDR'&&a>=1e4)s=Math.round(a/1e3)+'K';
-  else s=a.toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+  else s=numLoc(a.toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp}),ccy);
   return (v<0?'−':(opt&&opt.plus&&v>0?'+':''))+(SYM[ccy]||ccy+' ')+s}
 const okSym=s=>typeof s==='string'&&/^[A-Z0-9.]{1,10}$/.test(s);
 const accById=id=>S.accounts.find(a=>a.id===id);
@@ -2356,13 +2358,13 @@ $('bud-cat').addEventListener('change',budHint);
 /* the currency of the limit is a small chip in the field itself; it drops the same kind of list as the category and leaves the cursor where it is */
 $('bud-ccy').addEventListener('mousedown',e=>e.preventDefault());
 $('bud-ccy').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,(parseFloat($('sh-bud').style.paddingBottom)||0)-14);
-  popMenu($('bud-ccy'),ccyInUse().map(c=>({label:c,on:c===BUDC,fn:()=>{BUDC=c;budCcyPaint();budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
+  popMenu($('bud-ccy'),ccyInUse().map(c=>({label:c,on:c===BUDC,fn:()=>{BUDC=c;numRe($('bud-amt'));budCcyPaint();budHint()}})),{floor:kb,z:70});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
 /* the category is chosen from the app's own list, which drops from the row and leaves the cursor, and so the keyboard, where it is */
 /* neither the row nor the list may take the cursor away from the limit, or the keyboard would drop */
 $('bud-cat-row').addEventListener('mousedown',e=>e.preventDefault());
 $('bud-cat-row').addEventListener('click',e=>{e.preventDefault();const sel=$('bud-cat');if(sel.disabled)return;e.stopPropagation();tick();const vv=window.visualViewport,kb=Math.max(vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,(parseFloat($('sh-bud').style.paddingBottom)||0)-14);
   popMenu($('bud-cat-bt'),BUDOPT.map(o=>({label:o.t,on:BUDSEL.includes(o.v),fn:on=>{BUDSEL=BUDSEL.filter(x=>x!==o.v);if(on)BUDSEL.push(o.v);budHint()}})),{floor:kb,z:70,multi:true});const p=$('cur-pop');if(p)p.addEventListener('mousedown',x=>x.preventDefault())});
-$('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=BUDSEL[0],v=Math.abs(parseAmt($('bud-amt').value));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
+$('bud-save').addEventListener('click',()=>busy($('bud-save'),async()=>{const c=BUDSEL[0],v=Math.abs(numVal($('bud-amt')));if(!c){toast('Choose a category');return}if(!(v>0)){toast('Enter a monthly limit');return}
   const o={v,ccy:BUDC,cats:BUDSEL.slice()},nm=$('bud-name').value.trim();if(nm)o.name=nm.slice(0,40);if(BUDACC.length)o.acc=BUDACC.slice();/* an existing budget keeps its key; a new one gets one of its own, so two budgets can share a category */const key=S.budCat&&S.budget[S.budCat]?S.budCat:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.budget[key]=o;await saveBudget();tick();closeSheet();toast('Budget saved');cache={};render()}));
 $('bud-del').addEventListener('click',async()=>{const c=S.budCat;if(!c||!S.budget[c])return;delete S.budget[c];try{await saveBudget()}catch(e){toast(errMsg(e));return}closeSheet();toast('Budget removed');renderInsights()});
 $('bud-see').addEventListener('click',()=>{if(!BUDSEL.length){toast('Choose a category');return}const c=S.budCat&&S.budget[S.budCat]?S.budCat:BUDSEL[0],list=BUDSEL.slice(),nm=$('bud-name').value.trim()||(list.length===1?list[0]:String(list[0]).split('►').pop().trim()+' +'+(list.length-1));closeSheet();if(location.hash!=='#ledger')linkFrom(()=>openBudget(S.budget[c]?c:''));S.fcat='\x1f'+list.join('\x1f')+(BUDACC.length?'\x1e'+BUDACC.join('\x1f'):'');S.fcatName=nm;S.ftype='all';S.facc='';S.ym=S.insYm||today().slice(0,7);S.q='';$('l-q').value='';go('ledger');render()});
@@ -2915,7 +2917,7 @@ cur(body){
     row.addEventListener('click',e=>{if(Date.now()-dragJust<400)return;if(openRow){shut();return}if(e.target.closest('.crate,.crm,input'))return;pick(c)});
     if(c!=='IDR'){
       rt.addEventListener('click',e=>{e.stopPropagation();if(openRow){shut();return}tick();const inp=h('input',{class:'crin',inputmode:'decimal',autocomplete:'off','aria-label':'Rupiah for 1 '+c,value:rate?String(Math.round(rate*100)/100):'',placeholder:'Rupiah for 1 '+c});rt.replaceWith(inp);inp.focus();try{inp.select()}catch(e){}
-        let done=false;const save=async()=>{if(done)return;done=true;const v=parseAmt(inp.value);if(v>0&&v!==rate){try{S.fx[c]=v;S.fxAt=today();await saveFx('entered by hand');ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));toast('Rate saved')}catch(err){toast(errMsg(err))}}render()};
+        let done=false;const save=async()=>{if(done)return;done=true;const v=numVal(inp);if(v>0&&v!==rate){try{S.fx[c]=v;S.fxAt=today();await saveFx('entered by hand');ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));toast('Rate saved')}catch(err){toast(errMsg(err))}}render()};
         inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();inp.blur()}});inp.addEventListener('blur',save)});
       row.querySelector('.crm').addEventListener('click',async e=>{e.stopPropagation();if(n){toast(n+(n===1?' account is':' accounts are')+' kept in '+c);shut();return}tick();try{delete S.fx[c];await saveFx();const o=ccyOff();o.add(c);ccySet('mt-ccyoff',o);ccySet('mt-ccyadd',ccyAdded().filter(x=>x!==c));if(S.disp===c){S.disp='IDR';try{localStorage.setItem('mt-disp','IDR')}catch(e2){}}toast(c+' removed')}catch(err){toast(errMsg(err))}render()});
       let g=null;row.addEventListener('touchstart',e=>{g=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false}:null},{passive:true});
@@ -3063,17 +3065,28 @@ function render(){applyTheme();try{negCheck()}catch(e){}if(BACKS.length)setTimeo
 
 /* ---------- sheets ---------- */
 let openSheets=[];
-/* every box that takes a number shows its thousands apart as it is typed, the way amounts are written everywhere else in the app: 1,000,000. The decimal key of the phone, comma or point, gives the decimal point */
-function numGroup(v){v=String(v==null?'':v).replace(/[^\d.]/g,'');const i=v.indexOf('.');let a=i<0?v:v.slice(0,i),b=i<0?null:v.slice(i+1).replace(/\./g,'');a=a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return a+(b==null?'':'.'+b)}
+/* every box that takes a number shows its thousands apart as it is typed, written the way its currency is written: 1.000.000 in a rupiah box, 1,000,000 in a pound or dollar box. The decimal key of the phone, comma or point, always gives that currency's decimal sign. A box remembers the text it last wrote itself; a value put there by the app in plain form (1234.5) is recognised by not matching it, and is rewritten on the way in */
+const NUMC={'tx-toamt':()=>accById($('tx-to').value).ccy,'acc-open':()=>($('acc-ccy').value||'').toUpperCase(),'tr-tot':()=>accById(TR.acc).ccy,'tr-lots':()=>accById(TR.acc).ccy,'hd-lots':()=>accById(HD.acc).ccy,'hd-avg':()=>accById(HD.acc).ccy,'hd-px':()=>accById(HD.acc).ccy,'val-amt':()=>accById(PT).ccy,'bud-amt':()=>BUDC};
 const isNum=e=>e&&e.tagName==='INPUT'&&e.getAttribute('inputmode')==='decimal';
-function numFix(el,dec){let v=el.value,c=el.selectionStart==null?v.length:el.selectionStart;
-  /* the key just pressed was the decimal key: whichever sign the keyboard gave, it becomes the one point */
-  if(dec&&c>0){const head=v.slice(0,c-1).replace(/[.]/g,''),tail=v.slice(c).replace(/[.]/g,'');v=head+'\u0001'+tail;v=v.replace(/[.]/g,'').replace('\u0001','.');c=head.length+1}
-  const keep=v.slice(0,c).replace(/[^\d.]/g,'').length,out=numGroup(v);if(out===el.value)return;el.value=out;
-  let p=0,n=0;while(p<out.length&&n<keep){if(/[\d.]/.test(out[p]))n++;p++}try{el.setSelectionRange(p,p)}catch(e){}}
+function numDot(el){let c='';try{c=el.dataset.ccy||(NUMC[el.id]?NUMC[el.id]():el.classList.contains('crin')?'IDR':S.disp)}catch(e){c=S.disp}return dotty(c)}
+/* plain form in, the box's own writing out */
+function numShow(plain,dot){let v=String(plain==null?'':plain).replace(/[^\d.]/g,'');const i=v.indexOf('.');let a=i<0?v:v.slice(0,i),b=i<0?null:v.slice(i+1).replace(/\./g,'');a=a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,dot?'.':',');return a+(b==null?'':(dot?',':'.')+b)}
+function numGroup(v){return numShow(v,false)}
+/* what a box holds, as a number */
+function numVal(el){const v=el.value;if(v===''||v==null)return NaN;if(el._fmt!==v)return parseAmt(v);const dot=el._dot;return parseAmt((v.trim().charAt(0)==='-'?'-':'')+(dot?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'')))}
+function numSet(el){if(!el.value||el._fmt===el.value)return;const n=parseAmt(el.value);if(isNaN(n)){el._fmt=null;return}el._dot=numDot(el);el.value=el._fmt=numShow(String(Math.abs(n)),el._dot)}
+function numFix(el,dec){if(el.value&&el._fmt==null)el._dot=numDot(el);const dot=el._dot==null?(el._dot=numDot(el)):el._dot,D=dot?',':'.',T=dot?'.':',';let v=el.value,c=el.selectionStart==null?v.length:el.selectionStart,head=v.slice(0,c),tail=v.slice(c);
+  /* the key just pressed was the decimal key: whichever sign the keyboard gave, it becomes the one decimal sign of this box */
+  if(dec&&c>0){head=head.slice(0,-1).split(T).join('').split(D).join('')+'\u0001';tail=tail.split(D).join('')}
+  const plain=t=>t.split(T).join('').replace(/\u0001/g,D).replace(/[^\d.,]/g,'').split(D).join('.').replace(/,/g,'');
+  let ph=plain(head),pt=plain(tail);if(ph.includes('.'))pt=pt.replace(/\./g,'');else{const k=pt.indexOf('.');if(k>-1)pt=pt.slice(0,k+1)+pt.slice(k+1).replace(/\./g,'')}{const k=ph.indexOf('.');if(k>-1)ph=ph.slice(0,k+1)+ph.slice(k+1).replace(/\./g,'')}
+  const keep=ph.length,out=numShow(ph+pt,dot);el.value=el._fmt=out;if(!out){el._fmt=null;el._dot=null}
+  let p=0,n=0;while(p<out.length&&n<keep){if(out[p]!==T)n++;p++}try{el.setSelectionRange(p,p)}catch(e){}}
 document.addEventListener('input',e=>{const el=e.target;if(!isNum(el))return;numFix(el,e.data===','||e.data==='.')},true);
-document.addEventListener('focusin',e=>{const el=e.target;if(isNum(el)&&el.value)el.value=numGroup(el.value)});
-function openSheet(id){const s=$(id);setTimeout(()=>{for(const el of s.querySelectorAll('input[inputmode="decimal"]'))if(el.value)el.value=numGroup(el.value)},0);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
+document.addEventListener('focusin',e=>{const el=e.target;if(isNum(el))numSet(el)});
+/* a box whose currency has just changed is written again in the new way */
+function numRe(el){if(!el||!el.value)return;const n=numVal(el);if(isNaN(n))return;el._fmt=null;el.value=String(n);numSet(el)}
+function openSheet(id){const s=$(id);setTimeout(()=>{for(const el of s.querySelectorAll('input[inputmode="decimal"]'))numSet(el)},0);clearTimeout(s._ft);if(s.dataset.hold)s.style.transform='';s.classList.remove('full','kb');s.style.height='';delete s.dataset.kbl;s.classList.add('on');$('scrim').classList.add('on');openSheets.push(id);s.style.zIndex=9+openSheets.length;s.scrollTop=0}
 function closeSheet(){$('sug').classList.remove('on');{const p=$('cur-pop');if(p)p.remove()}const id=openSheets.pop();if(id){const s=$(id);s.classList.remove('on');clearTimeout(s._ft);
   /* a tray that was standing above the keyboard leaves from there, all the way off the screen, and lets the keyboard go */
   /* a short tray that rose onto the keyboard goes back down the same way, to the foot of the screen, and lets the keyboard go */
@@ -3301,12 +3314,12 @@ $('tx-cat').addEventListener('input',txCatMk);
 /* ---------- the amount is typed on the app's own calculator, inside the tray: it opens with the tray, never moves it, and does sums such as 25000 × 3 ---------- */
 const CALC={s:'',p:null,trk:false};
 /* The amount can be corrected in the middle. Holding the blue key turns the pad into a trackpad, the way holding the space bar does on the phone's keyboard: sliding left or right walks a cursor through the figures, and it keeps following the finger wherever it goes once it has started on the blue key. CALC.p is where the cursor stands, counted in typed characters; with no cursor it is null and keys add to the end as before. */
-function calcPaint(d,e){const f=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';
+function calcPaint(d,e){const sw=dotty((accById($('tx-acc').value)||{}).ccy)?numSwap:t=>t;{const dk=document.querySelector('#tx-pad button[data-k="."]');if(dk)dk.textContent=sw('.')}const f=e?e.replace(/\d+(?:\.\d*)?/g,calcNum).replace(/[-+*\/]/g,m=>' '+({'*':'×','/':'÷','-':'−','+':'+'})[m]+' '):'0';
   if(CALC.p!=null&&CALC.p>e.length)CALC.p=null;const p=CALC.p;
-  d.classList.remove('mid');if(p==null||!e||(p>=e.length&&!CALC.trk)){d.textContent=f;return}
+  d.classList.remove('mid');if(p==null||!e||(p>=e.length&&!CALC.trk)){d.textContent=sw(f);return}
   d.classList.add('mid');
   let n=0,i=0;for(;i<f.length&&n<p;i++)if(/[\d.×÷−+]/.test(f[i]))n++;
-  clear(d);d.append(f.slice(0,i),h('i',{class:'caret'+(CALC.trk?' still':'')}),f.slice(i))}
+  clear(d);d.append(sw(f.slice(0,i)),h('i',{class:'caret'+(CALC.trk?' still':'')}),sw(f.slice(i)))}
 function calcEval(e){e=e.replace(/[-+*\/.]+$/,'');if(!e)return NaN;const tk=e.match(/\d+(?:\.\d*)?|\.\d+|[-+*\/]/g);if(!tk)return NaN;const st=[];
   for(let i=0;i<tk.length;i++){const t=tk[i];if(t==='*'||t==='/'){const b=parseFloat(tk[++i]),a=st.pop();st.push(t==='*'?a*b:a/b)}else if(t==='+'||t==='-')st.push(t);else st.push(parseFloat(t))}
   let v=st[0];for(let i=1;i<st.length;i+=2)v=st[i]==='+'?v+st[i+1]:v-st[i+1];return isFinite(v)?Math.round(v*100)/100:NaN}
@@ -3318,7 +3331,7 @@ function calcDraw(){const d=$('tx-disp'),e=CALC.s,hasOp=/\d[-+*\/]/.test(e),v=ca
   dispFit(d);
   $('tx-amt').value=isNaN(v)||v<0?'':String(v);
   const go=$('tx-go');clear(go);if(hasOp)go.textContent='=';else go.append(h('i',{class:'ph ph-check'}));
-  const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+calcNum(String(v))}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
+  const sub=$('tx-sub');if(hasOp&&$('sh-tx').classList.contains('calc')){sub.dataset.eq='1';sub.textContent=isNaN(v)?'':'= '+numLoc(calcNum(String(v)),(accById($('tx-acc').value)||{}).ccy)}else if(sub.dataset.eq){delete sub.dataset.eq;txLayout()}}
 function calcSync(){const cur=calcEval(CALC.s),want=parseAmt($('tx-amt').value);if(!(cur===want||isNaN(cur)&&isNaN(want)&&!$('tx-amt').value)){CALC.s=isNaN(want)?'':String(Math.abs(want))}if(!$('tx-sub').dataset.eq)calcDrawLite()}
 function calcDrawLite(){const d=$('tx-disp'),e=CALC.s;calcPaint(d,e);d.classList.toggle('zero',!e);dispFit(d)}
 /* after the phone's keyboard goes away it can leave the page nudged up and the tray still holding the place it had above the keys, which pushes the bottom row of the pad off the screen. The tray is put back on the bottom edge, the page is put back to its top, and the height is worked out again once the keyboard has finished leaving */
@@ -3429,7 +3442,7 @@ function openTx(r,pre){if(!S.accounts.length){toast('Add an account first');retu
 $('tx-ref').addEventListener('change',()=>{tick();txLayout()});
 for(const b of $('tx-types').children)b.addEventListener('click',()=>{const t=b.dataset.t;$('tx-ref').checked=t==='ref';TX.type=t==='ref'?'inc':t;tick();txLayout()});
 $('tx-acc').addEventListener('change',()=>{const a=accById($('tx-acc').value);
-  if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',txLayout);
+  if(!TX.row&&TX.type!=='xfer'&&tradable(a)){const amt=$('tx-amt').value;closeSheet();openTrade(a.id,'buy');$('tr-tot').value=amt;trLayout();return}txLayout()});$('tx-to').addEventListener('change',()=>{numRe($('tx-toamt'));txLayout()});document.addEventListener('input',e=>{if(e.target&&e.target.id==='acc-ccy')numRe($('acc-open'))});
 /* money into or out of an investment account is a transfer, never spending or income: the tray opens on Transfer with this account already on the right side */
 function fundMove(a,dir){const o=a.cash&&accById(a.cash)?accById(a.cash):(S.accounts.find(x=>x.id!==a.id&&!x.inv&&x.ccy===a.ccy)||S.accounts.find(x=>x.id!==a.id&&!x.inv)||S.accounts.find(x=>x.id!==a.id));if(!o){toast('Add another account first, to move money from');return}
   openTx(null);TX.type='xfer';$('tx-acc').value=dir>0?o.id:a.id;$('tx-to').value=dir>0?a.id:o.id;txLayout()}
@@ -3457,10 +3470,10 @@ $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
   const put=(o,k,v)=>{if(v)o[k]=v;else delete o[k]};
   if(TX.row&&TX.row.x&&TX.pair){/* both sides of the transfer are written together */const out=TX.out,inn=TX.inn,toId=$('tx-to').value,a=accById(accId),b=accById(toId);
     if(toId===accId){toast('Choose two different accounts');return}
-    let got=amt;if(a.ccy!==b.ccy){const raw=$('tx-toamt').value;got=Math.abs(parseAmt(raw));
+    let got=amt;if(a.ccy!==b.ccy){const rawN=numVal($('tx-toamt')),to0N=parseAmt(TX.to0),raw=isNaN(rawN)?'':rawN,rawSame=rawN===to0N||(isNaN(rawN)&&isNaN(to0N));got=Math.abs(rawN);
       /* the amount sent was changed and the amount received was left alone: it follows at the rate the transfer was made at */
-      if(raw===TX.to0&&TX.amt0>0&&Math.abs(amt-TX.amt0)>.004&&accById(out.a)&&accById(inn.a)&&accById(out.a).ccy===a.ccy&&accById(inn.a).ccy===b.ccy)got=round2(amt*Math.abs(inn.v)/TX.amt0);
-      if(!(got>0)||raw===TX.to0&&(accById(out.a).ccy!==a.ccy||accById(inn.a).ccy!==b.ccy)){const c=conv(amt,a.ccy,b.ccy);if(c==null){if(!(got>0)){toast('Enter the amount received');return}}else got=round2(c)}}
+      if(rawSame&&TX.amt0>0&&Math.abs(amt-TX.amt0)>.004&&accById(out.a)&&accById(inn.a)&&accById(out.a).ccy===a.ccy&&accById(inn.a).ccy===b.ccy)got=round2(amt*Math.abs(inn.v)/TX.amt0);
+      if(!(got>0)||rawSame&&(accById(out.a).ccy!==a.ccy||accById(inn.a).ccy!==b.ccy)){const c=conv(amt,a.ccy,b.ccy);if(c==null){if(!(got>0)){toast('Enter the amount received');return}}else got=round2(c)}}
     const k=out.k||inn.k||uid(),no=Object.assign({},out,{d,a:accId,v:-amt,x:toId,k}),ni=Object.assign({},inn,{d,a:toId,v:got,x:accId,k});
     for(const o of [no,ni]){put(o,'p',text);put(o,'n',desc);put(o,'m',memo)}put(TX.row===out?no:ni,'f',TX.files.length?TX.files.slice():null);
     const yms=new Set([ym,out.d.slice(0,7),inn.d.slice(0,7)]);
@@ -3472,7 +3485,7 @@ $('tx-save').addEventListener('click',()=>busy($('tx-save'),async()=>{
     else{await mutateMonth(ym,rows=>rows.concat([nr]));await mutateMonth(oym,rows=>rows.filter(r=>r.id!==old.id))}}
   else if(TX.type==='xfer'){const toId=$('tx-to').value,a=accById(accId),b=accById(toId);
     if(toId===accId){toast('Choose two different accounts');return}
-    let got=amt;if(a.ccy!==b.ccy){got=Math.abs(parseAmt($('tx-toamt').value));if(!(got>0)){const c=conv(amt,a.ccy,b.ccy);if(c==null){toast('Enter the amount received');return}got=round2(c)}}
+    let got=amt;if(a.ccy!==b.ccy){got=Math.abs(numVal($('tx-toamt')));if(!(got>0)){const c=conv(amt,a.ccy,b.ccy);if(c==null){toast('Enter the amount received');return}got=round2(c)}}
     const k=uid(),o1={id:uid(),d,t:tm,a:accId,v:-amt,x:toId,k},o2={id:uid(),d,t:tm,a:toId,v:got,x:accId,k};
     for(const o of [o1,o2]){put(o,'p',text);put(o,'n',desc);put(o,'m',memo)}put(o1,'f',TX.files.length?TX.files.slice():null);
     await mutateMonth(ym,rows=>rows.concat([o1,o2]))}
@@ -3540,7 +3553,7 @@ $('acc-icon').addEventListener('click',()=>openPick($('acc-ttx').value||'Account
 $('acc-save').addEventListener('click',()=>busy($('acc-save'),async()=>{
   const name=$('acc-ttx').value.trim(),ccy=$('acc-ccy').value.trim().toUpperCase();
   if(!name){toast('Give the account a name');return}if(!/^[A-Z]{3}$/.test(ccy)){toast('Currency is a three-letter code such as IDR');return}
-  let open=parseAmt($('acc-open').value);if(isNaN(open))open=0;
+  let open=numVal($('acc-open'));if(isNaN(open))open=0;
   const a=AC.acc,id=a?a.id:'a'+uid();
   if(!a&&AC.icon==='bank'&&AC.col==='indigo'){const g=guess(ACCG,name,null);if(g){AC.icon=g.i;AC.col=g.c}}
   const site=AC.img?'':cleanSite($('acc-site').value),grp=$('acc-grp').value.trim().slice(0,40);
@@ -4227,6 +4240,8 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
   const cur=()=>{const v=document.querySelector('.view.on');return v?v.id.slice(2):'home'};
   function dest(dx){const c=cur();if(c==='port')return dx>0?'home':null;const i=ORDER.indexOf(c);if(i<0)return null;return dx<0?ORDER[i+1]||null:ORDER[i-1]||null}
   function start(x,y,t){g=null;if(busy||openSheets.length||!t||!t.closest||swipe||txSw)return;
+    /* on an account page a finger that lands at the left edge of the screen is always a swipe back, whatever lies under it: the header, the line, the pills. Only a row of cards that has been swiped along keeps the finger for itself, to go back one card */
+    {const c=cur();if(x<=30&&((c==='ledger'&&S.facc)||c==='port')&&!document.querySelector('.arranging')&&!t.closest('input,select,textarea,nav,.sheet,#ptr')){const lp=t.closest('.la-pg'),pp=t.closest('.ppg');if(!(lp&&lp.scrollLeft>2)&&!(pp&&typeof PCARD!=='undefined'&&PCARD>0)){g={x,y,dx:0,on:false,t:performance.now(),edge:true};return}}}
     if(t.closest('#v-home .hero,#p-acc,.la-pg,.icc,.idsw,.idots,.curlist,.ipg .hsp,.ipks,.sbars.wide,.chips,input,select,textarea,.seg,nav,.sheet,#ptr,table,.gh,[data-grp]')||document.querySelector('.arranging'))return;g={x,y,dx:0,on:false,t:performance.now()}}
   function begin(dx,toX){const to=toX||dest(dx);if(!to)return false;const c=cur(),nx=$('v-'+to),cv=$('v-'+c);g.to=to;g.cv=cv;g.nx=nx;g.dir=dx<0?1:-1;g.W=sc.clientWidth;g.p0=dockX(c);g.p1=dockX(to);
     if(c==='home')homeY=sc.scrollTop;
@@ -4237,21 +4252,25 @@ function closeTxSw(){if(!txSw)return;const s0=txSw;txSw=null;swFade(s0.acts,0,15
   function place(dx){/* the marker in the bottom bar travels with the page, the same fraction of the way */pillTo(g.p0+(g.p1-g.p0)*Math.min(1,Math.abs(dx)/g.W),g.tr||'none');g.cv.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)';g.nx.style.transform='translate3d('+(g.dir*g.W+dx).toFixed(1)+'px,0,0)'}
   function move(x,y,ev){if(!g)return;if(TXS&&!g.on)return;let dx=x-g.x;const dy=y-g.y;
     /* inside a page of Settings or Insights, a swipe back goes up one level, to the list it was opened from, and not across to the neighbouring tab */
-    if(g.back){if(ev.cancelable)ev.preventDefault();g.dx=Math.max(0,dx);g.cv.style.transform='translate3d('+(g.dx*.45).toFixed(1)+'px,0,0)';if(g.back==='acc'&&!g.as){g.as=1;accSync()}g.cv.style.opacity=String(Math.max(.55,1-g.dx/420));return}
-    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    if(g.back){if(ev.cancelable)ev.preventDefault();g.dx=Math.max(0,dx);g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.cv.style.transform='translate3d('+(g.dx*.62).toFixed(1)+'px,0,0)';if(g.back==='acc'&&!g.as){g.as=1;accSync()}g.cv.style.opacity=String(Math.max(.5,1-g.dx/380));return}
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}
+      /* a swipe back is taken up sooner than a swipe between tabs: after six points of travel that lean sideways, where the tabs wait for ten and a flatter line */
+      {const c1=cur(),bk=dx>0&&((c1==='ledger'&&S.facc)||c1==='port'||backHere()||(c1==='more'&&typeof SET!=='undefined'&&SET.pg)||(c1==='insights'&&typeof INS!=='undefined'&&INS.pg));if(g.edge&&!bk){g=null;return}if(bk?(dx<6||dx<Math.abs(dy)*1.15):(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.6))return}
       const c0=cur();
       /* swiping back out of an account is the back arrow done by hand: the page follows the finger a little, and letting go plays the same ease the arrow does */
-      if(dx>0&&((c0==='ledger'&&S.facc)||c0==='port')){g.back='acc';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
-      if(dx>0&&backHere()){g.back='link';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
-      if(dx>0&&((c0==='more'&&typeof SET!=='undefined'&&SET.pg)||(c0==='insights'&&typeof INS!=='undefined'&&INS.pg))){g.back=c0;g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';return}
+      if(dx>0&&((c0==='ledger'&&S.facc)||c0==='port')){g.back='acc';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';g.cv.style.willChange='transform,opacity';g.lx=x;g.lt=performance.now();return}
+      if(dx>0&&backHere()){g.back='link';g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';g.cv.style.willChange='transform,opacity';g.lx=x;g.lt=performance.now();return}
+      if(dx>0&&((c0==='more'&&typeof SET!=='undefined'&&SET.pg)||(c0==='insights'&&typeof INS!=='undefined'&&INS.pg))){g.back=c0;g.on=true;g.x=x;g.dx=0;g.cv=$('v-'+c0);g.cv.style.transition='none';g.cv.style.willChange='transform,opacity';g.lx=x;g.lt=performance.now();return}
       if(!begin(dx)){g=null;return}g.on=true;g.x=x;dx=0}
     if(ev.cancelable)ev.preventDefault();if(dx*g.dir>0)dx=0;g.px=g.lx;g.pt=g.lt;g.lx=x;g.lt=performance.now();g.dx=dx;place(dx)}
   function end(){if(!g)return;const s0=g;g=null;if(!s0.on)return;
     /* out of an account: the page stays where the finger left it until Home has taken its place, so it never jumps back to the middle for a frame first */
-    if(s0.back==='acc'&&s0.dx>64){const cv=s0.cv;dragJust=Date.now();tick();let fd=null;try{fd=cv.animate([{opacity:getComputedStyle(cv).opacity},{opacity:0}],{duration:80,easing:'ease-out',fill:'forwards'})}catch(e){}
+    /* far enough, or a quick flick: either sends the page back */
+    const fl=s0.back&&s0.pt?(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,far=s0.back&&(s0.dx>56||(s0.dx>18&&fl>.3&&performance.now()-s0.lt<120));
+    if(s0.back==='acc'&&far){const cv=s0.cv;dragJust=Date.now();tick();let fd=null;try{fd=cv.animate([{opacity:getComputedStyle(cv).opacity},{opacity:0}],{duration:80,easing:'ease-out',fill:'forwards'})}catch(e){}
       /* the page lets go where the finger left it and fades away at once; Home then eases in through the gap, the same way it does from the back arrow */
-      setTimeout(()=>accBack(),60);setTimeout(()=>{if(fd)try{fd.cancel()}catch(e){}cv.style.transition='';cv.style.transform='';cv.style.opacity=''},260);return}
-    if(s0.back){if(s0.back==='acc')setTimeout(accSync,300);const cv=s0.cv,go=s0.dx>64;cv.style.transition='transform .26s cubic-bezier(.22,.8,.26,1),opacity .26s';cv.style.transform='';cv.style.opacity='';setTimeout(()=>{cv.style.transition=''},300);
+      setTimeout(()=>accBack(),24);setTimeout(()=>{if(fd)try{fd.cancel()}catch(e){}cv.style.transition='';cv.style.transform='';cv.style.opacity='';cv.style.willChange=''},260);return}
+    if(s0.back){if(s0.back==='acc')setTimeout(accSync,300);const cv=s0.cv,go=far;cv.style.transition='transform .24s cubic-bezier(.22,.8,.26,1),opacity .24s';cv.style.transform='';cv.style.opacity='';setTimeout(()=>{cv.style.transition='';cv.style.willChange=''},280);
       if(go){dragJust=Date.now();if(s0.back==='link'){goBackLink();return}tick();if(s0.back==='more'){SET.pg=null;renderMore()}else{INS.pg=null;insDraw()}sc.scrollTop=0}return}
     busy=true;
     const v=s0.pt?Math.abs(s0.lx-s0.px)/Math.max(1,s0.lt-s0.pt):0,yes=Math.abs(s0.dx)>s0.W*.3||(Math.abs(s0.dx)>22&&v>.35&&performance.now()-s0.lt<120);
@@ -4296,7 +4315,7 @@ async function doRefresh(){const [ok,pn]=await Promise.all([refreshRates(true).c
 /* ---------- opens without a connection: a small helper keeps a copy of the app on the phone ---------- */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* ---------- picks up new versions by itself ---------- */
-const APP_V='406';let updAt=0;
+const APP_V='407';let updAt=0;
 async function checkUpdate(){if(Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(!j||!j.v||String(j.v)===APP_V||openSheets.length||S.preview)return;
@@ -4497,7 +4516,7 @@ function drawPort(){const a=accById(PT),body=clear($('port-body'));if(!a)return;
   /* the split by kind, shown once the account holds more than one kind */
   const mix=new Map();for(const x of list)mix.set(kindOf(x.s),(mix.get(kindOf(x.s))||0)+hVal(x));const kinds=Object.keys(KINDS).filter(k=>mix.get(k)>0),mt=kinds.reduce((t,k)=>t+mix.get(k),0);
   /* the split by kind used to be a bar here; the split card in the header has taken its place */
-  const card=h('div',{class:'card',style:'margin:0'}),nf=v=>v.toLocaleString('en-GB',{maximumFractionDigits:a.ccy==='IDR'?0:2});
+  const card=h('div',{class:'card',style:'margin:0'}),nf=v=>numLoc(v.toLocaleString('en-GB',{maximumFractionDigits:a.ccy==='IDR'?0:2}),a.ccy);
   for(const x of list){const p=pxOf(x.s),v=hVal(x),g=v-x.u*x.c,gp=x.c>0?g/(x.u*x.c)*100:0,lots=r6(x.u/lot);
     card.append(h('button',{class:'row','data-sym':x.s,onclick:()=>{if(Date.now()-dragJust<600)return;if(swipe){closeSwipe();return}openHold(a.id,x)}},symMark(x.s,p==null?'mute':g>=0?'pos':'neg'),
       h('span',{class:'tx'},h('div',{class:'t1',text:x.s}),h('div',{class:'t2',text:(kinds.length>1?KINDS[kindOf(x.s)][0]+' · ':'')+lots.toLocaleString('en-GB')+' '+unit+(lots===1?'':'s')+' · '+nf(x.c)+(p==null?'':' → '+nf(p))})),
@@ -4509,7 +4528,7 @@ let TR={acc:null,type:'buy'};
 function trLayout(){const a=accById(TR.acc);if(!a)return;const buy=TR.type==='buy',lot=lotOf(a);
   for(const b of $('tr-types').children)b.classList.toggle('on',b.dataset.t===TR.type);
   $('tr-lots-l').textContent=lot>1?'Lots':'Units';$('tr-tot-l').textContent=buy?'Total paid':'Total received';$('tr-cash-l').textContent=buy?'Cash from':'Cash to';
-  const sym=$('tr-sym').value.trim().toUpperCase(),lots=parseAmt($('tr-lots').value),tot=Math.abs(parseAmt($('tr-tot').value)),x=S.hold.find(q=>q.a===a.id&&q.s===sym),hint=$('tr-hint');
+  const sym=$('tr-sym').value.trim().toUpperCase(),lots=numVal($('tr-lots')),tot=Math.abs(numVal($('tr-tot'))),x=S.hold.find(q=>q.a===a.id&&q.s===sym),hint=$('tr-hint');
   let t='';if(lots>0&&tot>0){const per=tot/(lots*lot);t=fmt(per,a.ccy,{show:true})+' a share, fees included';if(!buy&&x)t+=' · '+((per-x.c)>=0?'gain ':'loss ')+fmt(Math.abs(tot-lots*lot*x.c),a.ccy,{show:true})}
   else if(x)t='You hold '+r6(x.u/lot).toLocaleString('en-GB')+(lot>1?' lots':' units')+', paid '+fmt(x.c,a.ccy,{show:true})+' a share';
   else if(sym&&!buy)t='You do not hold '+sym;
@@ -4532,7 +4551,7 @@ $('tr-cash').addEventListener('change',trLayout);
 for(const b of $('tr-types').children)b.addEventListener('click',()=>{TR.type=b.dataset.t;tick();trLayout()});
 for(const id of ['tr-sym','tr-lots','tr-tot'])$(id).addEventListener('input',trLayout);
 $('tr-save').addEventListener('click',()=>busy($('tr-save'),async()=>{const a=accById(TR.acc);if(!a)return;
-  const buy=TR.type==='buy',lot=lotOf(a),sym=$('tr-sym').value.trim().toUpperCase(),lots=parseAmt($('tr-lots').value),tot=Math.abs(parseAmt($('tr-tot').value)),d=$('tr-date').value,cashId=$('tr-cash').value;
+  const buy=TR.type==='buy',lot=lotOf(a),sym=$('tr-sym').value.trim().toUpperCase(),lots=numVal($('tr-lots')),tot=Math.abs(numVal($('tr-tot'))),d=$('tr-date').value,cashId=$('tr-cash').value;
   if(!okSym(sym)){toast('Type the stock code, for example BBCA');return}if(!(lots>0)){toast('Enter how many '+(lot>1?'lots':'units'));return}if(!(tot>0)){toast('Enter the total in '+a.ccy);return}
   if(!/^\d{4}-\d\d-\d\d$/.test(d)){toast('Choose a date');return}if(!accById(cashId)){toast('Choose the cash account');return}
   const u=r6(lots*lot);let x=S.hold.find(q=>q.a===a.id&&q.s===sym);
@@ -4573,7 +4592,7 @@ $('hd-pic').addEventListener('change',ev=>{const f=ev.target.files&&ev.target.fi
     im.onerror=()=>toast('That file is not a picture.');im.src=String(rd.result)};rd.readAsDataURL(f)});
 async function afterHold(a){if(!a.invSet){a.invSet=true;await saveAcc(a)}await saveHold();await savePx();await syncInv(a.id);cache={};render();if(location.hash==='#port')drawPort()}
 $('hd-save').addEventListener('click',()=>busy($('hd-save'),async()=>{const a=accById(HD.acc);if(!a)return;const lot=lotOf(a);let x=HD.x;
-  const sym=x?x.s:$('hd-sym').value.trim().toUpperCase(),lots=parseAmt($('hd-lots').value),avg=parseAmt($('hd-avg').value),px=parseAmt($('hd-px').value);
+  const sym=x?x.s:$('hd-sym').value.trim().toUpperCase(),lots=numVal($('hd-lots')),avg=numVal($('hd-avg')),px=numVal($('hd-px'));
   if(!okSym(sym)){toast('Type the code, for example BBCA');return}if(!(lots>0)){toast('Enter how many '+(lot>1?'lots':'units'));return}if(!(avg>0)){toast('Enter the average price you paid');return}
   if(!x)x=S.hold.find(q=>q.a===a.id&&q.s===sym);if(!x){x={a:a.id,s:sym,u:0,c:0};S.hold.push(x)}
   x.u=r6(lots*lot);x.c=avg;
@@ -4607,7 +4626,7 @@ $('su-save').addEventListener('click',()=>busy($('su-save'),async()=>{const p=pa
       for(const o of seen.values()){S.hold.push({a:a.id,s:o.s,u:r6(o.lots*lot),c:o.avg});if(o.px>0)S.px[o.s]={p:o.px,at:today(),m:1}}a.invSet=true;a.ist='hold'}
     await saveAcc(a)}
   cache={};await saveHold();await savePx();await syncAllInv();cache={};tick();closeSheet();toast('Investments are set up');render();refreshPrices().then(()=>render()).catch(()=>{})}));
-$('val-save').addEventListener('click',()=>busy($('val-save'),async()=>{const a=accById(PT);if(!a)return;const v=parseAmt($('val-amt').value);if(isNaN(v)||v<0){toast('Enter the value now');return}
+$('val-save').addEventListener('click',()=>busy($('val-save'),async()=>{const a=accById(PT);if(!a)return;const v=numVal($('val-amt'));if(isNaN(v)||v<0){toast('Enter the value now');return}
   await setInvValue(a.id,v);cache={};tick();closeSheet();toast('Value updated');render();drawPort()}));
 $('ps-text').addEventListener('input',()=>{const p=parseHold($('ps-text').value);$('ps-hint').textContent=p.out.length+(p.out.length===1?' stock read':' stocks read')+(p.bad.length?' · '+p.bad.length+' line'+(p.bad.length===1?'':'s')+' not understood':'')});
 $('ps-save').addEventListener('click',()=>busy($('ps-save'),async()=>{const a=accById(PT);if(!a)return;const p=parseHold($('ps-text').value),lot=lotOf(a);
